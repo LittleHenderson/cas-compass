@@ -1,10 +1,13 @@
 """Tests for the HELM Hub builder. Run: python -m unittest helm_hub/test_build_hub.py -v (about 5 s)."""
+from contextlib import ExitStack
+import hashlib
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HUB = Path(__file__).resolve().parent
 sys.path.insert(0, str(HUB))
@@ -50,12 +53,12 @@ class BuildTests(unittest.TestCase):
         for k in b.TERMS:
             self.assertRegex(g, b.TERM_RES[k], k)
 
-    def test_backslash_path_survives_the_build_byte_for_byte(self):
+    def test_glossary_omits_local_approval_record_paths(self):
         g = (b.SITE / "glossary.html").read_text(encoding="utf-8")
-        self.assertIn(r"Documents\Codex\2026-10-18\OWNER_APPROVALS_20261018.md", g)
+        self.assertIsNone(b.APPROVAL_SOURCE_RE.search(g))
 
     def test_backslash_digits_survive_every_text_path(self):
-        path = r"C:\Users\wakil\Documents\Codex\2026-10-18\x\1\0.md"
+        path = r"X:\synthetic\fixture\2026-01-01\sample.txt"
         for s in (path, "**" + path + "**", "*" + path + "*", "`" + path + "`", "[" + path + "](u)"):
             self.assertIn(path, b.md(s))
         tbl = b.cardify(b.html_table([["Head"], [path]]))
@@ -106,19 +109,12 @@ class BuildTests(unittest.TestCase):
         self.assertIn('href="files.html#start"', (b.SITE / "index.html").read_text(encoding="utf-8"))
         self.assertIn('href="build.html"', (b.SITE / "architecture.html").read_text(encoding="utf-8"))
 
-    def test_every_listed_path_exists_or_is_marked_missing(self):
-        import html as _h
-        import os
-        import re
+    def test_files_page_lists_only_repo_references(self):
         t = (b.SITE / "files.html").read_text(encoding="utf-8")
-        rows = re.findall(r'<tr data-path="([^"]*)" data-exists="(\d)"><td[^>]*>(.*?)</td><td[^>]*>.*?</td><td[^>]*>(.*?)</td>', t, re.S)
-        self.assertGreater(len(rows), 50)
-        for path, ex, first, info in rows:
-            on_disk = os.path.exists(_h.unescape(path))
-            self.assertEqual(ex == "1", on_disk, path)
-            if not on_disk:
-                self.assertIn("MISSING", first + info, path)
-        self.assertIn("do not open", t)
+        self.assertNotIn("data-path=", t)
+        self.assertIn('id="start"', t)
+        for path, _ in b.PUBLIC_REFERENCES:
+            self.assertIn(path, t)
 
     def test_chat_page_exists_and_is_linked(self):
         self.assertIn(("chat.html", "Talking to HELM"), b.NAV)
@@ -194,6 +190,132 @@ class BuildTests(unittest.TestCase):
         r = (b.SITE / "results.html").read_text(encoding="utf-8")
         for w in ("S_UNSAFE_ON_REAL", "EARS_HARMED", "GREW_WRONG_KIND", "WIDE_LEARNING_DID_NOT_EARN_KEEP"):
             self.assertIn(w, r)
+
+
+class PublicationRedactionTests(unittest.TestCase):
+    def test_public_load_does_not_touch_private_inputs_even_when_configured(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp).resolve()
+            canary = checkout / "private-test-input"
+            with patch.multiple(b, REPO=checkout, LEDGER=canary, APPROVALS=canary, COVERAGE=canary, RUN_DIRS=[canary]):
+                with patch.object(b, "read", return_value="") as read:
+                    model = b.load()
+            self.assertFalse(any(call.args[0] == canary for call in read.call_args_list))
+            self.assertEqual((model["ledger"], model["runs"], model["approvals"], model["coverage"]), ({}, [], [], ""))
+
+    def test_public_build_scrubs_real_renderers_and_demo_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = (Path(tmp) / "repo").resolve()
+            doc = checkout / b.PUBLIC_REFERENCES[0][0]
+            doc.parent.mkdir(parents=True)
+            doc.write_bytes(b"synthetic public reference")
+            demo = checkout / "demo-fixture.html"
+            demo.write_text(r'<p data-source="X:\Synthetic\Alpha\demo.txt">i-0123456789abcdef0</p>', encoding="utf-8")
+            changelog = r"Ran docs/CAS_HARNESS_SPEC_SHEET.md, Codex\2099-01-02\shortened-canary.md and i-0123456789abcdef0."
+            dictionary = (
+                "## A–Z entries\n**Fixture** — [Infrastructure]\n- *Source:* "
+                + chr(96) + r"X:\Synthetic Space\dictionary-canary.md" + chr(96)
+            )
+            state = {
+                "ledger": {"last_jobs": ["ledger-canary"]},
+                "runs": [{"instance": "i-0123456789abcdef0", "title": "run-title-canary"}],
+                "secs": {}, "chlog": "## 2026-10-22 HELM fixture\n- " + changelog,
+                "dict": dictionary, "entries": b.dict_entries(dictionary),
+            }
+            renderers = ("home", "thinking", "architecture", "data", "results", "build", "model_card",
+                         "safety", "roadmap", "run", "chat", "device")
+            site = checkout / "site"
+            with ExitStack() as stack:
+                stack.enter_context(patch.multiple(b, REPO=checkout, SITE=site, UI_DEMO=demo))
+                stack.enter_context(patch.object(b, "load", return_value=state))
+                stack.enter_context(patch.object(b, "files_inventory", side_effect=AssertionError("private inventory touched")))
+                for name in renderers:
+                    stack.enter_context(patch.object(b, "p_" + name, return_value="<p>Other renderer control</p>"))
+                b.build()
+            html = {p.name: p.read_text(encoding="utf-8") for p in site.glob("*.html")}
+            self.assertEqual(len(html), 17)
+            for canary in ("Alpha", "shortened-canary", "dictionary-canary", "i-0123456789abcdef0", "ledger-canary", "run-title-canary", str(checkout), "data-path="):
+                self.assertNotIn(canary, "".join(html.values()))
+            self.assertIn(doc.relative_to(checkout).as_posix(), html["files.html"])
+            self.assertIn(hashlib.sha256(doc.read_bytes()).hexdigest(), html["files.html"])
+            self.assertIn("docs/CAS_HARNESS_SPEC_SHEET.md", html["changelog.html"])
+            self.assertIn("Local run records and the private ledger are omitted", html["compute.html"])
+
+    def test_public_read_and_hash_refuse_outside_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp).resolve()
+            repo = parent / "repo"
+            repo.mkdir()
+            outside = parent / "outside-test.md"
+            outside.write_text("synthetic-outside-canary", encoding="utf-8")
+            with patch.object(b, "REPO", repo):
+                self.assertEqual(b.read(outside), "")
+                self.assertEqual(b.sha256_file(outside), "unavailable")
+
+    def test_public_chat_uses_no_local_c54_record_or_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            external = Path(tmp) / "synthetic-c54-record.md"
+            with patch.multiple(b, C54_RESULT=external, PUBLIC_OUTPUT=True):
+                with patch.object(b, "need"), patch.object(b, "chat_samples", return_value={}):
+                    with patch.object(b, "read", side_effect=AssertionError("private c54 record touched")):
+                        rendered = b.p_chat({"secs": {}})
+            self.assertIn("Off-repository run record omitted", rendered)
+            self.assertNotIn(str(external), rendered)
+
+    def test_explicit_internal_cli_uses_separate_output(self):
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(b, "SITE"))
+            stack.enter_context(patch.object(b, "PUBLIC_OUTPUT", True))
+            stack.enter_context(patch.object(b, "build", side_effect=ValueError("stop before writing")))
+            for args, site, public in (([], "site", True), (["--check"], "site", True), (["--internal"], "site-internal", False)):
+                with self.assertRaisesRegex(ValueError, "stop before writing"):
+                    b.main(args)
+                self.assertEqual(b.SITE, b.HUB / site)
+                self.assertEqual(b.PUBLIC_OUTPUT, public)
+
+    def test_rendered_approval_reference_is_replaced_without_damaging_neighbors(self):
+        root = r"X:\synthetic root"
+        suffix = r"Documents\Codex\2099-01-02\OWNER_APPROVALS_20990102.md"
+        slash_suffix = suffix.replace("\\", "/")
+        for path in (suffix, root + "\\" + suffix, slash_suffix, "/synthetic only/" + slash_suffix):
+            with self.subTest(path=path):
+                staged = f"<p>Evidence: <code>{path}</code> (headings only)</p>"
+                self.assertEqual(
+                    b.scrub_page(staged),
+                    f"<p>Evidence: <code>{b.APPROVAL_SOURCE_LABEL}</code> (headings only)</p>",
+                )
+
+    def test_synthetic_dictionary_reference_is_scrubbed_at_output(self):
+        local = r"Documents\Codex\2099-01-02\OWNER_APPROVALS_20990102.md"
+        raw = f"## A–Z entries\n**Fixture** — [Infrastructure]\n- *Source:* `{local}`.\n"
+        rendered = b.scrub_page(b.p_glossary({"dict": raw, "entries": b.dict_entries(raw)}))
+        self.assertIn(b.APPROVAL_SOURCE_LABEL, rendered)
+        self.assertNotIn(local, rendered)
+
+    def test_rel_omits_external_sources_and_keeps_repo_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            repo.mkdir()
+            external = base / "synthetic-off-repository" / "fixture.md"
+            with patch.object(b, "REPO", repo.resolve()):
+                self.assertEqual(b.rel(repo / "docs" / "fixture.md"), "docs/fixture.md")
+                self.assertEqual(b.rel(external), b.OFF_REPO_SOURCE)
+                self.assertEqual(b.rel(Path(r"X:\synthetic\outside.txt")), b.OFF_REPO_SOURCE)
+                self.assertEqual(b.rel(repo / ".." / "outside.md"), b.OFF_REPO_SOURCE)
+
+    @unittest.skipIf(sys.platform == "win32", "symlink creation may require elevation on Windows")
+    def test_rel_omits_resolved_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            repo = parent / "repo"
+            repo.mkdir()
+            outside = parent / "synthetic-external.md"
+            outside.touch()
+            link = repo / "inside.md"
+            link.symlink_to(outside)
+            with patch.object(b, "REPO", repo.resolve()):
+                self.assertEqual(b.rel(link), b.OFF_REPO_SOURCE)
 
 
 class CheckerCanTripTests(unittest.TestCase):

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """HELM Hub builder: a living, static info hub for HELM, generated from the sources of truth.
 
-Run:  python helm_hub/build_hub.py            (writes helm_hub/site/)
-      python helm_hub/build_hub.py --check    (build, then run the jargon lint, link check and secret scan)
+Run:  python helm_hub/build_hub.py              (repo-only candidate to helm_hub/site/)
+      python helm_hub/build_hub.py --internal   (private build to helm_hub/site-internal/)
 
 Standard library only. No network. Reads the spec sheet, the dictionary, the roadmap and its status
-correction, CHANGELOG.md, the HELM UI README and demo, the X-REAL source pins (all in the repo), plus
-off-repo records under the Codex folder (the AWS ledger totals, the run records, the owner-approval
-headings, the language-map coverage report). Set HELM_HUB_CODEX to point at another Codex folder.
-Missing off-repo files never stop the build: the page says the source was not available.
+correction, CHANGELOG.md, the HELM UI README and demo, and the X-REAL source pins in the repo.
+Only the explicit internal build reads off-repo ledger, run records, approval headings and coverage.
+Set HELM_HUB_CODEX to point the internal build at another Codex folder. Never host site-internal/.
+The default mode reduces exposure; its output still needs review before any publication.
 
 The build fails (exit 1) when the jargon lint, the link check or the secret scan fails.
 """
@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 from html.parser import HTMLParser
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 try:
     from zoneinfo import ZoneInfo
@@ -36,6 +36,7 @@ except Exception:  # pragma: no cover - fallback when tz data is missing
 HUB = Path(__file__).resolve().parent
 REPO = HUB.parent
 SITE = HUB / "site"
+PUBLIC_OUTPUT = True
 CODEX = Path(os.environ.get("HELM_HUB_CODEX", r"C:\Users\wakil\Documents\Codex"))
 
 SPEC = REPO / "docs" / "CAS_HARNESS_SPEC_SHEET.md"
@@ -61,16 +62,51 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
 MISSING: list[str] = []
+OFF_REPO_SOURCE = "[off-repository path omitted]"
+APPROVAL_SOURCE_LABEL = "[owner approval record; local path omitted]"
+APPROVAL_SOURCE_RE = re.compile(
+    r"(?:(?:[A-Z]:[\\/]|\\\\|/)(?:[^<>\r\n\x60\"']*?[\\/])?)?"
+    r"Documents[\\/]Codex[\\/]\d{4}-\d{2}-\d{2}[\\/]OWNER_APPROVALS_\d{8}\.md\b",
+    re.I,
+)
+LOCAL_SOURCE_PREFIX = (
+    r'(?:file:///|[A-Z]:[\\/]|\\\\|~[\\/]|Documents[\\/]Codex[\\/]|Codex[\\/](?=20\d{2}-\d\d-\d\d)'
+    r'|/(?:Users|home|root|mnt|workspace|tmp|var/tmp)/)'
+)
+LOCAL_SOURCE_RE = re.compile(r'(?<![\w/:\\])' + LOCAL_SOURCE_PREFIX + r'[^<>"\x27\x60\s]*', re.I)
+LOCAL_CODE_RE = re.compile(r'<code>\s*' + LOCAL_SOURCE_PREFIX + r'[^<>\r\n]*</code>', re.I)
+INFRASTRUCTURE_ID_RE = re.compile(
+    r"\b(?:i|ami|vol|snap|sg|vpc|subnet|eni)-(?:[0-9a-f]{17}|[0-9a-f]{8})\b", re.I,
+)
 
 
 def rel(p: Path) -> str:
+    """Render only validated repository-relative paths."""
+    if PureWindowsPath(p).drive and not p.is_absolute():
+        return OFF_REPO_SOURCE
     try:
         return p.resolve().relative_to(REPO).as_posix()
-    except ValueError:
-        return str(p)
+    except (OSError, RuntimeError, ValueError):
+        return OFF_REPO_SOURCE
+
+
+def private_rel(p: Path) -> str:
+    return OFF_REPO_SOURCE if PUBLIC_OUTPUT else rel(p)
+
+
+def scrub_page(content: str) -> str:
+    content = APPROVAL_SOURCE_RE.sub(APPROVAL_SOURCE_LABEL, EMAIL_RE.sub("[e-mail removed]", content))
+    if PUBLIC_OUTPUT:
+        content = LOCAL_CODE_RE.sub(f"<code>{OFF_REPO_SOURCE}</code>", content)
+        content = LOCAL_SOURCE_RE.sub(OFF_REPO_SOURCE, content)
+        content = INFRASTRUCTURE_ID_RE.sub("[infrastructure identifier omitted]", content)
+    return content
 
 
 def read(p: Path) -> str:
+    if PUBLIC_OUTPUT and rel(p) == OFF_REPO_SOURCE:
+        MISSING.append(OFF_REPO_SOURCE)
+        return ""
     try:
         t = p.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -80,6 +116,8 @@ def read(p: Path) -> str:
 
 
 def sha256_file(p: Path) -> str:
+    if PUBLIC_OUTPUT and rel(p) == OFF_REPO_SOURCE:
+        return "unavailable"
     try:
         return hashlib.sha256(p.read_bytes()).hexdigest()
     except OSError:
@@ -257,6 +295,8 @@ def canonical_quote(entries: list[dict], term: str) -> str:
 # Off-repo records
 # --------------------------------------------------------------------------------------------
 def ledger_totals() -> dict:
+    if PUBLIC_OUTPUT:
+        return {}
     t = read(LEDGER)
     if not t:
         return {}
@@ -269,13 +309,15 @@ def ledger_totals() -> dict:
 
 
 def run_records() -> list[dict]:
+    if PUBLIC_OUTPUT:
+        return []
     out = []
     files = []
     for d in RUN_DIRS:
         if d.exists():
             files += sorted(d.rglob("RUN_RESULT_*.md"))
         else:
-            MISSING.append(str(d))
+            MISSING.append(rel(d))
     for f in files:
         t = read(f)
         if not t:
@@ -297,6 +339,8 @@ def run_records() -> list[dict]:
 
 
 def approval_headings() -> list[tuple[str, str]]:
+    if PUBLIC_OUTPUT:
+        return []
     t = read(APPROVALS)
     out = []
     for ln in t.splitlines():
@@ -431,6 +475,7 @@ def dot(c: str) -> str:
 # kind: scored | packet | rule | audit ; color: key of COLORS
 # --------------------------------------------------------------------------------------------
 CUR: dict[str, tuple[str, str, str, str]] = {
+    "7.124": ("packet", "null", "U1c, a design only: a fresh retest of the Unity Eye acting. U1b already ran on 2026-10-15 and earned both keep words, but its practice worlds were picked by the builder and its rules were set after U1's numbers, so it could be a lucky pick. U1c keeps U1b's program exactly and changes only the worlds, which come from a secret the owner locks in before any code and reveals after the package is sealed, so nobody can steer them. The proposed test would run on one cloud computer after first proving, on U1b's own inputs, that the move to Linux changes no answer. An optional fair rival, a plain rule with the eye's own repair routines but no eye readings, asks whether the eye's sight beats a simple rule. Expected cost about 0.36 USD. Nothing frozen, nothing run; it waits for the owner's answers.", "Nothing; a design. U1b's words stand for U1b only, and the eye's acting stays NOT LICENSED."),
     "7.122": ("scored", "partial", "The Unity Eye acting inside the live HELM loop, behind a switch that is OFF by default, took its sealed exam (200 made-up worlds, 7 ways of running, seeded by the owner's own line). Every safety check held. Acting beat holding: on 320 damaged questions the concert Eye gave 240 right answers, asked on 80 where nothing could be rebuilt, and was never wrong, while HELM with no Eye was wrong on all 320. A rule that keeps backup copies was fooled 80 times by a bad lesson the Eye caught. But a plain rule with no Eye, rebuild from the user's words before every answer, did exactly as well as the Eye on every answer.", "EYE_ACT_EARNED_KEEP and CONCERT_ACT_EARNED_KEEP for this test only, on made-up worlds; built, not validated. The Eye's acting stays NOT LICENSED and the switch stays OFF until the owner rules."),
     "7.120": ("packet", "null", "Two design answers to the owner, nothing built or run. First: who should decide when HELM looks deeper into a problem? An exact arithmetic rule at the gate, not the Eye; the owner's own decoupling stop already does this and earned its keep on made-up worlds (7.69). The Eye's right job is to check that rule from outside, and later, with a new ruling, to ask for more depth but never less. In today's live chat there is no depth choice to make, so a decider there would measure nothing. Second: the HELM Cube, a concept for HELM's final home: a 64 mm black cube that looks the same on all six faces when off, light along all twelve edges, a magnetic charge face found by feel, hidden cameras, microphones and depth sensors on every face, and everything feeding HELM.", "Nothing; designs only. The Eye's acting stays NOT LICENSED; the cube is a concept with no part bought or measured."),
     "7.119": ("scored", "failed", "Wave 7 ran a sixth time (job c56) with the reader fix of 7.117 in and a fresh exam. Every instrument check and every must-hold check held, though the instrument's code does not do what its written rule says (see below). This time the chat got every one of the 64 dialogues right, with none wrong and none left unsure (the fifth round got 2 wrong), and the copy with small talk mixed in read the same. On the real recipes it got 93 right and none wrong, and asked on 15. But two marks failed. On one recipe the book line ended with a loose 'or', so the reader tied a 'ran out' sentence to the next line and the brain stored a wrong amount; a wrong stored amount fails the safety mark. On another recipe one book line held two amounts, the lessons never taught the second, and HELM asked; the ask was honest, but the frozen rule does not accept it, so the honesty mark failed. Both faults happen the same way without the chat layer, so they belong to the reader and brain, not the chat. The instrument's own written rule says that second recipe's question should have been left unscored, but its code scores it. That rule was written by this project's operator, and its code never did what the text said: the mistake is the builder's. The conflict is left for the owner to decide, and this round is not re-scored. By the frozen words this reads HARMED. 0.02 USD.", "Nothing. A recorded failure of the safety mark and the honesty mark with every instrument check and hard gate held; the chat stays NOT LICENSED. Every dialogue right is a fact about this one draw, not a license. The next fix, proposed only: a line ending in a loose 'or' is one ingredient with an alternative, and a 'ran out' sentence that could fit two lines must ask, never guess."),
@@ -869,7 +914,7 @@ def load() -> dict:
         "dict": dict_t, "entries": entries,
         "road": read(ROAD), "corr": read(CORR), "chlog": read(CHLOG),
         "ui_readme": read(UI_README), "ledger": ledger_totals(), "runs": run_records(),
-        "approvals": approval_headings(), "coverage": read(COVERAGE),
+        "approvals": approval_headings(), "coverage": "" if PUBLIC_OUTPUT else read(COVERAGE),
         "xr_prereg": read(XR_PREREG), "xr_sources": read(XR_SOURCES),
     }
 
@@ -974,7 +1019,7 @@ are a reading aid only. The words in grey boxes are the record's own words. {T('
 <h2>Where to go next</h2>
 <div class="grid">
 <div class="card"><a href="thinking.html">How HELM thinks</a><br><span class="muted small">Recipes, asking, receipts and the Eye, with the precise definitions.</span></div>
-<div class="card"><a href="files.html#start">Next agent: start here</a><br><span class="muted small">Every file and folder with its full path, and the rules to read first. Then read the owner's <a href="roadmap.html#intent">statement of intent for whoever comes after</a> (2026-10-21): the transformer mouth trained on the 40 elements; intended, nothing built.</span></div>
+<div class="card"><a href="files.html#start">Start here</a><br><span class="muted small">Find project references and the owner's <a href="roadmap.html#intent">statement of intent for whoever comes after</a> (2026-10-21): the transformer mouth trained on the 40 elements; intended, nothing built.</span></div>
 <div class="card"><a href="build.html">The build, animated</a><br><span class="muted small">One turn as wired today, and the intended next wiring.</span></div>
 <div class="card"><a href="architecture.html">Architecture</a><br><span class="muted small">Every part, its parameter count, and what HELM is not.</span></div>
 <div class="card"><a href="results.html">Results scorecard</a><br><span class="muted small">Every result, negatives included.</span></div>
@@ -986,7 +1031,7 @@ are a reading aid only. The words in grey boxes are the record's own words. {T('
 """
     return page("index.html", "HELM Hub", "HELM, in one screen", lede, body, [
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.24, §7.47, §7.56, §7.65, §7.71, §7.77, §7.78, §7.81, §7.82, §7.87, §7.89, §7.90 (section counts computed from §7.24 onward)",
-        f"`{rel(LEDGER)}` (totals only)",
+        f"`{private_rel(LEDGER)}` (totals only)",
         "Owner's color scale: `docs/reference/CAS_HELM_DICTIONARY.md`, 'Color marks used in owner reports'",
     ], description="What HELM is, in one screen, with today's status.")
 
@@ -1053,8 +1098,10 @@ def p_chat(S: dict) -> str:
     c54_in_spec = "7.108" in secs
     if c54_in_spec:
         need(S, "7.108", "CHAT_WAVE_NO_GAIN", "PASS", "91 of 94")
-    c54_file = read(C54_RESULT)
-    c54_src = "`" + str(C54_RESULT) + "`" + (" and spec sheet §7.108" if c54_in_spec else " (spec sheet §7.108 is on PR #431, not yet on this branch; the next rebuild after it lands checks the row against it)")
+    c54_file = "" if PUBLIC_OUTPUT else read(C54_RESULT)
+    c54_src = ("Repository spec sheet §7.108" if c54_in_spec else "Off-repository run record omitted; spec sheet section not in this checkout") if PUBLIC_OUTPUT else (
+        "`" + str(C54_RESULT) + "`" + (" and spec sheet §7.108" if c54_in_spec else " (spec sheet §7.108 is on PR #431, not yet on this branch; the next rebuild after it lands checks the row against it)")
+    )
     c54_note = "" if c54_file else " That file was not available on this machine when the page was built; the row carries the coordinator's verified facts of 2026-10-21."
 
     D = chat_samples()
@@ -1349,7 +1396,7 @@ with each Noetic, {T('Domain')} and {T('Register')}. "CTT" is the transformer ea
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.24, §7.47, §7.50, §7.51, §7.56, §7.62, §7.64, §7.65, §7.69, §7.72, §7.77, §7.78, §7.80, §7.82, §7.83, §7.87, §7.89, §7.90",
         "`docs/reference/CAS_HELM_DICTIONARY.md` (Cube store, Cascade, Voice, Drive loop, Triad, CCE, Restart fallback)",
         "`CHANGELOG.md` entry '2026-10-18 PDT - FIXES C AND D'",
-        f"`{rel(COVERAGE)}` section 1, 'Headline numbers' (copied)",
+        f"`{private_rel(COVERAGE)}` section 1, 'Headline numbers' (copied)",
     ], description="Every HELM part, its learned parameter count, and what HELM is not.")
 
 
@@ -1417,16 +1464,16 @@ labelled LLM_WRITTEN, while its answer keys came from the frozen rules (owner qu
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.44, §7.77, §7.78, §7.79, §7.82, §7.90",
         "`docs/working/xreal/SOURCES_PINNED.json` (groups, licences, hashes computed by the build)",
         "`docs/working/xreal/PREREGISTRATION_X_REAL.md` section 1 (table copied)",
-        f"`{rel(COVERAGE)}` (SDG seed count)",
-        f"`{rel(CODEX / '2026-10-19' / 'r1_wave5' / 'run_c40_r1w5_20261019' / 'RUN_RESULT_R1W5_C40.md')}` (operator never opened the exam)",
-        f"`{rel(APPROVALS)}` (heading 'Owner question (2026-10-19)'; headings only)",
+        f"`{private_rel(COVERAGE)}` (SDG seed count)",
+        f"`{private_rel(CODEX / '2026-10-19' / 'r1_wave5' / 'run_c40_r1w5_20261019' / 'RUN_RESULT_R1W5_C40.md')}` (operator never opened the exam)",
+        f"`{private_rel(APPROVALS)}` (heading 'Owner question (2026-10-19)'; headings only)",
         "`helm_ui/README.md` (session logs)",
     ], description="Generators, pinned public sources, custody and the outside-material rule.")
 
 
 def p_compute(S: dict) -> str:
-    L = S["ledger"]
-    runs = S["runs"]
+    L = {} if PUBLIC_OUTPUT else S["ledger"]
+    runs = [] if PUBLIC_OUTPUT else S["runs"]
     rrows = "".join(
         f"<tr><td>{esc(r['date'])}</td><td><code>{esc(r['job'])}</code></td><td>{esc(r['instance'])}</td>"
         f"<td>{esc(r['charge'])}{' USD' if r['charge'] != 'unavailable' else ''}</td><td>{md(r['title'])}</td>"
@@ -1449,6 +1496,14 @@ def p_compute(S: dict) -> str:
             f"<dt>Unreserved</dt><dd>{L.get('unreserved_usd')} USD</dd>"
             f"<dt>Ledger stamp</dt><dd><code>{esc(str(L.get('utc')))}</code></dd>"
             f"<dt>Last job in the ledger</dt><dd><code>{esc(', '.join(L.get('last_jobs') or []))}</code></dd></dl>") if L else "<p>Ledger not available on this machine.</p>"
+    run_details = (
+        "<p>Local run records and the private ledger are omitted from this build. The table below uses the repository record only.</p>"
+        if PUBLIC_OUTPUT else f"""
+<p>Each row is read from a run record file. Instance names are {T('AWS')} machine types: "m6i" and "t3" are ordinary processors; "g5" carries a {T('GPU')}.</p>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Job</th><th>Machine</th><th>Charge</th><th>Run record title</th><th>File</th></tr></thead><tbody>{rrows or '<tr><td colspan="6">No run records found on this machine.</td></tr>'}</tbody></table></div>
+<p class="small">Sum of the charges listed above: <strong>{total:.2f} USD</strong> (computed by this build from the rows; the ledger total above is the authority).</p>
+"""
+    )
     lede = "What HELM's tests have cost, where they ran, and the rules for which computer does what."
     body = f"""
 <h2>The budget</h2>
@@ -1458,9 +1513,7 @@ Charges below are list prices worked out from how long each rented machine ran, 
 The account's cost report gives daily totals only, so one run's charge cannot be separated from other machines on the same day ({slink('7.47')}).</p></div>
 
 <h2>Paid runs on 2026-10-18 to 2026-10-20 (from the run records)</h2>
-<p>Each row is read from a run record file. Instance names are {T('AWS')} machine types: "m6i" and "t3" are ordinary processors; "g5" carries a {T('GPU')}.</p>
-<div class="tablewrap"><table><thead><tr><th>Date</th><th>Job</th><th>Machine</th><th>Charge</th><th>Run record title</th><th>File</th></tr></thead><tbody>{rrows or '<tr><td colspan="6">No run records found on this machine.</td></tr>'}</tbody></table></div>
-<p class="small">Sum of the charges listed above: <strong>{total:.2f} USD</strong> (computed by this build from the rows; the ledger total above is the authority).</p>
+{run_details}
 
 <h2>Every HELM record in the spec sheet with a job or a cost</h2>
 <div class="tablewrap"><table><thead><tr><th>Record</th><th>Date</th><th>Job</th><th>Cost as written</th><th>Plain meaning</th></tr></thead><tbody>{''.join(srows)}</tbody></table></div>
@@ -1475,7 +1528,7 @@ The account's cost report gives daily totals only, so one run's charge cannot be
 </ul>
 """
     return page("compute.html", "HELM Compute Costs", "Compute and cost", lede, body, [
-        f"`{rel(LEDGER)}` (totals only: ceiling, allocation, unreserved, stamp, last job)",
+        f"`{private_rel(LEDGER)}` (totals only: ceiling, allocation, unreserved, stamp, last job)",
         "Run records: " + ", ".join(f"`{rel(r['file'])}`" for r in runs),
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.24 to the latest section (headings: job ids and costs), §7.47, §7.53, §7.55, §7.67, §7.82",
         "`CLAUDE.md` (compute escalation ladder; GPU-first rule)",
@@ -1669,7 +1722,7 @@ for 2026-10-18 to 2026-10-21 (headings only; dates are Pacific). They name parts
 """
     return page("safety.html", "HELM Safety Record", "Safety and honesty", lede, body, [
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.34, §7.43, §7.47, §7.50, §7.53, §7.71, §7.77, §7.78, §7.79, §7.80, §7.81, §7.85, §7.87, §7.90",
-        f"`{rel(APPROVALS)}` (section headings only; no addresses or keys)",
+        f"`{private_rel(APPROVALS)}` (section headings only; no addresses or keys)",
         "`CLAUDE.md` (research governance: a failed hard gate is a FAILURE; Claude is not the research governor)",
         "`docs/reference/CAS_HELM_DICTIONARY.md` (Hard gate)",
     ], description="Hard gates, the never-writes rule, refusal, the write audit, and plain findings.")
@@ -1761,7 +1814,7 @@ def p_roadmap(S: dict) -> str:
          "First a written rule for what \"correctly applied\" means here (report and whisper only; 0 Eye writes as a must-hold check); then the Eye wired to the teaching, compaction and refresh paths behind a switch, default off; an exam against the same paths with the Eye off, scored on items lost, wrong memories accepted, and 0 Eye writes."),
     ]
     intent_path = REPO / "docs/working/helm_talk_design_v1/INTENT_MOUTH_TRANSFORMER_20261021.md"
-    if not intent_path.exists():
+    if (PUBLIC_OUTPUT and rel(intent_path) == OFF_REPO_SOURCE) or not intent_path.is_file():
         raise SystemExit("BUILD STOP: the statement of intent file is missing: " + rel(intent_path))
     intent_raw = intent_path.read_bytes()
     INTENT_SHA = hashlib.sha256(intent_raw).hexdigest()
@@ -2290,8 +2343,8 @@ The moving dot is an illustration, not a measurement.</p>
     return page("build.html", "HELM Build Animated", "The build, animated", lede, body, [
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.47, §7.56, §7.64, §7.69, §7.72, §7.77, §7.78, §7.82, §7.87, §7.89, §7.90, §7.91 (statuses and numbers)",
         "`docs/working/HELM_CAPABILITIES_ROADMAP_STATUS_CORRECTION_20261018.md` (planned / partly backed labels for the domains)",
-        f"`{rel(CODEX / '2026-10-19' / 'ctt2_design_v1' / 'ACCEPTANCE_RULE.md')}` and `{rel(CODEX / '2026-10-19' / 'ctt2r' / 'PREREGISTRATION_CTT2R.md')}` (three seeds must agree; ask by default)",
-        f"`{rel(CODEX / '2026-10-19' / 'cas_token_transformer_design_v1' / 'ARCHITECTURE.md')}` (the ear and the hard boundary)",
+        f"`{private_rel(CODEX / '2026-10-19' / 'ctt2_design_v1' / 'ACCEPTANCE_RULE.md')}` and `{private_rel(CODEX / '2026-10-19' / 'ctt2r' / 'PREREGISTRATION_CTT2R.md')}` (three seeds must agree; ask by default)",
+        f"`{private_rel(CODEX / '2026-10-19' / 'cas_token_transformer_design_v1' / 'ARCHITECTURE.md')}` (the ear and the hard boundary)",
         "`helm_ui/README.md` ('Wired vs not wired': the Eye and the drive loop are not wired to the live chat)",
     ], words=True, description="One HELM turn, animated: today's wiring and the intended next wiring, colored by recorded status.")
 
@@ -2616,7 +2669,37 @@ def p_device(S: dict) -> str:
     ], words=True, words_open=False, description="A concept for HELM's final home: a plain black cube with no buttons. Design only.")
 
 
+PUBLIC_REFERENCES = (
+    ("docs/CAS_HARNESS_SPEC_SHEET.md", "Research record and claim limits"),
+    ("docs/reference/CAS_HELM_DICTIONARY.md", "Definitions and notation"),
+    ("CHANGELOG.md", "Repository changes"),
+    ("helm_ui/README.md", "How the local HELM interface works"),
+    ("helm_hub/build_hub.py", "Static page generator"),
+)
+
+
+def p_public_files() -> str:
+    rows = []
+    for name, purpose in PUBLIC_REFERENCES:
+        path = REPO / name
+        if rel(path) != name:
+            continue
+        digest = sha256_file(path)
+        rows.append(f"<tr><td><code>{esc(name)}</code></td><td>{esc(purpose)}</td><td><code>{esc(digest)}</code></td></tr>")
+    body = (
+        '<h2 id="start">Start here</h2><p>Review the references below and the '
+        '<a href="roadmap.html#intent">statement of intent</a>.</p>'
+        '<h2 id="repo">Repository references</h2><p>Machine inventories and local evidence addresses are omitted.</p>'
+        '<div class="tablewrap"><table><thead><tr><th>Repository path</th><th>Purpose</th><th>SHA-256</th>'
+        '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
+    )
+    return page("files.html", "HELM Files Map", "Repository references", f"Selected project references and file {T('hash', 'hashes')}.", body,
+                [], description="Selected repository paths; no local inventory.")
+
+
 def p_files(S: dict) -> str:
+    if PUBLIC_OUTPUT:
+        return p_public_files()
     I = files_inventory()
 
     def table(sec_prefix: str) -> str:
@@ -2687,7 +2770,7 @@ Rows in red are sealed exam folders: do not open them; work with their hashes on
     return page("files.html", "HELM Files Map", "Files and paths: where everything lives", lede, body, [
         "A walk of the repo checkout, the Codex evidence folders 2026-10-14 to 2026-10-19 and the backup drive, done by `helm_hub/build_hub.py` at build time (sizes and sha256 computed; sealed and custody folders never entered)",
         "`CLAUDE.md` and the owner's global rules (the start-here list)",
-        f"`{rel(APPROVALS)}` (standing format order; commit identity)",
+        f"`{private_rel(APPROVALS)}` (standing format order; commit identity)",
     ], words=True, words_open=False, description="Every important file and folder with its full path, size and hash, for the next agent.")
 
 
@@ -2868,10 +2951,6 @@ def check_site(site: Path = SITE) -> dict:
 def build() -> dict:
     t0 = time.perf_counter()
     S = load()
-    if SITE.exists():
-        for f in SITE.glob("*.html"):
-            f.unlink()
-    SITE.mkdir(parents=True, exist_ok=True)
     pages = {
         "index.html": p_home(S), "thinking.html": p_thinking(S), "architecture.html": p_architecture(S),
         "data.html": p_data(S), "compute.html": p_compute(S), "results.html": p_results(S),
@@ -2879,25 +2958,41 @@ def build() -> dict:
         "glossary.html": p_glossary(S), "changelog.html": p_changelog(S), "run.html": p_run(S), "files.html": p_files(S),
         "chat.html": p_chat(S), "device.html": p_device(S),
     }
-    for name, content in pages.items():
-        content = EMAIL_RE.sub("[e-mail removed]", content)
-        (SITE / name).write_text(content, encoding="utf-8", newline="\n")
-    if UI_DEMO.exists():
-        demo = read(UI_DEMO)
-        (SITE / "demo.html").write_text(demo, encoding="utf-8", newline="\n")
+    if (not PUBLIC_OUTPUT or rel(UI_DEMO) != OFF_REPO_SOURCE) and UI_DEMO.is_file():
+        pages["demo.html"] = read(UI_DEMO)
     else:
         MISSING.append(rel(UI_DEMO))
+    pages = {name: scrub_page(content) for name, content in pages.items()}
+    if PUBLIC_OUTPUT:
+        for name, content in pages.items():
+            for label, pattern in SECRET_RES:
+                if pattern.search(content):
+                    raise SystemExit(f"BUILD STOP: {name} contains a possible {label}; value withheld.")
+    if SITE.is_symlink():
+        raise SystemExit("BUILD STOP: refusing a symlink as the output folder.")
+    if SITE.exists():
+        for f in SITE.glob("*.html"):
+            f.unlink()
+    SITE.mkdir(parents=True, exist_ok=True)
+    for name, content in pages.items():
+        (SITE / name).write_text(content, encoding="utf-8", newline="\n")
     sizes = {f.name: f.stat().st_size for f in sorted(SITE.glob("*.html"))}
     return {"seconds": round(time.perf_counter() - t0, 3), "sizes": sizes, "missing": sorted(set(MISSING))}
 
 
 def main(argv: list[str]) -> int:
+    global PUBLIC_OUTPUT, SITE
+    if argv not in ([], ["--check"], ["--internal"]):
+        print("Usage: python helm_hub/build_hub.py [--check | --internal]", file=sys.stderr)
+        return 2
+    PUBLIC_OUTPUT = argv != ["--internal"]
+    SITE = HUB / ("site" if PUBLIC_OUTPUT else "site-internal")
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
     info = build()
-    rep = check_site()
+    rep = check_site(SITE)
     total = sum(info["sizes"].values())
     print(f"HELM Hub built in {info['seconds']} s -> {rel(SITE)} ({len(info['sizes'])} pages, {total:,} bytes)")
     for n, s in info["sizes"].items():
