@@ -1,0 +1,46 @@
+{
+  "schema": "helm_live_gpu_checkpoint_promotion/1",
+  "promoted_at_utc": "2026-11-30T11:45:17Z",
+  "launcher_module": "scripts/launch_helm_live_gpu_session.py",
+  "server_module": "scripts/helm_40e_gpu_server.py",
+  "promoted_default": {
+    "checkpoint_tag": "A4-s1-40E-v3",
+    "sha256": "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+    "bytes": 38381606,
+    "metrics_ref": "docs/working/noetic_fractal_validation_20261130/AUDIT_CLOSEOUT_GPU_RESULTS.json",
+    "verified_gpu_metrics": {
+      "cas_ear": "200/200",
+      "english_ear": "92/100",
+      "v_40e_2": "143/160",
+      "v_40e_2_min_domain": 0.875,
+      "layered_emotions_fluent": "6/6",
+      "live_http_turns_fluent": "8/8",
+      "live_http_mean_latency_ms": 143.362
+    }
+  },
+  "superseded_default": {
+    "checkpoint_tag": "A4-s1-40E-v1",
+    "sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+    "bytes": 38374694,
+    "metrics_ref": "docs/working/noetic_fractal_validation_20261130/PHASE_B_GPU_RESULTS.json",
+    "verified_gpu_metrics": {
+      "cas_ear": "200/200",
+      "english_ear": "90/100",
+      "v_40e_2": "132/160",
+      "live_http_turns_fluent_with_structured_cue": "7/8"
+    },
+    "rollback_flag": "--weights <path-to-A4-s1-40E-v1/final.pt>"
+  },
+  "non_promoted_experimental": {
+    "checkpoint_tag": "A4-s1-40E-v2",
+    "sha256": "8cf99f112f8f4bd52a46df1d8fc6d74cfb94a53e5c2e52204b6d8b413645e145",
+    "bytes": 38381606,
+    "metrics_ref": "docs/working/noetic_fractal_validation_20261130/PHASE_B_GPU_RESULTS.json",
+    "verified_gpu_metrics": {
+      "cas_ear": "199/200",
+      "english_ear": "92/100",
+      "v_40e_2": "151/160",
+      "live_http_turns_fluent": "7/8"
+    }
+  }
+}

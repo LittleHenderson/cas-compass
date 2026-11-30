@@ -139,5 +139,109 @@ class TestGroup4FirewallRelationalEmotion(unittest.TestCase):
         self.assertNotIn(" ve ", f" {cue8} ")
 
 
+    def test_live_gpu_launcher_promotes_v3_default_and_bundle_integrity(self):
+        import importlib.util
+        import os
+        import sys
+        import tempfile
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        mod_path = os.path.join(here, "scripts", "launch_helm_live_gpu_session.py")
+        spec = importlib.util.spec_from_file_location("launch_helm_live_gpu_session_test", mod_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        self.assertEqual(mod.DEFAULT_LIVE_GPU_CHECKPOINT_TAG, "A4-s1-40E-v3")
+        self.assertEqual(mod.DEFAULT_LIVE_GPU_WEIGHTS_PATH, r"D:\helm-models\A4-s1-40E-v3\final.pt")
+        self.assertEqual(
+            mod.DEFAULT_LIVE_GPU_WEIGHTS_SHA256,
+            "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+        )
+
+        ap = mod.build_arg_parser()
+        default_args = ap.parse_args([])
+        wpath, tag, exp_sha = mod.resolve_launch_weights_spec(default_args)
+        self.assertEqual(tag, "A4-s1-40E-v3")
+        self.assertEqual(exp_sha, mod.DEFAULT_LIVE_GPU_WEIGHTS_SHA256)
+        self.assertTrue(str(wpath).endswith("final.pt"))
+
+        rb_args = ap.parse_args(["--weights", "/tmp/A4-s1-40E-v1/final.pt"])
+        _, rb_tag, rb_sha = mod.resolve_launch_weights_spec(rb_args)
+        self.assertEqual(rb_tag, "A4-s1-40E-v1")
+        self.assertIsNone(rb_sha)
+
+        with tempfile.TemporaryDirectory() as td:
+            tf = os.path.join(td, "sample.pt")
+            payload = b"helm-40e-sha-test"
+            with open(tf, "wb") as fh:
+                fh.write(payload)
+            import hashlib
+            from pathlib import Path
+            good_sha = hashlib.sha256(payload).hexdigest()
+            self.assertEqual(mod.verify_weights_sha256(Path(tf), good_sha), good_sha)
+            with self.assertRaises(ValueError):
+                mod.verify_weights_sha256(Path(tf), "0" * 64)
+
+        for req_file in (
+            "helm_noetic_fractal.py",
+            "helm_fractal_cube.py",
+            "helm_fractal_emotion.py",
+            "helm_mouth_40e.py",
+            "helm_mouth_40e_neural.py",
+            "scripts/helm_40e_gpu_server.py",
+        ):
+            self.assertIn(req_file, mod.SERVER_BUNDLE_FILES)
+        for rel in mod.SERVER_BUNDLE_FILES:
+            self.assertTrue(os.path.isfile(os.path.join(here, rel)), f"Missing server bundle file: {rel}")
+        self.assertTrue("torch" not in sys.modules and "numpy" not in sys.modules)
+
+    def test_gpu_server_health_reports_checkpoint_tag_and_sha256(self):
+        import importlib.util
+        import json as _json
+        import os
+        import sys
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        srv_path = os.path.join(here, "scripts", "helm_40e_gpu_server.py")
+        spec = importlib.util.spec_from_file_location("helm_40e_gpu_server_test", srv_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        srv_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(srv_mod)
+
+        class _StubBackend:
+            device = "cpu"
+
+        expected_sha = "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d"
+        state = srv_mod.Mouth40EServerState(
+            _StubBackend(),
+            expected_sha,
+            token=None,
+            idle_timeout_s=0.0,
+            checkpoint_tag="A4-s1-40E-v3",
+        )
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv_mod.make_handler(state))
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+        try:
+            port = httpd.server_address[1]
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as resp:
+                hdata = _json.loads(resp.read().decode("utf-8"))
+            self.assertTrue(hdata["ok"])
+            self.assertEqual(hdata["checkpoint_tag"], "A4-s1-40E-v3")
+            self.assertEqual(hdata["weights_sha256"], expected_sha)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            t.join(timeout=2)
+        self.assertTrue("torch" not in sys.modules and "numpy" not in sys.modules)
+
 if __name__ == "__main__":
     unittest.main()

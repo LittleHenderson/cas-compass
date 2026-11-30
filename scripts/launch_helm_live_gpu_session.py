@@ -3,7 +3,7 @@
 Spins up an ephemeral g5.xlarge in us-west-2 with:
   - Strict <4h EventBridge termination failsafe (default 90m, hard max 180m) + OS shutdown timer
   - Security group restricted to YOUR current public IP (/32)
-  - Warm A4-s1-40E-v1 weights served over HTTP Bearer auth (scripts/helm_40e_gpu_server.py)
+  - Warm A4-s1-40E-v3 weights (promoted over A4-s1-40E-v1) served over HTTP Bearer auth (scripts/helm_40e_gpu_server.py)
   - Launches helm_chat.py locally with HELM_SELF_TEACH=1, HELM_MEMORY_COMPACT=1,
     HELM_MEMORY_ROLE_SCORED=1, HELM_CAS_ADDRESS=1, HELM_MOUTH_40E=1, and HELM_MOUTH_40E_SERVER_URL
   - Mandatory zero-residue AWS teardown in finally (instance, volume, SG, key, role, schedule -> $0.00/mo)
@@ -13,10 +13,12 @@ from __future__ import annotations
 import argparse
 import base64
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import secrets
+import shlex
 import shutil
 import socket
 import subprocess
@@ -35,20 +37,80 @@ SSH_USER = "ubuntu"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+DEFAULT_LIVE_GPU_CHECKPOINT_TAG = "A4-s1-40E-v3"
+DEFAULT_LIVE_GPU_WEIGHTS_PATH = r"D:\helm-models\A4-s1-40E-v3\final.pt"
+DEFAULT_LIVE_GPU_WEIGHTS_SHA256 = "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d"
+PREVIOUS_LIVE_GPU_CHECKPOINT_TAG = "A4-s1-40E-v1"
+PREVIOUS_LIVE_GPU_WEIGHTS_SHA256 = "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552"
+SERVER_BUNDLE_FILES = (
+    "helm_mouth_40e.py",
+    "helm_mouth_40e_neural.py",
+    "helm_voice.py",
+    "helm_cas_address.py",
+    "helm_noetic_fractal.py",
+    "helm_fractal_cube.py",
+    "helm_fractal_emotion.py",
+    "scripts/helm_40e_gpu_server.py",
+)
 
-def main(argv: list[str] | None = None) -> int:
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Start interactive HELM chat connected to live AWS GPU 40E server.")
-    ap.add_argument("--weights", default=r"D:\helm-models\A4-s1-40E-v1\final.pt", help="Local trained 40E weights file")
+    ap.add_argument("--weights", default=DEFAULT_LIVE_GPU_WEIGHTS_PATH, help="Local trained 40E weights file")
+    ap.add_argument("--checkpoint-tag", default=None, help="Checkpoint label reported by /health")
+    ap.add_argument("--expected-sha256", default=None, help="Optional expected SHA-256 hex digest for weights")
     ap.add_argument("--minutes", type=int, default=90, help="Auto-termination failsafe minutes (max 180)")
     ap.add_argument("--port", type=int, default=8740, help="Server port")
+    return ap
+
+
+def resolve_launch_weights_spec(args: argparse.Namespace) -> tuple[Path, str, str | None]:
+    norm_arg = str(args.weights).replace("\\", "/").lower().rstrip("/")
+    norm_default = DEFAULT_LIVE_GPU_WEIGHTS_PATH.replace("\\", "/").lower().rstrip("/")
+    wpath = Path(args.weights)
+    if norm_arg == norm_default:
+        tag = args.checkpoint_tag or DEFAULT_LIVE_GPU_CHECKPOINT_TAG
+        expected_sha = (
+            DEFAULT_LIVE_GPU_WEIGHTS_SHA256
+            if args.expected_sha256 is None
+            else (args.expected_sha256.strip().lower() or None)
+        )
+    else:
+        tag = args.checkpoint_tag or wpath.parent.name
+        expected_sha = (
+            (args.expected_sha256.strip().lower() or None)
+            if args.expected_sha256 is not None
+            else None
+        )
+    return wpath, tag, expected_sha
+
+
+def verify_weights_sha256(wpath: Path, expected_sha: str | None) -> str:
+    actual = _sha256_file(wpath)
+    if expected_sha is not None and actual != expected_sha.lower():
+        raise ValueError(f"Weights SHA-256 mismatch for {wpath}: expected {expected_sha}, got {actual}")
+    return actual
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = build_arg_parser()
     args = ap.parse_args(argv)
 
     if not (5 <= args.minutes <= 180):
         raise SystemExit("--minutes must be between 5 and 180 (<4h ceiling)")
 
-    wpath = Path(args.weights)
+    wpath, checkpoint_tag, expected_sha = resolve_launch_weights_spec(args)
     if not wpath.is_file():
         raise SystemExit(f"Weights checkpoint not found: {wpath}")
+    local_sha = verify_weights_sha256(wpath, expected_sha)
 
     import boto3
 
@@ -60,9 +122,9 @@ def main(argv: list[str] | None = None) -> int:
     known_hosts = stage / "known_hosts"
     token = secrets.token_hex(32)
 
-    print(f"[{run_id}] Packing minimal live server bundle (weights={wpath})...")
+    print(f"[{run_id}] Packing minimal live server bundle (tag={checkpoint_tag}, sha256={local_sha[:12]}..., weights={wpath})...")
     with tarfile.open(tar_path, "w:gz") as tf:
-        for rel in ("helm_mouth_40e.py", "helm_mouth_40e_neural.py", "helm_voice.py", "helm_cas_address.py", "scripts/helm_40e_gpu_server.py"):
+        for rel in SERVER_BUNDLE_FILES:
             tf.add(REPO_ROOT / rel, arcname=rel)
         tf.add(wpath, arcname="weights/final.pt")
         pkg_dir = REPO_ROOT / "docs" / "working" / "helm_talk_design_v1" / "mouth_v2" / "package_source"
@@ -176,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             "echo \"PYBIN=$PYBIN\"; test -n \"$PYBIN\"; "
             f"nohup env HELM_MOUTH_40E_SERVER_TOKEN='{token}' \"$PYBIN\" -u ~/gpu_srv/scripts/helm_40e_gpu_server.py "
             f"--weights ~/gpu_srv/weights/final.pt --pkg-dir ~/gpu_srv/mouth_v2_pkg --host 0.0.0.0 --port {args.port} "
+            f"--checkpoint-tag {shlex.quote(checkpoint_tag)} "
             f"--idle-timeout-seconds {args.minutes * 60} >/tmp/helm_40e_srv.log 2>&1 &"
         )
         subprocess.run(["ssh"] + ssh_args() + [f"{SSH_USER}@{pub_ip}", prep_cmd], check=True)
@@ -187,6 +250,10 @@ def main(argv: list[str] | None = None) -> int:
                 with urllib.request.urlopen(f"{srv_url}/health", timeout=3) as hr:
                     hdata = json.loads(hr.read().decode("utf-8"))
                     if hdata.get("ok"):
+                        if hdata.get("weights_sha256") != local_sha:
+                            raise RuntimeError(
+                                f"Remote /health weights_sha256 mismatch: expected {local_sha}, got {hdata.get('weights_sha256')}"
+                            )
                         print(f"[{run_id}] Live GPU 40E server ready: {hdata}")
                         break
             except Exception:

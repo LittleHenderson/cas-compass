@@ -1,7 +1,7 @@
 {
   "schema": "helm_noetic_fractal_aws_closeout_ledger/2",
   "cost_basis": "modeled_on_demand_ec2_runtime_usd (not_verified_aws_billing_invoice)",
-  "cpu_launches": 5,
+  "cpu_launches": 6,
   "gpu_instance_launches": 6,
   "gpu_az_capacity_non_launch_attempts": 1,
   "runs": [
@@ -100,9 +100,17 @@
       "wall_seconds": 853.896,
       "modeled_cost_usd": 0.238616,
       "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase A CPU Run 6 (v3 Default Promotion Check 15/15)",
+      "instance_id": "i-0849c5c231cbe7de9",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 145.035,
+      "modeled_cost_usd": 0.006849,
+      "zero_residue_verified": true
     }
   ],
-  "total_modeled_cost_usd": 1.155782,
+  "total_modeled_cost_usd": 1.162631,
   "remaining_instances_all_regions": 0,
   "remaining_volumes_all_regions": 0,
   "remaining_security_groups": 0,

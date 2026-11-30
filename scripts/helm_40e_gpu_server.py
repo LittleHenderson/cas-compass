@@ -36,10 +36,18 @@ def _sha256_file(path: Path) -> str:
 
 
 class Mouth40EServerState:
-    def __init__(self, backend: CTTNeuralMouthBackend, weights_sha256: str, token: Optional[str], idle_timeout_s: float) -> None:
+    def __init__(
+        self,
+        backend: CTTNeuralMouthBackend,
+        weights_sha256: str,
+        token: Optional[str],
+        idle_timeout_s: float,
+        checkpoint_tag: Optional[str] = None,
+    ) -> None:
         self.backend = backend
         self.weights_sha256 = weights_sha256
         self.token = token
+        self.checkpoint_tag = checkpoint_tag
         self.idle_timeout_s = float(idle_timeout_s)
         self.started_at = time.time()
         self.last_activity = self.started_at
@@ -77,6 +85,7 @@ def make_handler(state: Mouth40EServerState):
                     {
                         "ok": True,
                         "device": str(state.backend.device),
+                        "checkpoint_tag": state.checkpoint_tag,
                         "weights_sha256": state.weights_sha256,
                         "requests_served": state.requests_served,
                         "uptime_s": round(now - state.started_at, 3),
@@ -139,6 +148,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--token", default=None)
     ap.add_argument("--top-p", type=float, default=0.9)
     ap.add_argument("--device", default=None)
+    ap.add_argument("--checkpoint-tag", default=None, help="Optional checkpoint identifier reported by /health")
     ap.add_argument("--idle-timeout-seconds", type=float, default=5400.0)
     args = ap.parse_args(argv)
 
@@ -146,7 +156,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     w_sha = _sha256_file(wpath)
     tok = args.token if args.token is not None else ((os.environ.get("HELM_MOUTH_40E_SERVER_TOKEN") or "").strip() or None)
     backend = CTTNeuralMouthBackend(str(wpath), pkg_dir=args.pkg_dir, device=args.device, top_p=args.top_p)
-    state = Mouth40EServerState(backend, w_sha, tok, args.idle_timeout_seconds)
+    state = Mouth40EServerState(backend, w_sha, tok, args.idle_timeout_seconds, checkpoint_tag=args.checkpoint_tag)
 
     srv = ThreadingHTTPServer((args.host, args.port), make_handler(state))
     stop_flag = threading.Event()
@@ -162,7 +172,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         threading.Thread(target=_watchdog, daemon=True).start()
 
     print(
-        json.dumps({"event": "listening", "host": args.host, "port": args.port, "device": str(backend.device), "weights_sha256": w_sha}),
+        json.dumps({"event": "listening", "host": args.host, "port": args.port, "device": str(backend.device), "checkpoint_tag": args.checkpoint_tag, "weights_sha256": w_sha}),
         flush=True,
     )
     try:

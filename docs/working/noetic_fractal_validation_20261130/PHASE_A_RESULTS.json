@@ -5,7 +5,7 @@
   "G_REG_0": {
     "gate": "G-REG-0",
     "passed": true,
-    "wall_seconds": 59.788,
+    "wall_seconds": 60.311,
     "baseline_34_suites": {
       "files": 34,
       "files_passed": 34,
@@ -18,7 +18,7 @@
     "new_4_suites": {
       "files": 4,
       "files_passed": 4,
-      "passed": 23,
+      "passed": 25,
       "failed": 0,
       "errors": 0,
       "skipped": 0
@@ -210,6 +210,6 @@
     "gates_passed": 15,
     "gates_total": 15,
     "all_passed": true,
-    "total_wall_seconds": 60.101
+    "total_wall_seconds": 60.624
   }
 }

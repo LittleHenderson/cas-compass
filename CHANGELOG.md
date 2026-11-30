@@ -4,6 +4,13 @@ Monorepo-level log. Subprojects keep their own changelogs
 (`cas-forex/CHANGELOG.md`, `noetic-compass-scaffold/noetic-compass/CHANGELOG.md`,
 `book/CAS_PCBA_Engineer/CHANGELOG.md`). This file records cross-cutting campaign milestones.
 
+## 2026-11-30 PST (live GPU default promotion) - Promote A4-s1-40E-v3 Over A4-s1-40E-v1
+
+- **Live GPU Launcher & Server Promotion (`scripts/launch_helm_live_gpu_session.py`, `scripts/helm_40e_gpu_server.py`):**
+  - Promoted CAS-anchored `A4-s1-40E-v3` (`SHA-256 09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d`, `38,381,606` bytes) as the default `--weights` checkpoint in `scripts/launch_helm_live_gpu_session.py`, superseding `A4-s1-40E-v1` (`SHA-256 01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552`, `38,374,694` bytes, retained for manual `--weights` rollback).
+  - Added pre-flight local SHA-256 verification and remote `/health` digest + `checkpoint_tag` verification in `scripts/launch_helm_live_gpu_session.py` and `scripts/helm_40e_gpu_server.py`, plus full fractal server bundle parity (`helm_noetic_fractal.py`, `helm_fractal_cube.py`, `helm_fractal_emotion.py`).
+  - Recorded machine-neutral promotion metadata in `docs/working/noetic_fractal_validation_20261130/LIVE_GPU_CHECKPOINT_PROMOTION.json` and added `2` pure-stdlib unit tests in `test_helm_firewall_relational_emotion.py`.
+
 ## 2026-11-30 PST (audit closeout) - Firewall 45/45 + Held-Out, Bigram/Contraction Mouth Guard, Isolated Mirror Ablation, Real Write-Path Valve, and CAS-Anchored A4-s1-40E-v3
 
 - **Firewall Input-Screening Filter (`helm_content_firewall.py` — `VALIDATED` within tested sets; heuristic input filter, NOT an authorization boundary):**
