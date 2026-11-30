@@ -347,6 +347,19 @@ class HELMConversationalSession:
             if (is_affect or personal) and self.talk.take(prompt, resolved_prompt, entities, t0):
                 return
         if is_affect:
+            from helm_fractal_emotion import fractal_emotion_clarify_on, generate_depth3_clarify  # noqa: WPS433
+
+            if fractal_emotion_clarify_on():
+                cl = generate_depth3_clarify(prompt)
+                qs = " ".join(q["question"] for q in cl["clarify_questions"][:2])
+                speech = f"I hear you, and I do not want to guess what is underneath. {qs}"
+                print(f"\nHELM: {speech}\n")
+                self.memory.record_turn(
+                    prompt, resolved_prompt, "USER_AFFECT_CLARIFY", entities, speech,
+                    receipt_hash=None, gate_code="CLARIFY_DEPTH3", duration=time.time() - t0,
+                    kind="clarify", assertion=classify_pol, valence=classify_val,
+                )
+                return
             cube_rec = self.memory.process_turn_with_cube_store(prompt)
             val = cube_rec.valence if cube_rec else classify_val
             pol = cube_rec.assertion if cube_rec else classify_pol

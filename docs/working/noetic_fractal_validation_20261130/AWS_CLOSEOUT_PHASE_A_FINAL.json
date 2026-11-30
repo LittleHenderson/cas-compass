@@ -1,0 +1,19 @@
+{
+  "run_id": "helm-nf-pa-20261130T104718Z",
+  "region": "us-west-2",
+  "instance_id": "i-0e0337fe9e288d85e",
+  "instance_type": "c6i.xlarge",
+  "volume_id": "vol-06817a3ccf65caf97",
+  "tar_bytes": 42274528,
+  "w1_tar_bytes": 627620,
+  "remote_rc": 0,
+  "wall_seconds": 145.292,
+  "modeled_cost_usd": 0.006861,
+  "hard_cap_usd": 1.0,
+  "within_cap": true,
+  "remaining_run_instances": [],
+  "remaining_run_volumes": [],
+  "ongoing_monthly_usd": 0.0,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}

@@ -62,7 +62,76 @@ def build_neural_cue(
     else:
         situation = "ANSWER"
 
-    base_str = (fallback_text or user_text or "").strip()
+    # Structured receipt cue builder (be0878f5 fix): build clean concise cues directly
+    # from verified receipt facts so A4-s1-40E stays inside its trained cue manifold.
+    structured_cue = ""
+    rr = rec.get("recipe_receipt") if isinstance(rec.get("recipe_receipt"), dict) else {}
+    ein = rec.get("english_in") if isinstance(rec.get("english_in"), dict) else {}
+    wit = ein.get("witness") if isinstance(ein.get("witness"), dict) else {}
+
+    if status == "WITNESS_ADMITTED":
+        prod = str(rr.get("product") or wit.get("product") or "").strip().lower()
+        ing = str(rr.get("ran_out") or wit.get("ran_out") or "").strip().lower()
+        det = rr.get("detail") if isinstance(rr.get("detail"), dict) else {}
+        val_raw = str(det.get("value") or "").strip()
+        if val_raw.endswith("/1"):
+            val_raw = val_raw[:-2]
+        if prod and ing and val_raw:
+            structured_cue = f"got it one {prod} needs {val_raw} {ing}"
+        elif fallback_text:
+            # Wide-brain witness fallback: take the concise first sentence (preserves product, amount, unit, ingredient)
+            first_sent = re.split(r"(?<=[.!?])\s+", fallback_text.strip())[0]
+            structured_cue = first_sent
+    elif status in ("STOCK_RECORDED", "INVENTORY_RECORDED"):
+        stocks = ein.get("stocks") or rec.get("stock_recorded") or []
+        parts = []
+        for s in stocks:
+            if isinstance(s, dict):
+                nm = str(s.get("name") or s.get("item") or "").strip().lower()
+                am = str(s.get("amount") or "").strip()
+                un = str(s.get("unit") or "").strip().lower()
+                if nm and am:
+                    parts.append(f"{am} {un} {nm}".replace("  ", " ").strip())
+        if parts:
+            structured_cue = "recorded " + " and ".join(parts) + " on hand"
+    elif "SUCCESS" in status and rr:
+        prod = str(rr.get("product") or rec.get("product") or "").strip().lower()
+        yld_raw = str(rr.get("yield") or rec.get("output_value") or "").strip()
+        # Preserve exact decimal representation shown in fallback_text (e.g. "4.5" instead of "9/2")
+        yld = yld_raw
+        if "/" in yld_raw and fallback_text:
+            from fractions import Fraction  # noqa: WPS433
+            try:
+                f_val = Fraction(yld_raw)
+                dec_s = f"{float(f_val):g}"
+                if dec_s in fallback_text:
+                    yld = dec_s
+            except Exception:
+                pass
+        lim = str(rr.get("limiting_reagent") or rec.get("limiting_reagent") or "").strip().lower()
+        # Also include any stock number explicitly stated in fallback_text (e.g., "9 cups flour")
+        masked_fb = _ATOMIC_NUM_RX.sub(" ", fallback_text or "")
+        fb_nums = _ATOMIC_NUM_RX.findall(fallback_text or "") + re.findall(r"\b\d+\b", masked_fb)
+        extra_num = next((n for n in fb_nums if n != yld and n != yld_raw), None)
+        if prod and yld and lim:
+            if extra_num:
+                structured_cue = f"with {extra_num} cups {lim} we can make {yld} {prod} because {lim} runs out first"
+            else:
+                structured_cue = f"we can make {yld} {prod} because {lim} runs out first"
+    elif any(k in status for k in ("REFUSE", "ABSENT")):
+        abs_list = ein.get("absent") or rec.get("absent_recorded") or rec.get("missing_ingredients") or []
+        abs_names = []
+        for a in abs_list:
+            if isinstance(a, dict) and a.get("name"):
+                abs_names.append(str(a["name"]).strip().lower())
+            elif isinstance(a, str) and a.strip():
+                abs_names.append(a.strip().lower())
+        top = ein.get("topic") if isinstance(ein.get("topic"), dict) else {}
+        prod = str(top.get("name") or rr.get("product") or "").strip().lower()
+        if abs_names and prod:
+            structured_cue = f"we are out of {abs_names[0]} so i held off on {prod} rather than guess"
+
+    base_str = (structured_cue or fallback_text or user_text or "").strip()
     base_str = CAS_NOTATION_RX.sub(" ", base_str)
     base_str = CAS_JARGON_RX.sub(" ", base_str)
     tokens = _CLEAN_WORD_RX.findall(base_str.lower())

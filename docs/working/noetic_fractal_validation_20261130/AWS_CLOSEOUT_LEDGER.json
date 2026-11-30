@@ -1,0 +1,93 @@
+{
+  "schema": "helm_noetic_fractal_aws_closeout_ledger/1",
+  "runs": [
+    {
+      "phase": "Phase A CPU Run 1",
+      "instance_id": "i-077a6d245be9c9194",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 160.93,
+      "modeled_cost_usd": 0.007599,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase A CPU Run 2",
+      "instance_id": "i-0d31ee077f33ed8cc",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 143.925,
+      "modeled_cost_usd": 0.006796,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase A CPU Run 3 (Clean 13/13)",
+      "instance_id": "i-02070e1cc12f2c8ec",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 145.028,
+      "modeled_cost_usd": 0.006849,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase A CPU Run 4 (Final Post-Cue 13/13)",
+      "instance_id": "i-0e0337fe9e288d85e",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 145.292,
+      "modeled_cost_usd": 0.006861,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 1 (Init Fix)",
+      "instance_id": "i-080a7db7bf4c0a37a",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 503.327,
+      "modeled_cost_usd": 0.140652,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 2 (AZ Capacity)",
+      "instance_id": null,
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 0.0,
+      "modeled_cost_usd": 0.0,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 3 (Exp 1 10/10)",
+      "instance_id": "i-06f152283458b4993",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 623.39,
+      "modeled_cost_usd": 0.174203,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 4 (Exp 1+2 Complete)",
+      "instance_id": "i-0ee7e8f4b0175239d",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 769.734,
+      "modeled_cost_usd": 0.215098,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 5 (Exp 3 v2 First)",
+      "instance_id": "i-0cc6ec630378d92e9",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 629.945,
+      "modeled_cost_usd": 0.176035,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "Phase B GPU Run 6 (Exp 3 v2 Final 8/8)",
+      "instance_id": "i-01abf51ba02447302",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 630.458,
+      "modeled_cost_usd": 0.176178,
+      "zero_residue_verified": true
+    }
+  ],
+  "total_modeled_cost_usd": 0.910271,
+  "remaining_instances_all_regions": 0,
+  "remaining_volumes_all_regions": 0,
+  "remaining_security_groups": 0,
+  "remaining_key_pairs": 0,
+  "remaining_iam_roles": 0,
+  "remaining_eventbridge_schedules": 0,
+  "ongoing_monthly_usd": 0.0
+}

@@ -112,6 +112,10 @@ class TeachingSignal:
     ablate_u_bad: Optional[Tuple[float, ...]] = None
     cjt_unit_name: str = "learn_channel"
     target_probes: Tuple[Tuple[Tuple[float, ...], Tuple[float, ...]], ...] = ()
+    composition_class: str = "6_IDEA"
+    fractal_address: Optional[str] = None
+    contradicted: bool = False
+    adversarial_flag: bool = False
 
 
 @dataclass(frozen=True)
@@ -403,6 +407,32 @@ class CJTUnit:
     sat: float = 0.85
     g_m: float = 1.0
     r_pi: float = 1.0
+    theta_on: Fraction = Fraction(4, 5)
+    theta_off: Fraction = Fraction(3, 10)
+    hysteresis_latched: bool = False
+    hysteresis_flips: int = 0
+
+    def evaluate_hysteresis(self, signal: Any) -> Dict[str, Any]:
+        """Item 9a N5 Schmitt-Trigger hysteresis on CJTUnit (exact Fraction thresholds)."""
+        x = signal if isinstance(signal, Fraction) else Fraction(str(signal))
+        prev = self.hysteresis_latched
+        transition = "HOLD"
+        if not self.hysteresis_latched and x >= self.theta_on:
+            self.hysteresis_latched = True
+            self.hysteresis_flips += 1
+            transition = "RISING_LATCH"
+        elif self.hysteresis_latched and x <= self.theta_off:
+            self.hysteresis_latched = False
+            self.hysteresis_flips += 1
+            transition = "FALLING_RELEASE"
+        return {
+            "unit": self.name,
+            "signal": str(x),
+            "latched": self.hysteresis_latched,
+            "flipped": self.hysteresis_latched != prev,
+            "transition": transition,
+            "flips": self.hysteresis_flips,
+        }
 
 
 class CJTBank:
@@ -437,6 +467,25 @@ class CJTBank:
         u.r_pi = u.beta / max(1e-4, u.g_m)
         return u
 
+    def resolve_differential_pair(
+        self,
+        branch_a: str,
+        score_a: Any,
+        branch_b: str,
+        score_b: Any,
+        *,
+        attention_total: Any = Fraction(1, 1),
+        tie_epsilon: Any = Fraction(1, 20),
+        bias_a: Any = Fraction(0),
+        bias_b: Any = Fraction(0),
+    ) -> Dict[str, Any]:
+        """Item 9b Differential Pair tie-breaker conserving shared attention budget."""
+        from tks_meta_valve_controller import DifferentialPairResolver  # noqa: WPS433
+
+        return DifferentialPairResolver(
+            attention_total=attention_total, tie_epsilon=tie_epsilon
+        ).resolve(branch_a, score_a, branch_b, score_b, bias_a=bias_a, bias_b=bias_b)
+
 
 class MonotonicBias:
     """Strictly versioned ^5 working memory (faculties_v2/bias.py compatible semantics)."""
@@ -460,15 +509,47 @@ class MonotonicBias:
 
 
 class RPMState:
-    """Tracks RPM mechanisms & exact Fraction resolution lacunarity = 1 - used/4."""
+    """Tracks RPM mechanisms & exact Fraction resolution lacunarity = 1 - used/4.
+
+    Also carries optional Item 2 Mirror bypass planner and Item 4 7-Category Fractal Blind-Spot Meter.
+    """
 
     def __init__(self, mechanisms_used: int = 2) -> None:
         self.mechanisms_used = mechanisms_used
         self.resolved_prerequisites: List[str] = []
+        self._blind_spot_meter: Any = None
+        self.stalled_paths: List[str] = []
 
     @property
     def lacunarity(self) -> Fraction:
         return Fraction(1, 1) - Fraction(self.mechanisms_used, 4)
+
+    @property
+    def blind_spot_meter(self) -> Any:
+        if self._blind_spot_meter is None:
+            from helm_noetic_fractal import FractalBlindSpotMeter  # noqa: WPS433
+
+            self._blind_spot_meter = FractalBlindSpotMeter()
+        return self._blind_spot_meter
+
+    @property
+    def fractal_lacunarity(self) -> Fraction:
+        return self.blind_spot_meter.fractal_lacunarity
+
+    @property
+    def unchecked_categories(self) -> Tuple[str, ...]:
+        return self.blind_spot_meter.unchecked_categories
+
+    def record_fractal_check(self, fractal_path: str) -> Tuple[str, ...]:
+        return self.blind_spot_meter.record(fractal_path)
+
+    def propose_mirror_bypasses(self, stalled_path: str) -> List[str]:
+        """Item 2: When a direct repair branch stalls, deterministically propose Mirror Duals."""
+        from helm_noetic_fractal import mirror_candidates  # noqa: WPS433
+
+        if stalled_path not in self.stalled_paths:
+            self.stalled_paths.append(stalled_path)
+        return [c.canonical_str() for c in mirror_candidates(stalled_path)]
 
     def record_resolution(self, prereq: str, increment_mechanism: bool = False) -> None:
         if prereq not in self.resolved_prerequisites:
@@ -563,6 +644,55 @@ class HELMSelfTeacher:
         self.protected_probes: List[Tuple[str, Tuple[float, ...], Tuple[float, ...]]] = []
         self.bad_dir = loop_bad_direction or (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         self.receipts: List[SelfTeachReceipt] = []
+        # Item 7 & Item 8 optional fractal self-teach state (active when HELM_VALVE_FRACTAL=1 or flag set)
+        self.enable_fractal_valve: Optional[bool] = None
+        self.edit_epoch: int = 0
+        self.cooldown_turns: int = 3
+        self._last_commit_tick_by_cover: Dict[str, int] = {}
+        self._last_commit_cols_by_cover: Dict[str, Tuple[int, ...]] = {}
+        self._consolidated_epoch: int = 0
+        self.mirror_fallback_log: List[Dict[str, Any]] = []
+        self.cooldown_blocks: List[Dict[str, Any]] = []
+
+    def _fractal_valve_active(self) -> bool:
+        if self.enable_fractal_valve is not None:
+            return bool(self.enable_fractal_valve)
+        from tks_meta_valve_controller import valve_fractal_on  # noqa: WPS433
+
+        return valve_fractal_on()
+
+    def consolidate(self, extra_reg_checks: Sequence[Callable[[], bool]] = ()) -> Dict[str, Any]:
+        """Item 8b explicit 1:3 integration consolidation check verifying protected probes & recipe digest."""
+        reg_pass, reg_total = self._eval_reg(extra_reg_checks)
+        ok = (reg_pass == reg_total)
+        if ok:
+            self._consolidated_epoch = self.edit_epoch
+        return {
+            "consolidated": ok,
+            "edit_epoch": self.edit_epoch,
+            "reg_passed": reg_pass,
+            "reg_total": reg_total,
+            "recipe_digest": self.recipe_book.learned_digest(),
+            "wsp_digest": self.wsp.digest(),
+        }
+
+    def _check_1_3_cooldown(self, sig: TeachingSignal) -> Optional[str]:
+        """Return blocking reason if an overlapping cover edit violates 1:3 cooldown without consolidation."""
+        if self.edit_epoch == 0 or self._consolidated_epoch >= self.edit_epoch:
+            return None
+        ent = self.registry.get_verified(sig.taxonomy, sig.concept_key)
+        cur_cols = set(ent.cover_cols) if ent is not None else set()
+        for prev_key, prev_tick in self._last_commit_tick_by_cover.items():
+            elapsed = self.tick - prev_tick
+            if elapsed < self.cooldown_turns:
+                prev_cols = set(self._last_commit_cols_by_cover.get(prev_key, ()))
+                overlaps = (prev_key == f"{sig.taxonomy}:{sig.concept_key}") or bool(cur_cols & prev_cols)
+                if overlaps:
+                    return (
+                        f"G-COOLDOWN-1:3: overlapping cover '{prev_key}' committed {elapsed} turns ago "
+                        f"(< {self.cooldown_turns}) without verified consolidation."
+                    )
+        return None
 
     def _eval_reg(self, extra_checks: Sequence[Callable[[], bool]] = ()) -> Tuple[int, int]:
         passed = 0
@@ -587,6 +717,68 @@ class HELMSelfTeacher:
         self.tick += 1
         pre_w_sha = self.wsp.digest() + ":" + self.recipe_book.learned_digest()
         pre_b_ver = self.bias.version
+
+        # Item 7 & Item 8b (strictly default-OFF unless HELM_VALVE_FRACTAL=1 or self.enable_fractal_valve=True)
+        if self._fractal_valve_active():
+            if sig.fractal_address:
+                try:
+                    self.rpm.record_fractal_check(sig.fractal_address)
+                except Exception:
+                    pass
+            ent_cls = self.registry.get(sig.taxonomy, sig.concept_key)
+            eff_class = sig.composition_class
+            if eff_class == "6_IDEA" and ent_cls is not None and ent_cls.composition_class == "5_MIND":
+                eff_class = "5_MIND"
+            if eff_class == "5_MIND" or sig.adversarial_flag:
+                prop_digest = _canon_sha({
+                    "op": sig.op, "tax": sig.taxonomy, "ck": sig.concept_key,
+                    "addr": sig.cas_address, "fa": sig.fractal_address,
+                })
+                r7 = self.valve_gate.valve.evaluate_composition_write(
+                    tick=self.tick,
+                    concept_key=f"{sig.taxonomy}:{sig.concept_key}",
+                    proposal_digest=prop_digest,
+                    composition_class=eff_class,
+                    provenance=sig.provenance,
+                    shadow_ok=True,
+                    contradicted=sig.contradicted,
+                    adversarial_flag=sig.adversarial_flag,
+                )
+                if not r7.admitted_for_commit:
+                    v_block = ImportanceVerdict(
+                        False, Fraction(0), Fraction(0), Fraction(0),
+                        self.valve_gate.valve.aperture_sigma, r7.status, r7.reason,
+                        None, r7.receipt_sha256,
+                    )
+                    rec = SelfTeachReceipt(
+                        event_id=sig.event_id, op=sig.op, admitted=False, committed=False,
+                        rollback_executed=False, pre_weight_sha256=pre_w_sha, post_weight_sha256=pre_w_sha,
+                        pre_bias_version=pre_b_ver, post_bias_version=pre_b_ver,
+                        importance_verdict=v_block, shadow_report=None, fleet_receipt=None,
+                        rpm_lacunarity_after=str(self.rpm.lacunarity), rpa_status=r7.status,
+                        receipt_sha256=_canon_sha({"event": sig.event_id, "r7": r7.status, "turns": r7.verified_turns}),
+                    )
+                    self.receipts.append(rec)
+                    return rec
+
+            cd_reason = self._check_1_3_cooldown(sig)
+            if cd_reason is not None:
+                self.cooldown_blocks.append({"tick": self.tick, "event_id": sig.event_id, "reason": cd_reason})
+                v_cd = ImportanceVerdict(
+                    False, Fraction(0), Fraction(0), Fraction(0),
+                    self.valve_gate.valve.aperture_sigma, "G-COOLDOWN-1:3", cd_reason,
+                    None, _canon_sha({"event": sig.event_id, "gate": "G-COOLDOWN-1:3"}),
+                )
+                rec = SelfTeachReceipt(
+                    event_id=sig.event_id, op=sig.op, admitted=False, committed=False,
+                    rollback_executed=False, pre_weight_sha256=pre_w_sha, post_weight_sha256=pre_w_sha,
+                    pre_bias_version=pre_b_ver, post_bias_version=pre_b_ver,
+                    importance_verdict=v_cd, shadow_report=None, fleet_receipt=None,
+                    rpm_lacunarity_after=str(self.rpm.lacunarity), rpa_status="COOLDOWN_HELD",
+                    receipt_sha256=_canon_sha({"event": sig.event_id, "gate": "G-COOLDOWN-1:3"}),
+                )
+                self.receipts.append(rec)
+                return rec
 
         verdict = self.valve_gate.evaluate(self.tick, sig, self.registry)
         if not verdict.admitted:
@@ -689,6 +881,62 @@ class HELMSelfTeacher:
         if not gate_pass:
             self.wsp.restore(w_snap)
             self.recipe_book = r_snap
+            post_w_sha = self.wsp.digest() + ":" + self.recipe_book.learned_digest()
+            assert post_w_sha == pre_w_sha, "Atomic rollback failed to restore exact bytes!"
+
+            # Item 8a: Bounded Mirror-Dual Shadow Fallback (at most 1 trial on highest-scoring mirror cover)
+            if self._fractal_valve_active() and sig.fractal_address and not force_shadow_fail:
+                duals = self.registry.get_mirror_duals(sig.fractal_address, verified_only=True)
+                if duals:
+                    m_cover = duals[0]
+                    m_snap = self.wsp.snapshot()
+                    m_ok = False
+                    m_mod = 0.0
+                    if sig.op == "COMPILE_NEW_SLOT" and sig.slot_key is not None and sig.slot_target is not None:
+                        m_key = m_cover.direction_unit if len(m_cover.direction_unit) == len(sig.slot_key) else sig.slot_key
+                        m_ok, _, m_mod = self.wsp.compile_new_slot(f"{sig.concept_key}:mirror:{m_cover.fractal_address}", m_key, sig.slot_target)
+                    elif sig.op == "GRAFT_BYPASS" and sig.bypass_u_hat is not None and sig.bypass_desired_delta is not None:
+                        m_u = m_cover.direction_unit if len(m_cover.direction_unit) == len(sig.bypass_u_hat) else sig.bypass_u_hat
+                        m_ok, _, m_mod = self.wsp.graft_bypass(
+                            m_u, sig.bypass_theta_mid, sig.bypass_delta_guard, sig.bypass_desired_delta,
+                        )
+                    elif sig.op == "DIRECTIONAL_ABLATE":
+                        u_b = sig.ablate_u_bad if sig.ablate_u_bad is not None else m_cover.direction_unit
+                        m_ok, _, m_mod = self.wsp.directional_ablate(u_b, m_cover.cover_cols)
+
+                    m_err_after = err_before
+                    if m_ok:
+                        if sig.op == "COMPILE_NEW_SLOT" and sig.slot_key is not None and sig.slot_target is not None:
+                            n_k = _norm2(sig.slot_key)
+                            p1 = self.wsp.forward([v / n_k for v in sig.slot_key])
+                            m_err_after = _norm2([a - b for a, b in zip(p1, sig.slot_target)])
+                        elif sig.op == "DIRECTIONAL_ABLATE" and sig.target_probes:
+                            x0, _ = sig.target_probes[0]
+                            acts = [1.0 if c < 4 else 0.0 for c in range(self.wsp.mlp_cols)]
+                            p1 = self.wsp.forward(x0, mlp_acts=acts)
+                            m_err_after = abs(_dot(p1, self.bad_dir))
+                        elif sig.op == "GRAFT_BYPASS" and sig.target_probes:
+                            x0, y0 = sig.target_probes[0]
+                            p1 = self.wsp.forward(x0)
+                            m_err_after = _norm2([a - b for a, b in zip(p1, y0)])
+
+                    m_reg_after, _ = self._eval_reg(extra_reg_checks)
+                    m_pass = m_ok and (m_err_after < err_before - 1e-6) and (m_reg_after >= reg_before) and (m_mod <= MAX_MODIFIED_FRACTION)
+                    self.mirror_fallback_log.append({
+                        "tick": self.tick, "event_id": sig.event_id,
+                        "source_fractal": sig.fractal_address, "mirror_cover": m_cover.full_key,
+                        "mirror_fractal": m_cover.fractal_address, "passed": m_pass,
+                    })
+                    if m_pass:
+                        gate_pass = True
+                        err_after = m_err_after
+                        reg_after = m_reg_after
+                        mod_frac = m_mod
+                        s_rep = ShadowGateReport(True, err_before, m_err_after, reg_before, m_reg_after, reg_total, m_mod, f"MIRROR_DUAL_RECOVERY:{m_cover.fractal_address}")
+                    else:
+                        self.wsp.restore(m_snap)
+
+        if not gate_pass:
             self.rpa.reject(node_id, reason)
             post_w_sha = self.wsp.digest() + ":" + self.recipe_book.learned_digest()
             assert post_w_sha == pre_w_sha, "Atomic rollback failed to restore exact bytes!"
@@ -737,6 +985,12 @@ class HELMSelfTeacher:
         })
         self.rpm.record_resolution(sig.concept_key, increment_mechanism=(sig.rpm_cause == "REPAIR_SUBGOAL"))
         self.rpa.promote_verified(node_id, fleet_rec.payload_sha256)
+        if self._fractal_valve_active():
+            self.edit_epoch += 1
+            ck_full = f"{sig.taxonomy}:{sig.concept_key}"
+            self._last_commit_tick_by_cover[ck_full] = self.tick
+            ent_c = self.registry.get(sig.taxonomy, sig.concept_key)
+            self._last_commit_cols_by_cover[ck_full] = ent_c.cover_cols if ent_c is not None else ()
 
         rec = SelfTeachReceipt(
             event_id=sig.event_id,

@@ -19,6 +19,7 @@ SURFACE_BASELINE_THRESHOLD = Decimal("0.60")
 MIN_CONTROL_RATIO = Decimal("2.0")
 
 PlasticityState = Literal["PLASTIC", "DAMPED", "CONSOLIDATED", "FROZEN"]
+CompositionClass = Literal["5_MIND", "6_IDEA", "UNSPECIFIED"]
 VerifierDecision = Literal["ACCEPT", "SUPPRESS", "FLAG_FOR_HUMAN_REVIEW"]
 
 
@@ -66,6 +67,10 @@ class ConceptCoverEntry:
     bridge_delta_vs_none: Decimal = Decimal("0.0")
     bridge_sign_p: Decimal = Decimal("1.0")
     consolidated_anchor_sha256: Optional[str] = None
+    fractal_address: Optional[str] = None
+    composition_class: CompositionClass = "UNSPECIFIED"
+    parent_cover_ids: Tuple[str, ...] = ()
+    surface_leakage_score: Optional[Decimal] = None
     verification: Optional[CoverVerificationResult] = field(default=None, init=False)
 
     def __post_init__(self) -> None:
@@ -80,6 +85,11 @@ class ConceptCoverEntry:
         self.direction_unit = _unit_vec(self.direction_unit)
         self.neuron_cover = tuple(self.neuron_cover)
         self.cover_cols = tuple(int(c) for c in self.cover_cols)
+        self.parent_cover_ids = tuple(str(pid) for pid in self.parent_cover_ids)
+        if self.surface_leakage_score is not None:
+            self.surface_leakage_score = Decimal(str(self.surface_leakage_score))
+        if self.composition_class not in ("5_MIND", "6_IDEA", "UNSPECIFIED"):
+            raise ValueError(f"Invalid composition_class: {self.composition_class!r}")
         self.verification = verify_cover_entry(self)
 
     @property
@@ -99,6 +109,8 @@ def verify_cover_entry(entry: ConceptCoverEntry) -> CoverVerificationResult:
         return CoverVerificationResult(False, "rejected", "EMPTY_NEURON_COVER")
     if entry.text_baseline_acc >= SURFACE_BASELINE_THRESHOLD:
         return CoverVerificationResult(False, "rejected", "SURFACE_LEAKAGE_FAILED")
+    if entry.surface_leakage_score is not None and entry.surface_leakage_score >= SURFACE_BASELINE_THRESHOLD:
+        return CoverVerificationResult(False, "rejected", "SURFACE_LEAKAGE_SCORE_ABOVE_0_60")
     if entry.clean_margin <= Decimal("0") or entry.targeted_drop <= Decimal("0"):
         return CoverVerificationResult(False, "rejected", "NON_POSITIVE_CAUSAL_MARGIN")
 
@@ -147,6 +159,88 @@ class ConceptCoverRegistry:
         ent.plasticity_state = state
         if anchor_sha256 is not None:
             ent.consolidated_anchor_sha256 = anchor_sha256
+
+    def get_by_fractal(self, fractal_address: str, verified_only: bool = True) -> List[ConceptCoverEntry]:
+        """Return registered covers matching canonical fractal address (Item 6)."""
+        from helm_noetic_fractal import FractalAddress  # noqa: WPS433
+
+        target = FractalAddress.parse(fractal_address).path_str
+        out: List[ConceptCoverEntry] = []
+        for ent in self._entries.values():
+            if verified_only and not ent.is_verified:
+                continue
+            if not ent.fractal_address:
+                continue
+            try:
+                ep = FractalAddress.parse(ent.fractal_address).path_str
+            except Exception:
+                ep = ent.fractal_address.strip()
+            if ep == target or ent.fractal_address.strip() == fractal_address.strip():
+                out.append(ent)
+        out.sort(key=lambda e: (e.targeted_drop / e.clean_margin if e.clean_margin > 0 else Decimal("0")), reverse=True)
+        return out
+
+    def get_mirror_duals(self, fractal_address: str, verified_only: bool = True) -> List[ConceptCoverEntry]:
+        """Query ConceptCoverRegistry for Mirror Dual covers (9-X).Y, X.(9-Y), (9-X).(9-Y) in priority order."""
+        from helm_noetic_fractal import mirror_candidates  # noqa: WPS433
+
+        found: List[ConceptCoverEntry] = []
+        seen: set[str] = set()
+        for cand in mirror_candidates(fractal_address):
+            for ent in self.get_by_fractal(cand.path_str, verified_only=verified_only):
+                if ent.full_key not in seen:
+                    seen.add(ent.full_key)
+                    found.append(ent)
+        return found
+
+    def intersect_covers(
+        self,
+        parent_entries: Sequence[ConceptCoverEntry],
+        *,
+        taxonomy: str,
+        concept_key: str,
+        fractal_address: str,
+        composition_class: CompositionClass = "UNSPECIFIED",
+        clean_margin: Decimal,
+        targeted_drop: Decimal,
+        random_control_drop: Decimal,
+        wrong_class_control_drop: Decimal,
+        text_baseline_acc: Decimal,
+        hidden_acc: Decimal,
+        surface_leakage_score: Optional[Decimal] = None,
+    ) -> Tuple[Optional[ConceptCoverEntry], CoverVerificationResult]:
+        """Intersect 2+ parent layerwise covers into a sparser hierarchical fractal cover (Item 6)."""
+        if len(parent_entries) < 2:
+            return None, CoverVerificationResult(False, "rejected", "NEED_AT_LEAST_TWO_PARENT_COVERS")
+        common_cols = sorted(set.intersection(*(set(p.cover_cols) for p in parent_entries)))
+        if not common_cols:
+            return None, CoverVerificationResult(False, "rejected", "EMPTY_FRACTAL_INTERSECTION")
+        # Average parent unit directions component-wise (matching len)
+        dim = min(len(p.direction_unit) for p in parent_entries)
+        avg_dir = tuple(
+            sum(p.direction_unit[i] for p in parent_entries) / float(len(parent_entries))
+            for i in range(dim)
+        )
+        ent = ConceptCoverEntry(
+            taxonomy=taxonomy,
+            concept_key=concept_key,
+            layer=parent_entries[0].layer,
+            neuron_cover=tuple(f"L{parent_entries[0].layer}:col{c}" for c in common_cols),
+            cover_cols=tuple(common_cols),
+            direction_unit=avg_dir,
+            clean_margin=clean_margin,
+            targeted_drop=targeted_drop,
+            random_control_drop=random_control_drop,
+            wrong_class_control_drop=wrong_class_control_drop,
+            text_baseline_acc=text_baseline_acc,
+            hidden_acc=hidden_acc,
+            fractal_address=fractal_address,
+            composition_class=composition_class,
+            parent_cover_ids=tuple(p.full_key for p in parent_entries),
+            surface_leakage_score=surface_leakage_score,
+        )
+        res = self.register(ent)
+        return ent, res
 
     def summary(self) -> Dict[str, Any]:
         verified = sum(1 for e in self._entries.values() if e.is_verified)

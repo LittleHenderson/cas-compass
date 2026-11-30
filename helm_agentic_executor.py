@@ -315,6 +315,25 @@ class PreFlightRPMGate:
 # -----------------------------------------------------------------------------
 # 3. Stoichiometric Tool Registry
 # -----------------------------------------------------------------------------
+    def check_feasibility_resistance(self, *, scope: Any, specificity: Any, speed: Any, resources: Any) -> Dict[str, Any]:
+        """Item 14 exact Resistance = (Scope * Specificity * Speed) / Resources check inside PreFlightRPMGate."""
+        from helm_fractal_recipe import evaluate_feasibility_resistance  # noqa: WPS433
+
+        return evaluate_feasibility_resistance(
+            scope=scope, specificity=specificity, speed=speed, resources=resources
+        ).as_dict()
+
+    def evaluate_logic_prerequisites(self, gate_ast: Any, facts: Dict[str, Any]) -> Dict[str, Any]:
+        """Item 12 compositional AND/OR/NOT/XOR prerequisite check inside PreFlightRPMGate."""
+        return gate_ast.evaluate(facts).as_dict()
+
+    def screen_external_content(self, text: str) -> Dict[str, Any]:
+        """Item 15 10.X Content Firewall screening for external webpages/prompts."""
+        from helm_content_firewall import analyze_content_firewall  # noqa: WPS433
+
+        return analyze_content_firewall(text).as_dict()
+
+
 class StoichiometricToolRegistry:
     """Manages the catalog of bounded autonomous tools."""
 
@@ -1096,6 +1115,21 @@ class DynamicGoalPlanner:
         dag.topological_sort()
         return dag
 
+    def propose_mirror_repair(self, stalled_fractal_path: str) -> List[Dict[str, Any]]:
+        """Item 2 Mirror Involution lateral bypass suggestions for a stalled repair path (pure read-only)."""
+        from helm_noetic_fractal import mirror_candidates  # noqa: WPS433
+
+        cands = mirror_candidates(stalled_fractal_path)
+        return [
+            {
+                "stalled_path": str(stalled_fractal_path),
+                "mirror_path": c.canonical_str(),
+                "categories": list(c.categories()),
+                "sha256": c.sha256(),
+            }
+            for c in cands
+        ]
+
 
 # -----------------------------------------------------------------------------
 # 6. The Unity Eye: Supervisory F1 Watcher & Dynamic Dial Modulator
@@ -1119,6 +1153,41 @@ class UnityEyeSupervisor:
         self.current_attempt: int = 1
         self.current_mode: str = "CONSERVATIVE"
         self.supervision_history: List[Dict[str, Any]] = []
+        self._fractal_loop_detector: Any = None
+        self.fractal_whispers: List[Dict[str, Any]] = []
+
+    def observe_attempt_for_loops(
+        self,
+        *,
+        attempt: int,
+        status: str,
+        signature: str = "",
+        intensity: Any = 0,
+        fractal_code: str = "",
+        recursion_depth: int = 1,
+        trigger_id: str = "",
+        output_id: str = "",
+    ) -> List[Dict[str, Any]]:
+        """Read-only Item 5 Reflexive Loop Detector hook inside UnityEyeSupervisor (0 direct writes)."""
+        from fractions import Fraction  # noqa: WPS433
+        from helm_noetic_fractal import LoopObservation, ReflexiveLoopDetector  # noqa: WPS433
+
+        if self._fractal_loop_detector is None:
+            self._fractal_loop_detector = ReflexiveLoopDetector()
+        obs = LoopObservation(
+            tick=int(attempt),
+            status=str(status),
+            signature=str(signature),
+            intensity=Fraction(str(intensity)),
+            fractal_code=str(fractal_code),
+            recursion_depth=int(recursion_depth),
+            trigger_id=str(trigger_id),
+            output_id=str(output_id),
+        )
+        whispers = [w.as_dict() for w in self._fractal_loop_detector.observe(obs)]
+        if whispers:
+            self.fractal_whispers.extend(whispers)
+        return whispers
 
     def modulate_dial_for_attempt(self, attempt: int) -> CreativityDial:
         """Dynamic Dial Modulation Law:

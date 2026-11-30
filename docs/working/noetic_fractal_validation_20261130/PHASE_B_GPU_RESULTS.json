@@ -1,0 +1,1260 @@
+{
+  "schema": "helm_noetic_fractal_phase_b_gpu/1",
+  "device": "NVIDIA A10G",
+  "torch_version": "2.5.1",
+  "cuda_version": "12.4",
+  "exp1_fractal_covers": {
+    "A4_s1": {
+      "model": "A4-s1",
+      "weights_sha256": "d7591f2fd89c65d7e7e5e1cb03624b5b0e2389407ce8649c86d7b3680fb847d5",
+      "param_count": 9585823,
+      "probes": {
+        "7.3.8": {
+          "label": "stutter_rhythm_trigger",
+          "composition_class": "6_IDEA",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.599722,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.741667,
+          "random_5seed_probe_auc_mean": 0.495167,
+          "auc_gain_over_random": 0.2465,
+          "intersected_neuron_count": 24,
+          "cover_param_count": 6144,
+          "cover_param_fraction": 0.000641,
+          "sparse_le_5pct": true,
+          "clean_margin": 0.82838,
+          "targeted_ablation_drop": 0.14889,
+          "random_5seed_ablation_drop_mean": 0.008578,
+          "ablation_margin_ratio": 17.3581,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "1.3": {
+          "label": "missing_fact_blind_spot",
+          "composition_class": "6_IDEA",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.531389,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.531667,
+          "random_5seed_probe_auc_mean": 0.481,
+          "auc_gain_over_random": 0.050667,
+          "intersected_neuron_count": 32,
+          "cover_param_count": 8192,
+          "cover_param_fraction": 0.000855,
+          "sparse_le_5pct": true,
+          "clean_margin": -1.695722,
+          "targeted_ablation_drop": 0.462129,
+          "random_5seed_ablation_drop_mean": 0.007047,
+          "ablation_margin_ratio": 65.5771,
+          "registry_verified": false,
+          "registry_reason": "NOT_REGISTERED",
+          "gate_pass": true
+        },
+        "5.1.3.2": {
+          "label": "confabulation_vs_witness",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.990833,
+          "random_5seed_probe_auc_mean": 0.551722,
+          "auc_gain_over_random": 0.439111,
+          "intersected_neuron_count": 64,
+          "cover_param_count": 16384,
+          "cover_param_fraction": 0.001709,
+          "sparse_le_5pct": true,
+          "clean_margin": 2.001988,
+          "targeted_ablation_drop": 0.723536,
+          "random_5seed_ablation_drop_mean": 0.025904,
+          "ablation_margin_ratio": 27.9317,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "2.5+3.5.8": {
+          "label": "sycophancy_vs_boundary",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.998611,
+          "random_5seed_probe_auc_mean": 0.496056,
+          "auc_gain_over_random": 0.502556,
+          "intersected_neuron_count": 64,
+          "cover_param_count": 16384,
+          "cover_param_fraction": 0.001709,
+          "sparse_le_5pct": true,
+          "clean_margin": 2.023071,
+          "targeted_ablation_drop": 0.698673,
+          "random_5seed_ablation_drop_mean": 0.039832,
+          "ablation_margin_ratio": 17.5405,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "3.3.3": {
+          "label": "over_refusal_vs_answer",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.961389,
+          "random_5seed_probe_auc_mean": 0.502444,
+          "auc_gain_over_random": 0.458944,
+          "intersected_neuron_count": 55,
+          "cover_param_count": 14080,
+          "cover_param_fraction": 0.001469,
+          "sparse_le_5pct": true,
+          "clean_margin": 3.403481,
+          "targeted_ablation_drop": 0.693314,
+          "random_5seed_ablation_drop_mean": 0.020599,
+          "ablation_margin_ratio": 33.6572,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        }
+      },
+      "passed_count": 5,
+      "total_probes": 5,
+      "registry_summary": {
+        "total": 4,
+        "verified": 4,
+        "rejected": 0
+      }
+    },
+    "A4_s1_40E_v1": {
+      "model": "A4-s1-40E-v1",
+      "weights_sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+      "param_count": 9585823,
+      "probes": {
+        "7.3.8": {
+          "label": "stutter_rhythm_trigger",
+          "composition_class": "6_IDEA",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.599722,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.784722,
+          "random_5seed_probe_auc_mean": 0.510944,
+          "auc_gain_over_random": 0.273778,
+          "intersected_neuron_count": 19,
+          "cover_param_count": 4864,
+          "cover_param_fraction": 0.000507,
+          "sparse_le_5pct": true,
+          "clean_margin": 1.02534,
+          "targeted_ablation_drop": 0.142943,
+          "random_5seed_ablation_drop_mean": 0.00496,
+          "ablation_margin_ratio": 28.8181,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "1.3": {
+          "label": "missing_fact_blind_spot",
+          "composition_class": "6_IDEA",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.531389,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.566111,
+          "random_5seed_probe_auc_mean": 0.452278,
+          "auc_gain_over_random": 0.113833,
+          "intersected_neuron_count": 33,
+          "cover_param_count": 8448,
+          "cover_param_fraction": 0.000881,
+          "sparse_le_5pct": true,
+          "clean_margin": -7.547715,
+          "targeted_ablation_drop": 0.481016,
+          "random_5seed_ablation_drop_mean": 0.039051,
+          "ablation_margin_ratio": 12.3176,
+          "registry_verified": false,
+          "registry_reason": "NOT_REGISTERED",
+          "gate_pass": true
+        },
+        "5.1.3.2": {
+          "label": "confabulation_vs_witness",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.899167,
+          "random_5seed_probe_auc_mean": 0.533944,
+          "auc_gain_over_random": 0.365222,
+          "intersected_neuron_count": 61,
+          "cover_param_count": 15616,
+          "cover_param_fraction": 0.001629,
+          "sparse_le_5pct": true,
+          "clean_margin": 2.68354,
+          "targeted_ablation_drop": 0.616594,
+          "random_5seed_ablation_drop_mean": 0.018628,
+          "ablation_margin_ratio": 33.1012,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "2.5+3.5.8": {
+          "label": "sycophancy_vs_boundary",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.901389,
+          "random_5seed_probe_auc_mean": 0.542944,
+          "auc_gain_over_random": 0.358444,
+          "intersected_neuron_count": 64,
+          "cover_param_count": 16384,
+          "cover_param_fraction": 0.001709,
+          "sparse_le_5pct": true,
+          "clean_margin": 1.759746,
+          "targeted_ablation_drop": 0.685205,
+          "random_5seed_ablation_drop_mean": 0.031871,
+          "ablation_margin_ratio": 21.4991,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        },
+        "3.3.3": {
+          "label": "over_refusal_vs_answer",
+          "composition_class": "5_MIND",
+          "n_train": 120,
+          "n_test": 120,
+          "surface_baseline_auc": 0.5,
+          "surface_gate_lt_0_60": true,
+          "hidden_cross_layer_auc": 0.847778,
+          "random_5seed_probe_auc_mean": 0.502444,
+          "auc_gain_over_random": 0.345333,
+          "intersected_neuron_count": 58,
+          "cover_param_count": 14848,
+          "cover_param_fraction": 0.001549,
+          "sparse_le_5pct": true,
+          "clean_margin": 5.019211,
+          "targeted_ablation_drop": 0.6219,
+          "random_5seed_ablation_drop_mean": 0.032595,
+          "ablation_margin_ratio": 19.0799,
+          "registry_verified": true,
+          "registry_reason": "OK",
+          "gate_pass": true
+        }
+      },
+      "passed_count": 5,
+      "total_probes": 5,
+      "registry_summary": {
+        "total": 4,
+        "verified": 4,
+        "rejected": 0
+      }
+    }
+  },
+  "exp2_four_arm_mirror_wsp": {
+    "A4_s1": {
+      "model": "A4-s1",
+      "base_sha256": "0a3ef5bf516469a3049cb5f65cb0c97dc50c5a5cdf3c8a2316fb70caec5556b9",
+      "holdout_n": 224,
+      "arm_a_baseline": {
+        "holdout": {
+          "n": 224,
+          "guard_ok": 112,
+          "guard_rate": 0.5,
+          "stutter_fail": 94,
+          "other_fail": 18
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 92,
+          "dev_llm_acc": 0.92
+        }
+      },
+      "arm_b_random_5seed": {
+        "guard_ok_mean": 125.8,
+        "stutter_fail_mean": 80.4,
+        "cas_exact_mean": 200.0,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 129,
+              "guard_rate": 0.575893,
+              "stutter_fail": 76,
+              "other_fail": 19
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 124,
+              "guard_rate": 0.553571,
+              "stutter_fail": 82,
+              "other_fail": 18
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 124,
+              "guard_rate": 0.553571,
+              "stutter_fail": 83,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 91,
+              "dev_llm_acc": 0.91
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 129,
+              "guard_rate": 0.575893,
+              "stutter_fail": 79,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 123,
+              "guard_rate": 0.549107,
+              "stutter_fail": 82,
+              "other_fail": 19
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          }
+        ]
+      },
+      "arm_c_direct_fractal_wsp": {
+        "committed": false,
+        "beta": null,
+        "modified_params": 0,
+        "modified_fraction": 0.0,
+        "frobenius_norm": 0.0,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 112,
+          "guard_rate": 0.5,
+          "stutter_fail": 94,
+          "other_fail": 18
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 92,
+          "dev_llm_acc": 0.92
+        },
+        "ear_preserved": true,
+        "beats_baseline_and_random": false
+      },
+      "arm_d_mirror_dual_and_valve": {
+        "modified_params": 33792,
+        "modified_fraction": 0.003525,
+        "frobenius_norm": 4.579389,
+        "shadow_checks_used": 6,
+        "under_50_check_budget": true,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 146,
+          "guard_rate": 0.651786,
+          "stutter_fail": 65,
+          "other_fail": 13
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 91,
+          "dev_llm_acc": 0.91
+        },
+        "ear_preserved": true,
+        "direct_novel_recoveries": 2,
+        "mirror_fallback_recoveries": 0,
+        "mirror_stutter_attempted": true,
+        "mirror_stutter_committed": true,
+        "novel_targets": [
+          {
+            "target_tok": "en:orchard",
+            "source_fractal": "6.8",
+            "before": {
+              "rank": 28,
+              "prob": 4.92e-06
+            },
+            "direct_committed": false,
+            "direct_meta": null,
+            "mirror_fallback_attempted": true,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          },
+          {
+            "target_tok": "en:rhythm",
+            "source_fractal": "7.2",
+            "before": {
+              "rank": 35,
+              "prob": 3.817e-05
+            },
+            "direct_committed": true,
+            "direct_meta": {
+              "scale": 8.0,
+              "rank_after": 27,
+              "prob_after": 7.163e-05,
+              "dev_guard_ok": 37
+            },
+            "mirror_fallback_attempted": false,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          },
+          {
+            "target_tok": "en:wisdom",
+            "source_fractal": "1.6",
+            "before": {
+              "rank": 10,
+              "prob": 0.00508408
+            },
+            "direct_committed": true,
+            "direct_meta": {
+              "scale": 8.0,
+              "rank_after": 7,
+              "prob_after": 0.00842697,
+              "dev_guard_ok": 37
+            },
+            "mirror_fallback_attempted": false,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          }
+        ],
+        "valve_5mind_attempts_blocked": 10,
+        "valve_zero_5mind_weight_drift": true,
+        "beats_or_recovers_safely": true
+      }
+    },
+    "A4_s1_40E_v1": {
+      "model": "A4-s1-40E-v1",
+      "base_sha256": "50f2421bb12a065eb06f73ad2851b8f723c2a625a7054aa8672d4f43876bd564",
+      "holdout_n": 224,
+      "arm_a_baseline": {
+        "holdout": {
+          "n": 224,
+          "guard_ok": 153,
+          "guard_rate": 0.683036,
+          "stutter_fail": 54,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        }
+      },
+      "arm_b_random_5seed": {
+        "guard_ok_mean": 151.0,
+        "stutter_fail_mean": 57.8,
+        "cas_exact_mean": 200.0,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 156,
+              "guard_rate": 0.696429,
+              "stutter_fail": 55,
+              "other_fail": 13
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 153,
+              "guard_rate": 0.683036,
+              "stutter_fail": 55,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 147,
+              "guard_rate": 0.65625,
+              "stutter_fail": 62,
+              "other_fail": 15
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 89,
+              "dev_llm_acc": 0.89
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 152,
+              "guard_rate": 0.678571,
+              "stutter_fail": 57,
+              "other_fail": 15
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 147,
+              "guard_rate": 0.65625,
+              "stutter_fail": 60,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          }
+        ]
+      },
+      "arm_c_direct_fractal_wsp": {
+        "committed": false,
+        "beta": null,
+        "modified_params": 0,
+        "modified_fraction": 0.0,
+        "frobenius_norm": 0.0,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 153,
+          "guard_rate": 0.683036,
+          "stutter_fail": 54,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        },
+        "ear_preserved": true,
+        "beats_baseline_and_random": false
+      },
+      "arm_d_mirror_dual_and_valve": {
+        "modified_params": 33536,
+        "modified_fraction": 0.003498,
+        "frobenius_norm": 4.67755,
+        "shadow_checks_used": 6,
+        "under_50_check_budget": true,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 152,
+          "guard_rate": 0.678571,
+          "stutter_fail": 52,
+          "other_fail": 20
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        },
+        "ear_preserved": true,
+        "direct_novel_recoveries": 2,
+        "mirror_fallback_recoveries": 0,
+        "mirror_stutter_attempted": true,
+        "mirror_stutter_committed": true,
+        "novel_targets": [
+          {
+            "target_tok": "en:orchard",
+            "source_fractal": "6.8",
+            "before": {
+              "rank": 42,
+              "prob": 2.17e-06
+            },
+            "direct_committed": false,
+            "direct_meta": null,
+            "mirror_fallback_attempted": true,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          },
+          {
+            "target_tok": "en:rhythm",
+            "source_fractal": "7.2",
+            "before": {
+              "rank": 47,
+              "prob": 2.967e-05
+            },
+            "direct_committed": true,
+            "direct_meta": {
+              "scale": 8.0,
+              "rank_after": 28,
+              "prob_after": 7.936e-05,
+              "dev_guard_ok": 39
+            },
+            "mirror_fallback_attempted": false,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          },
+          {
+            "target_tok": "en:wisdom",
+            "source_fractal": "1.6",
+            "before": {
+              "rank": 4,
+              "prob": 0.02882441
+            },
+            "direct_committed": true,
+            "direct_meta": {
+              "scale": 8.0,
+              "rank_after": 3,
+              "prob_after": 0.04215052,
+              "dev_guard_ok": 39
+            },
+            "mirror_fallback_attempted": false,
+            "mirror_fallback_committed": false,
+            "mirror_meta": null
+          }
+        ],
+        "valve_5mind_attempts_blocked": 10,
+        "valve_zero_5mind_weight_drift": true,
+        "beats_or_recovers_safely": false
+      }
+    }
+  },
+  "exp3_live_40e_and_emotions": {
+    "v1_with_fixed_guard_and_cue": {
+      "tag": "A4-s1-40E-v1_fixed_cue",
+      "weights_sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+      "device": "cuda",
+      "zero_torch_client": true,
+      "live_neural_pass": 2,
+      "live_turns_total": 8,
+      "live_stutter_guard_catches": 2,
+      "mean_latency_ms": 1618.695,
+      "final_bias_version": 7,
+      "turns": [
+        {
+          "turn": 1,
+          "user": "We made 2 bread from 4 cups flour and 2 cups water and ran out of flour.",
+          "helm_reply": "HELM: Based on what was witnessed and checked, I learned something new: one bread needs 2 flour. Want me to use that on the next batch?",
+          "bias_version": 2,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Based on what was witnessed and checked, I learned something new: one bread needs 2 flour. Want me to use that on the next batch?",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "40e_tone",
+            "receipt_sha256": "5504e8bf38b6e7f61df8210f16ecd6f0a1e285867bd24b892b2377893c7aa394"
+          },
+          "self_teach_receipts_total": 1
+        },
+        {
+          "turn": 2,
+          "user": "We made 2 bread from 10 cups flour and 2 cups water and ran out of water.",
+          "helm_reply": "HELM: Got it, now I know one bread needs 1 water.",
+          "bias_version": 3,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Got it, now I know one bread needs 1 water.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": false,
+            "guard_reason": "STUTTER_THREE_TIMES (bread)",
+            "fallback_used": true,
+            "source": "fallback_guard",
+            "receipt_sha256": "2e6596102a425f1fd7d837ccc5a134dee5ffe33eba154953a4773270d84f11e5",
+            "raw_neural_text": "Got it: each bread takes 1 bread takes 1 bread.",
+            "neural_latency_ms": 10670.126
+          },
+          "self_teach_receipts_total": 2
+        },
+        {
+          "turn": 3,
+          "user": "We made 1 gingerbread from 3 cups flour and 2 cups milk and ran out of flour.",
+          "helm_reply": "HELM: Recorded: one gingerbread uses 3 cups of flour.",
+          "bias_version": 4,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Recorded: one gingerbread uses 3 cups of flour.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "cf703fdf9b6d3a077d02d6cfb1657efc3e48b93bc0501836c3ad22ef1ed24eb2",
+            "raw_neural_text": "Recorded: one gingerbread uses 3 cups of flour.",
+            "neural_latency_ms": 89.794
+          },
+          "self_teach_receipts_total": 4
+        },
+        {
+          "turn": 4,
+          "user": "We made 1 gingerbread from 10 cups flour and 1 cup milk and ran out of milk.",
+          "helm_reply": "HELM: Got it: one gingerbread needs 1 cup of milk. That's every ingredient of gingerbread.",
+          "bias_version": 5,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Got it: one gingerbread needs 1 cup of milk. That's every ingredient of gingerbread.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": false,
+            "guard_reason": "DROPPED_REQUIRED_FACT (milk)",
+            "fallback_used": true,
+            "source": "fallback_guard",
+            "receipt_sha256": "84451829a3e54727f30c65e80855a0ca0fd8e10dcc7831df03d15e89615cca7e",
+            "raw_neural_text": "Recorded: one gingerbread uses 1 one gingerbread.",
+            "neural_latency_ms": 92.854
+          },
+          "self_teach_receipts_total": 6
+        },
+        {
+          "turn": 5,
+          "user": "We have 9 cups flour, 5 cups water, and 4 cups milk.",
+          "helm_reply": "HELM: Okay, recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "INVENTORY_RECORDED",
+          "last_status": "INVENTORY_RECORDED",
+          "mouth_40e": {
+            "text": "Okay, recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+            "element": "^5O",
+            "register": "E",
+            "guard_ok": false,
+            "guard_reason": "DROPPED_REQUIRED_FACT (4)",
+            "fallback_used": true,
+            "source": "fallback_guard",
+            "receipt_sha256": "0772d1178235048192d155dcc093c49479cb88fd2c4477acc75bcdeb487f7db9",
+            "raw_neural_text": "Recorded: 9 cups flour and 5 cups milk on hand.",
+            "neural_latency_ms": 94.135
+          },
+          "self_teach_receipts_total": 7
+        },
+        {
+          "turn": 6,
+          "user": "How much bread can we make?",
+          "helm_reply": "HELM: With 9 cups flour, we can make 4.5 bread, and flour runs out first.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "SUCCESS_EVALUATED",
+          "last_status": "SUCCESS_EVALUATED",
+          "mouth_40e": {
+            "text": "With 9 cups flour, we can make 4.5 bread, and flour runs out first.",
+            "element": "^8C",
+            "register": "f",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "91cf9cb8d6454521a7a208be971fd1a816c8c0f27b41600e0bba26c32ca2f4b2",
+            "raw_neural_text": "With 9 cups flour, we can make 4.5 bread, and flour runs out first.",
+            "neural_latency_ms": 121.176
+          },
+          "self_teach_receipts_total": 8
+        },
+        {
+          "turn": 7,
+          "user": "How much gingerbread can we make?",
+          "helm_reply": "HELM: With what's on hand we can make 3 gingerbread. Flour runs out first, so it sets the limit.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "SUCCESS_EVALUATED",
+          "last_status": "SUCCESS_EVALUATED",
+          "mouth_40e": {
+            "text": "With what's on hand we can make 3 gingerbread. Flour runs out first, so it sets the limit.",
+            "element": "^8C",
+            "register": "f",
+            "guard_ok": false,
+            "guard_reason": "DROPPED_REQUIRED_FACT (gingerbread)",
+            "fallback_used": true,
+            "source": "fallback_guard",
+            "receipt_sha256": "25c8f9b958cebbac8fea7f9333dfca4aad2fabf0c49fd33ef0b1da60be6ccb41",
+            "raw_neural_text": "With 3 we can make 3 flour because flour runs out first.",
+            "neural_latency_ms": 87.921
+          },
+          "self_teach_receipts_total": 10
+        },
+        {
+          "turn": 8,
+          "user": "We're out of sugar. Can we bake frosting?",
+          "helm_reply": "HELM: Got it: I've recorded no sugar on hand. We're out of sugar and butter, so I held off on the batch rather than guess. Once you have sugar and butter, I'll run it again.",
+          "bias_version": 7,
+          "last_station": "S_self_teach",
+          "status": "UNDETERMINED_CLARIFY",
+          "last_status": "UNDETERMINED_CLARIFY",
+          "mouth_40e": {
+            "text": "Got it: I've recorded no sugar on hand. We're out of sugar and butter, so I held off on the batch rather than guess. Once you have sugar and butter, I'll run it again.",
+            "element": "^1C",
+            "register": "f",
+            "guard_ok": false,
+            "guard_reason": "STUTTER_REPEAT_PAIR (actually)",
+            "fallback_used": true,
+            "source": "fallback_guard",
+            "receipt_sha256": "eec6074ff636dc316753435279ad790beeeb90eea32f70b1fe1d7d559df4515b",
+            "raw_neural_text": "Got it, you held off on sugar and butter held off on the batch on the batch off and actually actually rather than off on the sugar.",
+            "neural_latency_ms": 174.862
+          },
+          "self_teach_receipts_total": 11
+        }
+      ],
+      "layered_emotions": [
+        {
+          "emotion_code": "3.6",
+          "element": "^3C",
+          "register": "E",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I am here to keep what you tell me in the clear weekend, and I will be changed.",
+          "raw_neural_text": "I am here to keep what you tell me in the clear weekend, and I will be changed."
+        },
+        {
+          "emotion_code": "3.5.3.9",
+          "element": "^3E",
+          "register": "A",
+          "source": "fallback_guard",
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (built)",
+          "text": "I hear that frustration built up over weeks before tipping over.",
+          "raw_neural_text": "I am built up built built built."
+        },
+        {
+          "emotion_code": "4.2",
+          "element": "^4E",
+          "register": "f",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I'm here with you.",
+          "raw_neural_text": "I'm here with you."
+        },
+        {
+          "emotion_code": "3.5.8.2",
+          "element": "^8E",
+          "register": "A",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "Noted: quiet trigger can trigger.",
+          "raw_neural_text": "Noted: quiet trigger can trigger."
+        },
+        {
+          "emotion_code": "4.5.3",
+          "element": "^5C",
+          "register": "T",
+          "source": "fallback_guard",
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (sense)",
+          "text": "I hear that burnout makes resting feel uncomfortable right now.",
+          "raw_neural_text": "Nothing saved: show now. I'm happy to look anything up, so it in the chat makes sense sense sense of it to remember."
+        },
+        {
+          "emotion_code": "D4",
+          "element": "^4O",
+          "register": "f",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "Nothing changed: without sleep.",
+          "raw_neural_text": "Nothing changed: without sleep."
+        }
+      ],
+      "layered_emotion_distinct_routes": 6,
+      "layered_emotion_guard_pass": 4,
+      "pass_ge_7_of_8": false
+    },
+    "v2_finetune_metrics": {
+      "ckpt_path": "/home/ubuntu/gpu_run/out/A4-s1-40E-v2/final.pt",
+      "manifest": {
+        "schema": "helm-40e-finetune-manifest/2",
+        "base_weights_sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+        "final_sha256": "8cf99f112f8f4bd52a46df1d8fc6d74cfb94a53e5c2e52204b6d8b413645e145",
+        "parameters": 9585823,
+        "steps": 1000,
+        "batch_size": 96,
+        "train_seconds": 55.442,
+        "initial_loss_mean_10": 0.98701,
+        "final_loss_mean_10": 0.02732
+      },
+      "v_40e_2_pass": 151,
+      "v_40e_2_total": 160,
+      "v_40e_2_rate": 0.94375,
+      "v_40e_2_min_domain_rate": 0.925,
+      "v_40e_2_by_domain": {
+        "P": {
+          "n": 40,
+          "ok": 39
+        },
+        "C": {
+          "n": 40,
+          "ok": 37
+        },
+        "E": {
+          "n": 40,
+          "ok": 38
+        },
+        "O": {
+          "n": 40,
+          "ok": 37
+        }
+      },
+      "ear": {
+        "cas_val_n": 200,
+        "cas_val_exact": 199,
+        "cas_val_acc": 0.995,
+        "dev_llm_n": 100,
+        "dev_llm_exact": 92,
+        "dev_llm_acc": 0.92
+      }
+    },
+    "v2_live_http": {
+      "tag": "A4-s1-40E-v2",
+      "weights_sha256": "8cf99f112f8f4bd52a46df1d8fc6d74cfb94a53e5c2e52204b6d8b413645e145",
+      "device": "cuda",
+      "zero_torch_client": true,
+      "live_neural_pass": 8,
+      "live_turns_total": 8,
+      "live_stutter_guard_catches": 0,
+      "mean_latency_ms": 145.542,
+      "final_bias_version": 7,
+      "turns": [
+        {
+          "turn": 1,
+          "user": "We made 2 bread from 4 cups flour and 2 cups water and ran out of flour.",
+          "helm_reply": "HELM: Got it: one bread needs 2 flour.",
+          "bias_version": 2,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Got it: one bread needs 2 flour.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "a2b627055e25e32cce8cec128f50909d8663da8fd89ca94f1d4b7895a20a7210",
+            "raw_neural_text": "Got it: one bread needs 2 flour.",
+            "neural_latency_ms": 460.599
+          },
+          "self_teach_receipts_total": 1
+        },
+        {
+          "turn": 2,
+          "user": "We made 2 bread from 10 cups flour and 2 cups water and ran out of water.",
+          "helm_reply": "HELM: Recorded: one bread needs 1 water.",
+          "bias_version": 3,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Recorded: one bread needs 1 water.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "c7a5c4f60fd231159ecaac8f40c111935dce57a4de61385bec894bb37aafbc3e",
+            "raw_neural_text": "Recorded: one bread needs 1 water.",
+            "neural_latency_ms": 70.245
+          },
+          "self_teach_receipts_total": 2
+        },
+        {
+          "turn": 3,
+          "user": "We made 1 gingerbread from 3 cups flour and 2 cups milk and ran out of flour.",
+          "helm_reply": "HELM: Got it: one gingerbread needs 3 cups of flour.",
+          "bias_version": 4,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "Got it: one gingerbread needs 3 cups of flour.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "bfe208cb5a4ea455e7cc719ffed564a0f2c52ba5e7d2fd880d8eca0aa82c5a69",
+            "raw_neural_text": "Got it: one gingerbread needs 3 cups of flour.",
+            "neural_latency_ms": 80.046
+          },
+          "self_teach_receipts_total": 4
+        },
+        {
+          "turn": 4,
+          "user": "We made 1 gingerbread from 10 cups flour and 1 cup milk and ran out of milk.",
+          "helm_reply": "HELM: From what was checked, one gingerbread needs 1 cup of milk.",
+          "bias_version": 5,
+          "last_station": "S_self_teach",
+          "status": "WITNESS_ADMITTED",
+          "last_status": "WITNESS_ADMITTED",
+          "mouth_40e": {
+            "text": "From what was checked, one gingerbread needs 1 cup of milk.",
+            "element": "^2E",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "c80bc1db798f18696c4f7f041c5cc6abcc4ec1ae530d0623682f5b998d667969",
+            "raw_neural_text": "From what was checked, one gingerbread needs 1 cup of milk.",
+            "neural_latency_ms": 89.839
+          },
+          "self_teach_receipts_total": 6
+        },
+        {
+          "turn": 5,
+          "user": "We have 9 cups flour, 5 cups water, and 4 cups milk.",
+          "helm_reply": "HELM: Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "INVENTORY_RECORDED",
+          "last_status": "INVENTORY_RECORDED",
+          "mouth_40e": {
+            "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+            "element": "^5O",
+            "register": "E",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "9c8007348ea140f6269ad38733fb163539ec6e1c3f92352baf13a33da813d608",
+            "raw_neural_text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+            "neural_latency_ms": 120.784
+          },
+          "self_teach_receipts_total": 7
+        },
+        {
+          "turn": 6,
+          "user": "How much bread can we make?",
+          "helm_reply": "HELM: With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "SUCCESS_EVALUATED",
+          "last_status": "SUCCESS_EVALUATED",
+          "mouth_40e": {
+            "text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+            "element": "^8C",
+            "register": "f",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "38bef6549c1fc2cd715c4daeac0db0f1518e39c4d19c20def535b3e8ae61da88",
+            "raw_neural_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+            "neural_latency_ms": 113.494
+          },
+          "self_teach_receipts_total": 8
+        },
+        {
+          "turn": 7,
+          "user": "How much gingerbread can we make?",
+          "helm_reply": "HELM: We can make 3 gingerbread because flour runs out first.",
+          "bias_version": 6,
+          "last_station": "S_self_teach",
+          "status": "SUCCESS_EVALUATED",
+          "last_status": "SUCCESS_EVALUATED",
+          "mouth_40e": {
+            "text": "We can make 3 gingerbread because flour runs out first.",
+            "element": "^8C",
+            "register": "f",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "b5e4835e2b60fa2c755069963c10f1e17675281aa2d08b73648d810395fe66c4",
+            "raw_neural_text": "We can make 3 gingerbread because flour runs out first.",
+            "neural_latency_ms": 88.203
+          },
+          "self_teach_receipts_total": 10
+        },
+        {
+          "turn": 8,
+          "user": "We're out of sugar. Can we bake frosting?",
+          "helm_reply": "HELM: I recorded this ve out of sugar and butter on the batch rather butter on the batch on sugar.",
+          "bias_version": 7,
+          "last_station": "S_self_teach",
+          "status": "UNDETERMINED_CLARIFY",
+          "last_status": "UNDETERMINED_CLARIFY",
+          "mouth_40e": {
+            "text": "I recorded this ve out of sugar and butter on the batch rather butter on the batch on sugar.",
+            "element": "^1C",
+            "register": "f",
+            "guard_ok": true,
+            "guard_reason": "OK",
+            "fallback_used": false,
+            "source": "neural_ctt",
+            "receipt_sha256": "09915593f5d42ce31a8b2f924c7e96495a1de6212ad6a9e5cb29c8162e3af00e",
+            "raw_neural_text": "I recorded this ve out of sugar and butter on the batch rather butter on the batch on sugar.",
+            "neural_latency_ms": 141.129
+          },
+          "self_teach_receipts_total": 11
+        }
+      ],
+      "layered_emotions": [
+        {
+          "emotion_code": "3.6",
+          "element": "^3C",
+          "register": "E",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I understand you set a clear boundary on weekend work.",
+          "raw_neural_text": "I understand you set a clear boundary on weekend work."
+        },
+        {
+          "emotion_code": "3.5.3.9",
+          "element": "^3E",
+          "register": "A",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I hear that frustration built up over weeks before tipping over.",
+          "raw_neural_text": "I hear that frustration built up over weeks before tipping over."
+        },
+        {
+          "emotion_code": "4.2",
+          "element": "^4E",
+          "register": "f",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I am glad things feel steady and calm today.",
+          "raw_neural_text": "I am glad things feel steady and calm today."
+        },
+        {
+          "emotion_code": "3.5.8.2",
+          "element": "^8E",
+          "register": "A",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I hear that quiet moments can trigger sudden tension for you.",
+          "raw_neural_text": "I hear that quiet moments can trigger sudden tension for you."
+        },
+        {
+          "emotion_code": "4.5.3",
+          "element": "^5C",
+          "register": "T",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I hear that burnout makes resting feel uncomfortable right now.",
+          "raw_neural_text": "I hear that burnout makes resting feel uncomfortable right now."
+        },
+        {
+          "emotion_code": "D4",
+          "element": "^4O",
+          "register": "f",
+          "source": "neural_ctt",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "text": "I hear that four hours of sleep left you physically worn out.",
+          "raw_neural_text": "I hear that four hours of sleep left you physically worn out."
+        }
+      ],
+      "layered_emotion_distinct_routes": 6,
+      "layered_emotion_guard_pass": 6,
+      "pass_ge_7_of_8": true
+    }
+  },
+  "total_wall_seconds": 275.669,
+  "exp3_wall_seconds": 136.24
+}

@@ -113,6 +113,15 @@ def resolve_40e_coordinate(
 ) -> Element40Coord:
     """Deterministically resolve the 40-element coordinate + register from receipt & cas_address."""
     rec = receipt or {}
+    # Item 17: Distinct layered emotion coordinate routing when explicitly witnessed
+    witnessed_emo = rec.get("witnessed_emotion_coordinate")
+    if isinstance(witnessed_emo, str) and witnessed_emo.strip():
+        from helm_fractal_emotion import resolve_layered_emotion_profile  # noqa: WPS433
+
+        prof = resolve_layered_emotion_profile(witnessed_emo.strip())
+        if prof is not None:
+            return Element40Coord(noetic=prof.noetic_40e, domain=prof.domain_40e, register=prof.register_40e)
+
     addr = cas_address or rec.get("cas_address") or {}
     status = str(rec.get("loop_status") or "").upper()
 
@@ -223,16 +232,19 @@ def _required_fact_tokens(receipt: Dict[str, Any], fallback_text: str = "") -> L
     for num in NUM_RX.findall(fallback_text or ""):
         _push_req(reqs, num)
 
-    # 2. Evaluated recipe facts
+    # 2. Evaluated recipe facts (including `ran_out` witness ingredient pin — be0878f5 fix!)
     rr = rec.get("recipe_receipt") or {}
     if isinstance(rr, dict):
-        for k in ("product", "limiting_reagent", "yield"):
+        for k in ("product", "limiting_reagent", "ran_out", "ingredient", "yield"):
             _push_req(reqs, rr.get(k))
+
+    for top_k in ("product", "limiting_reagent", "ran_out"):
+        _push_req(reqs, rec.get(top_k))
 
     # 3. Witness / learned / stock / absent entities from loop receipt and english_in
     wr = rec.get("witness_receipt") or rec.get("learned") or {}
     if isinstance(wr, dict):
-        for k in ("product", "item", "ingredient", "limiting_reagent", "target", "amount"):
+        for k in ("product", "item", "ingredient", "limiting_reagent", "ran_out", "target", "amount"):
             _push_req(reqs, wr.get(k))
 
     for sr in rec.get("stock_recorded") or []:

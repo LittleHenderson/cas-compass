@@ -970,3 +970,14 @@ def quantities_said(reading: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
             if isinstance(v, dict) and all(x in v for x in keys):
                 out[k] = {"qty": v["amount"], "said": v["said"], "unit": v["unit"], "words": v["words"]}
     return out
+
+
+def screen_input_firewall(text: str) -> Dict[str, Any]:
+    """Optional Item 15 10.X Content Firewall ingress screen (default OFF unless HELM_CONTENT_FIREWALL=1)."""
+    from helm_content_firewall import analyze_content_firewall, content_firewall_on  # noqa: WPS433
+
+    if not content_firewall_on():
+        return {"enabled": False, "status": "BYPASSED_OFF", "action": "ADMIT"}
+    res = analyze_content_firewall(text).as_dict()
+    res["enabled"] = True
+    return res

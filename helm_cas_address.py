@@ -313,10 +313,52 @@ def untagged() -> Dict[str, Any]:
     return {"schema": SCHEMA, **{k: UNTAGGED for k in FIELDS}, "how": {k: UNTAGGED for k in FIELDS}}
 
 
+SCHEMA_V2 = "cas_address/2"
+
+
+def fractal_address_on() -> bool:
+    """Return True iff HELM_NOETIC_FRACTAL=1 is active (default OFF)."""
+    raw = os.environ.get("HELM_NOETIC_FRACTAL", "")
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def address_v2(
+    record: Optional[Dict[str, Any]] = None,
+    *,
+    kind: Optional[str] = None,
+    word: Optional[str] = None,
+    station: Optional[str] = None,
+    fractal_expr: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Optional cas_address/2 extension carrying validated FractalAddress metadata (Item 1).
+
+    Leaves cas_address/1 untouched when HELM_NOETIC_FRACTAL is OFF.
+    """
+    from helm_noetic_fractal import FractalAddress  # noqa: WPS433
+
+    base = dict(address(record, kind=kind, word=word, station=station))
+    base["schema"] = SCHEMA_V2
+    expr = fractal_expr
+    if expr is None and isinstance(record, dict):
+        raw_fp = record.get("fractal_address") or record.get("fractal_path")
+        if isinstance(raw_fp, str) and raw_fp.strip():
+            expr = raw_fp.strip()
+    if expr is None:
+        n = noetic_of(record, station)
+        expr = str(n if n is not None else 10)
+    fa = FractalAddress.parse(expr)
+    base["fractal_path"] = fa.path_str
+    base["fractal_canonical"] = fa.canonical_str()
+    base["fractal_depth"] = fa.depth
+    base["fractal_categories"] = list(fa.categories())
+    base["fractal_sha256"] = fa.sha256()
+    return base
+
+
 def read_address(record: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """The address a record carries; an old record without one reads as all UNTAGGED."""
     a = record.get("address") if isinstance(record, dict) else None
-    return a if isinstance(a, dict) and a.get("schema") == SCHEMA else untagged()
+    return a if isinstance(a, dict) and a.get("schema") in (SCHEMA, SCHEMA_V2) else untagged()
 
 
 # ---------------------------------------------------------------------------------------------------- the stamps
@@ -349,7 +391,10 @@ def address_for_filed_item(item: Dict[str, Any], kind: Optional[str] = None) -> 
 def stamp_turn(result: Dict[str, Any], loop_status: str) -> Dict[str, Any]:
     """Stamp the turn receipt and the receipts it carries. The nested receipts are shallow-copied, never mutated in the
     brain's or the store's hands. Returns `result`."""
-    result["address"] = address_for_turn(loop_status, result)
+    if fractal_address_on():
+        result["address"] = address_v2(result, word=loop_status)
+    else:
+        result["address"] = address_for_turn(loop_status, result)
     rr = result.get("recipe_receipt")
     if isinstance(rr, dict) and "address" not in rr:
         result["recipe_receipt"] = dict(rr, address=address_for_recipe_receipt(rr))

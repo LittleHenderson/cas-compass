@@ -447,3 +447,143 @@ if __name__ == "__main__":
     from helm_brain_canonical import CanonicalRecipeBrain
     tb = TriadBrain(CanonicalRecipeBrain(), enabled=True)
     print(json.dumps({"claim_ceiling": CLAIM_CEILING, "parameter_count": tb.parameter_count()}, indent=1))
+
+
+# ==============================================================================
+# Item 13 & Item 14: Dynamic D/W/P Prerequisite Life Cycles, Imbalance Penalty,
+# 70% Energy Conservation Law, and Exact Feasibility Resistance (Ch. 23 & Ch. 24)
+# Strictly pure-stdlib exact Fraction arithmetic; default-OFF behind HELM_TRIAD_DYNAMICS=1.
+# ==============================================================================
+TRIAD_DYNAMICS_SWITCH_ENV = "HELM_TRIAD_DYNAMICS"
+
+
+def triad_dynamics_on() -> bool:
+    from helm_noetic_fractal import fractal_switch_on  # noqa: WPS433
+
+    return fractal_switch_on(TRIAD_DYNAMICS_SWITCH_ENV)
+
+
+def _t_frac(v: Any) -> Fraction:
+    if isinstance(v, Fraction):
+        return v
+    if isinstance(v, int) and not isinstance(v, bool):
+        return Fraction(v, 1)
+    return Fraction(str(v))
+
+
+def manifestation_potential(desire: Any, power: Any, wisdom: Any) -> Dict[str, Any]:
+    """Exact Fraction Manifestation Potential (Ch. 23 §23.6, p. 523):
+       Potential = D * P * W * (1 - |imbalance|), where imbalance = max(D, P, W) - min(D, P, W).
+    """
+    d, p, w = _t_frac(desire), _t_frac(power), _t_frac(wisdom)
+    for nm, val in (("D", d), ("P", p), ("W", w)):
+        if not (Fraction(0) <= val <= Fraction(1)):
+            raise ValueError(f"{nm} must be in [0, 1], got {val}")
+    imbalance = max(d, p, w) - min(d, p, w)
+    pot = d * p * w * (Fraction(1) - imbalance)
+    return {
+        "D": str(d),
+        "P": str(p),
+        "W": str(w),
+        "imbalance": str(imbalance),
+        "potential": str(pot),
+        "potential_fraction": pot,
+        "imbalance_fraction": imbalance,
+    }
+
+
+LIFE_CYCLE_PHASES = ("EMERGENCE", "DEVELOPMENT", "FULFILLMENT", "DISSOLUTION")
+
+
+def classify_lifecycle_phase(level: Any, prev_level: Optional[Any] = None) -> str:
+    """Classify one prerequisite into the 4 Life-Cycle Phases (Ch. 23)."""
+    lv = _t_frac(level)
+    delta = Fraction(0) if prev_level is None else (lv - _t_frac(prev_level))
+    if delta < 0:
+        return "DISSOLUTION"
+    if lv >= Fraction(4, 5):
+        return "FULFILLMENT"
+    if lv >= Fraction(2, 5):
+        return "DEVELOPMENT"
+    return "EMERGENCE"
+
+
+EIGHT_DIRECTIONAL_STATES: Dict[Tuple[bool, bool, bool], Tuple[str, str]] = {
+    (True, True, True): ("D↑P↑W↑", "GREEN_LIGHT_OPTIMAL"),
+    (True, True, False): ("D↑P↑W↓", "ENTHUSIASTIC_CRASH_RISK"),
+    (True, False, True): ("D↑P↓W↑", "FRUSTRATED_THEORETICIAN"),
+    (False, True, True): ("D↓P↑W↑", "BURNED_OUT_MASTER"),
+    (True, False, False): ("D↑P↓W↓", "FANTASY_MANIFESTATION"),
+    (False, True, False): ("D↓P↑W↓", "MERCENARY_BLIND_EXECUTION"),
+    (False, False, True): ("D↓P↓W↑", "PARALYZED_SAGE"),
+    (False, False, False): ("D↓P↓W↓", "RED_LIGHT_HALT"),
+}
+
+
+def classify_directional_state(
+    prev_dwp: Tuple[Any, Any, Any],
+    curr_dwp: Tuple[Any, Any, Any],
+) -> Dict[str, Any]:
+    """Classify (t-1 -> t) D/P/W trajectory into the exact 8 directional states (Ch. 23 pp. 524-525)."""
+    pd, pp, pw = (_t_frac(x) for x in prev_dwp)
+    cd, cp, cw = (_t_frac(x) for x in curr_dwp)
+    key = (cd >= pd, cp >= pp, cw >= pw)
+    # Strict rising if > prev, or >= prev when high (>= 1/2); falling if < prev or stagnant low (< 1/2)
+    d_up = (cd > pd) or (cd == pd and cd >= Fraction(1, 2))
+    p_up = (cp > pp) or (cp == pp and cp >= Fraction(1, 2))
+    w_up = (cw > pw) or (cw == pw and cw >= Fraction(1, 2))
+    code, label = EIGHT_DIRECTIONAL_STATES[(d_up, p_up, w_up)]
+    return {
+        "direction_code": code,
+        "state_label": label,
+        "phases": {
+            "D": classify_lifecycle_phase(cd, pd),
+            "P": classify_lifecycle_phase(cp, pp),
+            "W": classify_lifecycle_phase(cw, pw),
+        },
+        "potential_before": str(manifestation_potential(pd, pp, pw)["potential"]),
+        "potential_after": str(manifestation_potential(cd, cp, cw)["potential"]),
+    }
+
+
+class ConservationLoadMonitor:
+    """Ch. 23 §23.8 Energy Conservation Law: 70% operating cap / 30% reserve slack early-warning."""
+
+    def __init__(
+        self,
+        overheat_threshold: Any = Fraction(7, 10),
+        sustained_turns: int = 2,
+    ) -> None:
+        self.overheat_threshold = _t_frac(overheat_threshold)
+        self.sustained_turns = max(1, int(sustained_turns))
+        self.history: List[Fraction] = []
+        self.consecutive_over: int = 0
+
+    def observe(self, utilization: Any) -> Dict[str, Any]:
+        u = _t_frac(utilization)
+        self.history.append(u)
+        reserve = max(Fraction(0), Fraction(1) - u)
+        if u > self.overheat_threshold:
+            self.consecutive_over += 1
+        else:
+            self.consecutive_over = 0
+
+        if u >= Fraction(1, 1):
+            status = "COLLAPSE_EXHAUSTED"
+        elif self.consecutive_over >= self.sustained_turns:
+            status = "OVERHEAT_RISK"
+        elif u > self.overheat_threshold:
+            status = "ELEVATED_WATCH"
+        elif u >= Fraction(6, 10):
+            status = "OPTIMAL_BAND"
+        else:
+            status = "SAFE_RESERVE"
+
+        return {
+            "turn": len(self.history),
+            "utilization": str(u),
+            "reserve_slack": str(reserve),
+            "consecutive_over_70pct": self.consecutive_over,
+            "status": status,
+            "early_warning": status in ("OVERHEAT_RISK", "COLLAPSE_EXHAUSTED"),
+        }

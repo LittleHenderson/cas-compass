@@ -85,6 +85,16 @@ class CreativityDial:
         self.valve_novelty_sigma = s_val
         return self.valve_novelty_sigma
 
+    def clamped_idle_cycle(self, drive_inputs: list) -> list:
+        """Run bounded Ch.19 Clamped Oscillator over idle pondering drives (0 runaway spikes)."""
+        from tks_meta_valve_controller import ClampedOscillator  # noqa: WPS433
+
+        osc = ClampedOscillator(
+            max_energy=self.valve_novelty_sigma if self.valve_novelty_sigma > 0 else Decimal("0.1"),
+            max_consecutive_cycles=max(1, min(16, int(self.idle_ponder_budget) if self.idle_ponder_budget > 0 else 4)),
+        )
+        return [osc.step(d) for d in drive_inputs]
+
     def preset_surgical(self):
         """Preset: Strict, zero-drift execution for high-stakes calculations."""
         self.breadth_K = 1

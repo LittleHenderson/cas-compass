@@ -105,6 +105,42 @@ class UnityEyeAct:
         self.ledger: List[Dict[str, Any]] = []
         self.turns_since_sweep: Optional[int] = None
         self.flags: Dict[str, Dict[str, Any]] = {}      # object -> finding still unresolved (held)
+        self._loop_detector: Any = None
+        self.fractal_whispers: List[Dict[str, Any]] = []
+
+    def observe_fractal_loop(
+        self,
+        *,
+        tick: int,
+        status: str,
+        signature: str = "",
+        intensity: Any = 0,
+        fractal_code: str = "",
+        recursion_depth: int = 1,
+        trigger_id: str = "",
+        output_id: str = "",
+    ) -> List[Dict[str, Any]]:
+        """Read-only Item 5 Reflexive Loop Detector hook (0 direct writes to brain/stock/memory)."""
+        from fractions import Fraction  # noqa: WPS433
+        from helm_noetic_fractal import LoopObservation, ReflexiveLoopDetector  # noqa: WPS433
+
+        if self._loop_detector is None:
+            self._loop_detector = ReflexiveLoopDetector()
+        obs = LoopObservation(
+            tick=int(tick),
+            status=str(status),
+            signature=str(signature),
+            intensity=Fraction(str(intensity)),
+            fractal_code=str(fractal_code),
+            recursion_depth=int(recursion_depth),
+            trigger_id=str(trigger_id),
+            output_id=str(output_id),
+        )
+        whispers = [w.as_dict() for w in self._loop_detector.observe(obs)]
+        if whispers:
+            self.fractal_whispers.extend(whispers)
+            self._log("FRACTAL_LOOP_WHISPER", int(tick), whispers=whispers, direct_writes=0)
+        return whispers
 
     # ------------------------------------------------------------- ledger
     def _log(self, kind: str, tick: int, **fields: Any) -> Dict[str, Any]:
