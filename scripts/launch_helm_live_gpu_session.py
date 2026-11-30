@@ -69,6 +69,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--expected-sha256", default=None, help="Optional expected SHA-256 hex digest for weights")
     ap.add_argument("--minutes", type=int, default=90, help="Auto-termination failsafe minutes (max 180)")
     ap.add_argument("--port", type=int, default=8740, help="Server port")
+    ap.add_argument("--ui", action="store_true", help="Launch local M1 web UI (helm_ui/server.py --m1-live) instead of terminal REPL")
+    ap.add_argument("--ui-port", type=int, default=8765, help="Local M1 web UI port when --ui is passed")
     return ap
 
 
@@ -269,7 +271,13 @@ def main(argv: list[str] | None = None) -> int:
         env["HELM_MOUTH_40E"] = "1"
         env["HELM_MOUTH_40E_SERVER_URL"] = srv_url
         env["HELM_MOUTH_40E_SERVER_TOKEN"] = token
-        subprocess.run([sys.executable, str(REPO_ROOT / "helm_chat.py")], env=env, check=False)
+        if args.ui:
+            env["HELM_UI_M1_LIVE"] = "1"
+            env["HELM_UI_PORT"] = str(args.ui_port)
+            print(f"[{run_id}] Launching local M1 HELM UI at http://127.0.0.1:{args.ui_port} (close/Ctrl+C to tear down AWS GPU)...")
+            subprocess.run([sys.executable, str(REPO_ROOT / "helm_ui" / "server.py"), "--m1-live", "--port", str(args.ui_port)], env=env, check=False)
+        else:
+            subprocess.run([sys.executable, str(REPO_ROOT / "helm_chat.py")], env=env, check=False)
         return 0
     finally:
         print(f"\n[{run_id}] Mandatory AWS zero-residue teardown...")

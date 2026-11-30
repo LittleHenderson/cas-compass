@@ -243,5 +243,58 @@ class TestGroup4FirewallRelationalEmotion(unittest.TestCase):
             t.join(timeout=2)
         self.assertTrue("torch" not in sys.modules and "numpy" not in sys.modules)
 
+    def test_m1_live_eye_and_bridge_zero_writes_pure_stdlib(self):
+        import importlib.util
+        import os
+        import sys
+        import tempfile
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        srv_mod_path = os.path.join(here, "helm_ui", "server.py")
+        spec = importlib.util.spec_from_file_location("helm_ui_server_m1_test", srv_mod_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        srv_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(srv_mod)
+
+        with tempfile.TemporaryDirectory() as td:
+            bridge = srv_mod.HelmBridge(session_dir=td, allow_tools=False, live_m1=True)
+            self.assertIsNotNone(bridge.session)
+            self.assertEqual(srv_mod.PROMOTED_GPU_TAG, "A4-s1-40E-v3")
+            r1 = bridge.turn("We have 12 cups of flour and 9 cups of water.")
+            self.assertTrue(r1["ok"] and r1["recorded"])
+            self.assertTrue(r1["live_eye"]["pure_read_verified"])
+            self.assertEqual(r1["live_eye"]["eye_writes_to_brain"], 0)
+            rep = bridge.live_eye_scan()
+            self.assertTrue(rep["ok"] and rep["pure_read_verified"])
+            self.assertEqual(rep["before_digest"], rep["after_digest"])
+            bundle = bridge.export_receipts()
+            self.assertTrue(srv_mod.verify_receipt_export(bundle))
+            self.assertFalse(srv_mod.verify_receipt_export({**bundle, "turn_count": 99}))
+
+        lpath = os.path.join(here, "scripts", "launch_helm_live_gpu_session.py")
+        lspec = importlib.util.spec_from_file_location("launch_helm_live_gpu_m1_test", lpath)
+        lmod = importlib.util.module_from_spec(lspec)
+        lspec.loader.exec_module(lmod)
+        largs = lmod.build_arg_parser().parse_args(["--ui", "--ui-port", "8777"])
+        self.assertTrue(largs.ui)
+        self.assertEqual(largs.ui_port, 8777)
+        self.assertTrue("torch" not in sys.modules and "numpy" not in sys.modules)
+
+    def test_master_milestone_roadmap_doc_present_and_clean(self):
+        import os
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        doc_path = os.path.join(here, "docs", "working", "HELM_MASTER_MILESTONE_ROADMAP_20261130.md")
+        self.assertTrue(os.path.isfile(doc_path))
+        with open(doc_path, encoding="utf-8") as fh:
+            text = fh.read()
+        for ms in ("M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"):
+            self.assertIn(ms, text)
+        self.assertIn("09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d", text)
+        low = text.lower()
+        for bad in ("certified", "guaranteed", "world-first", "court-admissible"):
+            self.assertNotIn(bad, low)
+
 if __name__ == "__main__":
     unittest.main()

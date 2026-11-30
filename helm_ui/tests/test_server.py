@@ -197,3 +197,136 @@ def test_demo_page_is_self_contained():
     words = [t["response"]["record"]["status_word"] for t in data["turns"]]
     assert "INVENTORY_RECORDED" in words
     assert data["eye"]["clean"]["ok"] and data["plans"][-1]["code"] == "PLAN_CYCLE"
+
+
+def test_m1_live_eye_reads_active_session_with_zero_writes(rig):
+    bridge, c, _ = rig
+    c.post("/turn", json={"text": STOCK})
+    before = snapshot(bridge)
+    rep = c.get("/eye/live").json()
+    assert rep["ok"] is True and rep["wired"] is True and rep["world"] == "live"
+    assert rep["eye_writes_to_brain"] == 0 and rep["whisper_writes"] == 0
+    assert rep["pure_read_verified"] is True
+    assert rep["before_digest"] == rep["after_digest"]
+    assert rep["turns_scanned"] == 1 and rep["stock_items_checked"] == 2
+    assert c.get("/eye/scan", params={"world": "live"}).json()["scan_digest"] == rep["scan_digest"]
+    assert snapshot(bridge) == before
+
+
+def test_m1_live_eye_detects_drift_and_reflexive_loop_without_writing(rig):
+    bridge, c, _ = rig
+    for _ in range(4):
+        c.post("/turn", json={"text": "Who will win the football game next year?"})
+    # Deliberately introduce memory_inventory drift only (without calling internal brain writes via endpoints)
+    bridge.session.memory.context.inventory["Flour"] = "999"
+    before = snapshot(bridge)
+    rep = c.get("/eye/live").json()
+    assert rep["ok"] is True and rep["eye_writes_to_brain"] == 0 and rep["whisper_writes"] == 0
+    assert rep["pure_read_verified"] is True
+    codes = {f["code"] for f in rep["findings"]}
+    assert "STOCK_MIRROR_DRIFT" not in codes  # loop.stock is empty; verify missing inventory drift check when stock present
+    c.post("/turn", json={"text": STOCK})
+    bridge.session.memory.context.inventory["Flour"] = "999"
+    before2 = snapshot(bridge)
+    rep2 = c.get("/eye/live").json()
+    assert rep2["pure_read_verified"] is True
+    assert any(f["code"] == "STOCK_MIRROR_DRIFT" for f in rep2["findings"])
+    assert len(rep2["whispers"]) >= 1
+    assert snapshot(bridge) == before2
+
+
+def test_m1_switchboard_defaults_off_and_toggles_cleanly(rig):
+    bridge, c, _ = rig
+    sw0 = c.get("/switches").json()
+    assert sw0["ok"] is True and sw0["live_m1"] is False
+    assert len(sw0["items"]) == 9
+    assert all(item["enabled"] is False for item in sw0["items"])
+    assert c.post("/switches", json={"switches": {"NO_SUCH_SWITCH": True}}).status_code == 422
+
+    res = c.post("/switches", json={"live_m1": True, "switches": {"HELM_MOUTH_40E": True, "HELM_TALK": True}}).json()
+    assert res["ok"] is True and res["live_m1"] is True
+    by_k = {i["key"]: i["enabled"] for i in res["items"]}
+    assert by_k["HELM_MOUTH_40E"] is True and by_k["HELM_TALK"] is True
+    assert bridge.session.talk is not None and bridge.session.mouth_40e is not None
+
+    turn_res = c.post("/turn", json={"text": STOCK}).json()
+    assert turn_res["ok"] is True and "live_eye" in turn_res
+    assert turn_res["live_eye"]["eye_writes_to_brain"] == 0
+    assert turn_res["live_eye"]["pure_read_verified"] is True
+    assert "mouth_40e" in turn_res["record"]
+
+
+def test_m1_mouth_status_and_live_gpu_health_probe(rig):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class _HealthHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            if self.path == "/health":
+                body = json.dumps({
+                    "ok": True,
+                    "device": "cuda:0",
+                    "checkpoint_tag": server.PROMOTED_GPU_TAG,
+                    "weights_sha256": server.PROMOTED_GPU_SHA256,
+                    "requests_served": 3,
+                }).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+    srv = HTTPServer(("127.0.0.1", 0), _HealthHandler)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        bridge, c, _ = rig
+        assert c.post("/mouth/config", json={"server_url": "ftp://invalid"}).status_code == 422
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        cfg = c.post("/mouth/config", json={"server_url": url, "server_token": "secret-tok", "enabled": True, "probe": True}).json()
+        assert cfg["ok"] is True and cfg["mode"] == "live_gpu_http"
+        assert cfg["token_configured"] is True and "secret-tok" not in json.dumps(cfg)
+        assert cfg["health"]["connected"] is True and cfg["health"]["matches_promoted_v3"] is True
+        assert cfg["health"]["checkpoint_tag"] == "A4-s1-40E-v3"
+        before = snapshot(bridge)
+        st = c.get("/mouth/status", params={"probe": True}).json()
+        assert st["health"]["connected"] is True and "secret-tok" not in json.dumps(st)
+        assert snapshot(bridge) == before
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        t.join(timeout=2)
+
+
+def test_m1_receipt_export_is_read_only_and_digest_verifiable(rig):
+    bridge, c, _ = rig
+    c.post("/turn", json={"text": STOCK})
+    c.post("/turn", json={"text": "How much bread can we make?"})
+    before = snapshot(bridge)
+    bundle = c.get("/receipts/export").json()
+    assert bundle["schema"] == "helm_ui_session_receipt_export/1"
+    assert bundle["promoted_gpu_checkpoint"] == "A4-s1-40E-v3"
+    assert bundle["turn_count"] == 2 and len(bundle["turns"]) == 2
+    assert server.verify_receipt_export(bundle) is True
+    tampered = dict(bundle, turn_count=99)
+    assert server.verify_receipt_export(tampered) is False
+    assert snapshot(bridge) == before
+
+
+def test_m1_live_mode_flag_updates_wiring_honestly(tmp_path):
+    live_bridge = server.HelmBridge(session_dir=str(tmp_path / "sessions"), allow_tools=False, live_m1=True)
+    if live_bridge.session is None:
+        pytest.skip("HELM chat did not load here")
+    c = TestClient(server.create_app(live_bridge))
+    st = c.get("/state").json()
+    assert st["wiring"]["eye_live_session"].startswith("wired")
+    assert st["switches"]["live_m1"] is True
+    assert any(cl["word"] == "READ ONLY LIVE" for cl in st["claims"])
+    assert any(cl["word"] == "NOT WIRED" for cl in st["claims"])
+    assert "✅" not in {cl["mark"] for cl in st["claims"]}

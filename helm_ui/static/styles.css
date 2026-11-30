@@ -286,3 +286,14 @@ table.tv th:first-child, table.tv td:first-child { text-align: left; }
   .toggle { display: none; }
   .plan-form { flex-direction: column; align-items: stretch; }
 }
+
+/* ---------- M1 live voice, switchboard & whispers */
+.m1-gpu { display: grid; gap: 6px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.m1-inp { width: 100%; box-sizing: border-box; font: 400 12px var(--mono); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
+.m1-btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.btn-sm { font-size: 12px; padding: 5px 10px; }
+.m1-switches { display: grid; gap: 6px; }
+.switch-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink); cursor: pointer; line-height: 1.35; }
+.switch-row input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); }
+.sw-name { flex: 1; }
+.whisper-box { margin-top: 8px; padding: 6px 8px; border-radius: 8px; border: 1px dashed var(--line-strong); }

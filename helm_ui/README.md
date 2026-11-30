@@ -6,6 +6,11 @@ A calm local web page for talking with HELM in everyday English. Every reply can
 
 ```
 python helm_ui/server.py
+python helm_ui/server.py --m1-live   # enable M1 read-only live Unity Eye session watcher
+```
+Or launch together with an ephemeral AWS graphics-chip (GPU) `A4-s1-40E-v3` server:
+```
+python scripts/launch_helm_live_gpu_session.py --ui
 ```
 
 Then open http://127.0.0.1:8765. The server binds to 127.0.0.1 only. It needs FastAPI and uvicorn (already installed on the laptop); nothing else.
@@ -23,7 +28,8 @@ Then open http://127.0.0.1:8765. The server binds to 127.0.0.1 only. It needs Fa
 | The record | Status in plain words plus the exact word (for example `INVENTORY_RECORDED`), what was saved, the turn gate, the safety check (RPM gate verdict), the information valve numbers, the receipt hash, the time, the session log file. "Under the hood" adds the station path, the checked form (the CAS expression the reader made) and the raw loop records. | the loop's own trace records for that turn |
 | Plan a task | The prerequisite planner's order as a graph, each step's gate verdict from a dry run, or a typed refusal such as `PLAN_CYCLE`. Nothing is run. | `docs/working/noetic_council/prereq_planner` (`build_plan`, then `execute_plan` with no runner) |
 | What HELM knows | Stock on hand, recipes with learned amounts, what you told it about yourself, the brain's own limit sentence. | the live session's loop, brain and memory |
-| Self-check | The Unity Eye's plain report, with findings marked. Choose a clean test copy or a copy with one planted fault, then Run. | the U3-T1 scanner (`Documents/Codex/2026-10-19/u3_t1`), run read-only in its own process |
+| Self-check | The Unity Eye's plain report, with findings marked. Choose a clean test copy, a copy with one planted fault, or `This live chat` (M1 read-only scan of the active session), then Run. | `u3_t1` in its own process for test copies; `helm_ui/live_eye.py` for live sessions |
+| Live voice &amp; switches | Opt-in switchboard for validated/engineered switches (all default OFF), live graphics-chip `A4-s1-40E-v3` health connection, and JSON receipt export. | `helm_ui/server.py` (`GET/POST /switches`, `GET/POST /mouth/status|config`, `GET /receipts/export`) |
 | Attention | A radial display of where idle attention went across the 7 desires (F1-F7), and a 7 x 7 grid of which brain job worked for which desire. | the RB-I3 run record `rb_i3/READING.json` (family A, seed 11) |
 | Search dials | The five dials and the Eye's four presets. | the session's `UnityEyeSupervisor.dial` (`helm_creativity_dial.CreativityDial` setters) |
 | Status strip | The claim status of each panel, with the project's markers and exact words, and "Synthetic worlds only". | the run records' own reading files |
@@ -31,8 +37,9 @@ Then open http://127.0.0.1:8765. The server binds to 127.0.0.1 only. It needs Fa
 ## Wired vs not wired (honest list)
 
 - Wired: the chat turn, the record, What HELM knows, the planner dry run, the dials (read and set).
-- Wired, but not to this chat: the Self-check runs on a built test copy of HELM's state (dev seed), not on the live session. The Attention card reads a finished run record, not the live session. Both say so on screen.
-- Not wired: the Eye reading or whispering to the live chat session; a live idle drive loop; the live attention point (it is never written into a record, so only the share of steps is shown).
+- Wired, opt-in (M1): the read-only live Unity Eye (`helm_ui/live_eye.py`, `GET /eye/live` or `--m1-live` / `HELM_UI_M1_LIVE=1`), the `9`-switch opt-in switchboard (all default OFF), live graphics-chip `A4-s1-40E-v3` `/health` connection, and verifiable JSON receipt export (`GET /receipts/export`).
+- Wired, but not to this chat: the U3-T1 test-copy Self-check runs on a built test copy of HELM's state (`dev` seed); the Attention card reads a finished run record (`RB-I3`), not the live session. Both say so on screen.
+- Not wired: automatic live idle drive loop; the live attention point (it is never written into a record, so only the share of steps is shown).
 - Not built: Phase A of the Radial Architecture Display (the 40-petal, 4-ring display in `docs/design/cas_v7_5_multimodal_display_specification.md`). HELM produces no 40 x 4 activation data to fill it, so drawing it would mean inventing numbers. The Attention card uses only the Drive ring idea.
 - Switched off: tool actions (write files, run commands, git, cloud jobs). In this window a tool request is planned but not run, and its record says `UI_TOOLS_OFF`. Set `HELM_UI_ALLOW_TOOLS=1` to turn them on.
 
@@ -52,7 +59,11 @@ Then open http://127.0.0.1:8765. The server binds to 127.0.0.1 only. It needs Fa
 | POST | `/turn` `{"text": ...}` | one turn; returns the reply, the record, and the new state |
 | GET | `/state` | what HELM knows, dials, pairing table, last self-check, wiring, claims |
 | GET | `/history` | this session's turns with their records |
-| GET | `/eye/scan?world=clean\|fault` | one read-only self-scan on a test copy |
+| GET | `/eye/scan?world=clean\|fault\|live` | one read-only self-scan on a test copy or this live chat session |
+| GET | `/eye/live` | read-only M1 Unity Eye inspection of the current live chat session (`0` Eye writes) |
+| GET, POST | `/switches` | read or toggle the `9` opt-in switches and `live_m1` mode (`422` on unknown key) |
+| GET, POST | `/mouth/status`, `/mouth/config` | inspect promoted `A4-s1-40E-v3` config / probe `/health`, or configure live graphics-chip HTTP endpoint |
+| GET | `/receipts/export` | export the session's turn receipts + `bundle_sha256` without mutating state |
 | GET, POST | `/dials` | read the dials; set a preset `{"preset": "BALANCED"}` or values `{"K": 12}` (422 if out of range) |
 | POST | `/plan` `{"text": ...}` | plan only, plus the gate's dry run; never runs a tool |
 

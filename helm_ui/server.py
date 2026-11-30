@@ -17,6 +17,7 @@ Standard library + FastAPI/uvicorn (already installed). Binds 127.0.0.1 only.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -25,6 +26,9 @@ import sys
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -32,8 +36,12 @@ from typing import Any, Dict, List, Optional
 UI_DIR = Path(__file__).resolve().parent
 REPO = UI_DIR.parent
 STATIC = UI_DIR / "static"
+if str(UI_DIR) not in sys.path:
+    sys.path.insert(0, str(UI_DIR))
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
+
+import live_eye  # noqa: E402
 
 CODEX_DAY = Path(os.environ.get("HELM_UI_CODEX_DAY", r"C:\Users\wakil\Documents\Codex\2026-10-19"))
 U3_DIR = CODEX_DAY / "u3_t1"
@@ -116,6 +124,42 @@ DIAL_RANGES = {"K": {"min": 1, "max": 32, "step": 1}, "rho": {"min": -4.0, "max"
 _PRESET_CACHE: Dict[int, Dict[str, Any]] = {}
 PLAN_RUNNER = UI_DIR / "plan_runner.py"
 
+PROMOTED_GPU_TAG = "A4-s1-40E-v3"
+PROMOTED_GPU_SHA256 = "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d"
+
+M1_SWITCH_SPECS = (
+    ("HELM_TALK", "Small talk and off-topic replies", "ENGINEERED-NOT-VALIDATED"),
+    ("HELM_TALK_ASK", "Ask about facts HELM already holds", "ENGINEERED-NOT-VALIDATED"),
+    ("HELM_MOUTH_40E", "40-state everyday voice with strict fact guard", "VALIDATED"),
+    ("HELM_SELF_TEACH", "Importance-gated direct self-teaching", "VALIDATED"),
+    ("HELM_MEMORY_ROLE_SCORED", "Role-linked byte-capped memory", "VALIDATED"),
+    ("HELM_NOETIC_FRACTAL", "Canonical 10-operator fractal algebra", "VALIDATED"),
+    ("HELM_VALVE_FRACTAL", "Hard identity/idea Valve + 3-turn graduation + hysteresis", "VALIDATED"),
+    ("HELM_CONTENT_FIREWALL", "Manipulation/injection input screen (not authorization)", "VALIDATED"),
+    ("HELM_FRACTAL_EMOTION_CLARIFY", "Layered emotion tone + clarifying questions", "VALIDATED"),
+)
+M1_SWITCH_KEYS = {row[0] for row in M1_SWITCH_SPECS}
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw = (os.environ.get(name) or "").strip().upper()
+    if not raw:
+        return default
+    return raw in {"1", "ON", "TRUE", "YES"}
+
+
+def verify_receipt_export(bundle: Dict[str, Any]) -> bool:
+    """Verify canonical SHA-256 digest of an exported M1 receipt bundle."""
+    if not isinstance(bundle, dict):
+        return False
+    claimed = str(bundle.get("bundle_sha256") or "")
+    if len(claimed) != 64:
+        return False
+    body = {k: v for k, v in bundle.items() if k != "bundle_sha256"}
+    raw = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    actual = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return actual == claimed
+
 
 def _preset_values(attempt: int) -> Dict[str, Any]:
     """Values of one preset, read by applying the Eye's own preset law to a fresh supervisor (no copy of numbers)."""
@@ -176,11 +220,22 @@ class _ToolsOff:
 class HelmBridge:
     """One HELM chat session behind a lock. Reads are pure; only turn() calls HELM's turn function."""
 
-    def __init__(self, session_dir: Optional[str] = None, allow_tools: Optional[bool] = None):
+    def __init__(
+        self,
+        session_dir: Optional[str] = None,
+        allow_tools: Optional[bool] = None,
+        live_m1: Optional[bool] = None,
+    ):
         self.lock = threading.Lock()
         self.wiring: Dict[str, str] = {}
         self.records: Dict[int, Dict[str, Any]] = {}
         self.eye_last: Optional[Dict[str, Any]] = None
+        self.live_eye_last: Optional[Dict[str, Any]] = None
+        self.live_m1 = _env_flag("HELM_UI_M1_LIVE", False) if live_m1 is None else bool(live_m1)
+        self.switch_overrides: Dict[str, bool] = {key: _env_flag(key, False) for key, _, _ in M1_SWITCH_SPECS}
+        self.mouth_server_url: str = (os.environ.get("HELM_MOUTH_40E_SERVER_URL") or "").strip()
+        self.mouth_server_token: str = (os.environ.get("HELM_MOUTH_40E_SERVER_TOKEN") or "").strip()
+        self._last_mouth_probe: Optional[Dict[str, Any]] = None
         self.allow_tools = (os.environ.get("HELM_UI_ALLOW_TOOLS") == "1") if allow_tools is None else allow_tools
         self.session = None
         self.session_dir = Path(session_dir or os.environ.get("HELM_UI_SESSION_DIR", UI_DIR / "sessions"))
@@ -202,10 +257,76 @@ class HelmBridge:
         self.wiring["tools"] = "on" if self.allow_tools else "off in this window"
         self.wiring["eye_scan"] = ("wired (synthetic test copy, separate process)" if (U3_DIR / "eye_scan.py").is_file()
                                    else f"not wired: {U3_DIR} not found")
-        self.wiring["eye_live_session"] = "not wired (the self-check does not read this chat yet)"
+        self._refresh_m1_wiring_locked()
         self.wiring["pairing_table"] = ("wired (read from the RB-I3 run record)" if RB_I3_READING.is_file()
                                         else f"not wired: {RB_I3_READING} not found")
         self.wiring["pairing_live_session"] = "not wired (the chat has no idle drive loop)"
+
+    def _refresh_m1_wiring_locked(self) -> None:
+        if self.live_m1:
+            self.wiring["eye_live_session"] = "wired (read-only live session watcher; 0 Eye writes)"
+        else:
+            self.wiring["eye_live_session"] = (
+                "not wired (set HELM_UI_M1_LIVE=1 or use This live chat scan to enable read-only live Eye)"
+            )
+        self.wiring["m1_switchboard"] = "wired (9 opt-in switches, default OFF)"
+        self.wiring["mouth_40e_promoted"] = f"{PROMOTED_GPU_TAG} ({PROMOTED_GPU_SHA256[:12]}...)"
+
+    @contextlib.contextmanager
+    def _scoped_env(self):
+        prev: Dict[str, Optional[str]] = {}
+        managed = list(M1_SWITCH_KEYS) + ["HELM_MOUTH_40E_SERVER_URL", "HELM_MOUTH_40E_SERVER_TOKEN"]
+        for key in managed:
+            prev[key] = os.environ.get(key)
+        try:
+            for key, val in self.switch_overrides.items():
+                if val:
+                    os.environ[key] = "1"
+                else:
+                    os.environ.pop(key, None)
+            if self.mouth_server_url:
+                os.environ["HELM_MOUTH_40E_SERVER_URL"] = self.mouth_server_url
+            else:
+                os.environ.pop("HELM_MOUTH_40E_SERVER_URL", None)
+            if self.mouth_server_token:
+                os.environ["HELM_MOUTH_40E_SERVER_TOKEN"] = self.mouth_server_token
+            else:
+                os.environ.pop("HELM_MOUTH_40E_SERVER_TOKEN", None)
+            yield
+        finally:
+            for key, old_val in prev.items():
+                if old_val is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = old_val
+
+    def _sync_session_switches_locked(self) -> None:
+        if self.session is None:
+            return
+        with self._scoped_env():
+            import helm_talk
+            self.session.talk = helm_talk.TalkLayer(self.session) if self.switch_overrides.get("HELM_TALK") else None
+            if self.switch_overrides.get("HELM_MOUTH_40E"):
+                import helm_mouth_40e
+                self.session.mouth_40e = helm_mouth_40e.Mouth40E(
+                    server_url=self.mouth_server_url or None,
+                    server_token=self.mouth_server_token or None,
+                )
+            else:
+                self.session.mouth_40e = None
+            loop = getattr(self.session, "loop", None)
+            if loop is not None:
+                if self.switch_overrides.get("HELM_SELF_TEACH"):
+                    if getattr(loop, "self_teacher", None) is None:
+                        import helm_self_teach
+                        loop.self_teacher = helm_self_teach.HELMSelfTeacher(
+                            wide_book=getattr(loop, "wide_book", None),
+                            valve=getattr(loop, "valve", None),
+                        )
+                        loop.self_teacher.bias.version = getattr(loop, "bias_version", 1)
+                    loop.self_teach_on = True
+                else:
+                    loop.self_teach_on = False
 
     # ------------------------------------------------------------------ the one write path
     def turn(self, text: str) -> Dict[str, Any]:
@@ -231,12 +352,14 @@ class HelmBridge:
                 return {"ok": True, "kind": "note", "reply": buf.getvalue().strip(), "recorded": False}
             before_last = s.memory.turns[-1] if s.memory.turns else None
             n0 = len(s.loop.trace)
+            m40_hist_n0 = len(getattr(getattr(s, "mouth_40e", None), "history", []) or [])
             buf = io.StringIO()
             t0 = time.time()
             error = None
             try:
-                with contextlib.redirect_stdout(buf):
-                    s.handle_turn(text)
+                with self._scoped_env():
+                    with contextlib.redirect_stdout(buf):
+                        s.handle_turn(text)
             except SystemExit:
                 error = "SystemExit refused"
             except Exception as exc:
@@ -249,9 +372,28 @@ class HelmBridge:
                         "detail": error or buf.getvalue().strip()[-600:]}
             trace = _jsonable(s.loop.trace[n0:])
             rec = self._record(last, trace, time.time() - t0)
+            m40_obj = getattr(s, "mouth_40e", None)
+            if m40_obj is not None and len(m40_obj.history) > m40_hist_n0:
+                rec["mouth_40e"] = _jsonable(dict(m40_obj.history[-1]))
             self.records[last.turn_id] = rec
-            return {"ok": True, "kind": "reply", "recorded": True, "reply": last.helm_response, "record": rec,
+            live_eye_summary = None
+            if self.live_m1:
+                live_rep = live_eye.scan_live_session(s, self.records, self.switch_overrides)
+                self.live_eye_last = live_rep
+                if live_rep.get("ok"):
+                    self.eye_last = live_rep
+                    live_eye_summary = {
+                        "findings_count": len(live_rep.get("findings") or []),
+                        "whispers_count": len(live_rep.get("whispers") or []),
+                        "eye_writes_to_brain": live_rep.get("eye_writes_to_brain", 0),
+                        "whisper_writes": live_rep.get("whisper_writes", 0),
+                        "pure_read_verified": live_rep.get("pure_read_verified", False),
+                    }
+            resp = {"ok": True, "kind": "reply", "recorded": True, "reply": last.helm_response, "record": rec,
                     "state": self._state_locked()}
+            if live_eye_summary is not None:
+                resp["live_eye"] = live_eye_summary
+            return resp
 
     def _record(self, turn: Any, trace: List[Dict[str, Any]], wall: float) -> Dict[str, Any]:
         t = asdict(turn)
@@ -322,9 +464,12 @@ class HelmBridge:
                             "prefers_short_answers": bool(ctx.user_preferences.get("concise", False)),
                             "turns": len(s.memory.turns),
                             "brain": {"name": prov.get("brain"), "claim_ceiling": prov.get("claim_ceiling")}}
+        out["live_eye_last"] = self.live_eye_last
+        out["switches"] = self._switches_state_locked()
+        out["mouth"] = self._mouth_status_locked(probe=False)
         out["dials"] = self._dials_locked()
         out["pairing"] = pairing_from_record()
-        out["claims"] = claims_on_screen()
+        out["claims"] = claims_on_screen(live_m1=self.live_m1)
         return _jsonable(out)
 
     def history(self) -> List[Dict[str, Any]]:
@@ -391,11 +536,170 @@ class HelmBridge:
         return run_plan(text)
 
     def eye_scan(self, world: str = "clean") -> Dict[str, Any]:
+        if world == "live":
+            return self.live_eye_scan()
         rep = run_eye_scan(world)
         with self.lock:
             if rep.get("ok"):
                 self.eye_last = rep
         return rep
+
+    def live_eye_scan(self) -> Dict[str, Any]:
+        with self.lock:
+            rep = live_eye.scan_live_session(self.session, self.records, self.switch_overrides)
+            if rep.get("ok"):
+                self.live_eye_last = rep
+                self.eye_last = rep
+            return _jsonable(rep)
+
+    def _switches_state_locked(self) -> Dict[str, Any]:
+        items = [
+            {
+                "key": key,
+                "label": label,
+                "claim_status": status,
+                "enabled": bool(self.switch_overrides.get(key, False)),
+            }
+            for key, label, status in M1_SWITCH_SPECS
+        ]
+        return {"ok": True, "live_m1": self.live_m1, "items": items}
+
+    def switches_state(self) -> Dict[str, Any]:
+        with self.lock:
+            return _jsonable(self._switches_state_locked())
+
+    def set_switches(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(payload, dict):
+            return {"ok": False, "error": "Payload must be a JSON object"}
+        with self.lock:
+            sw_map = payload.get("switches") if "switches" in payload else payload
+            if isinstance(sw_map, dict):
+                unknown = [k for k in sw_map if k not in M1_SWITCH_KEYS and k != "live_m1"]
+                if unknown:
+                    return {**self._switches_state_locked(), "ok": False, "error": f"Unknown switch(es): {', '.join(sorted(unknown))}"}
+                for k, v in sw_map.items():
+                    if k == "live_m1":
+                        continue
+                    self.switch_overrides[k] = bool(v)
+            if "live_m1" in payload:
+                self.live_m1 = bool(payload["live_m1"])
+            elif isinstance(sw_map, dict) and "live_m1" in sw_map:
+                self.live_m1 = bool(sw_map["live_m1"])
+            self._refresh_m1_wiring_locked()
+            self._sync_session_switches_locked()
+            return _jsonable({**self._switches_state_locked(), "wiring": dict(self.wiring), "mouth": self._mouth_status_locked(probe=False)})
+
+    def _probe_mouth_health(self, url: str) -> Dict[str, Any]:
+        clean_url = url.rstrip("/") + "/health"
+        try:
+            with urllib.request.urlopen(clean_url, timeout=2.5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return {
+                "connected": bool(data.get("ok")),
+                "device": data.get("device"),
+                "checkpoint_tag": data.get("checkpoint_tag"),
+                "weights_sha256": data.get("weights_sha256"),
+                "matches_promoted_v3": data.get("weights_sha256") == PROMOTED_GPU_SHA256,
+                "requests_served": data.get("requests_served"),
+                "error": None,
+            }
+        except Exception as exc:
+            return {
+                "connected": False,
+                "device": None,
+                "checkpoint_tag": None,
+                "weights_sha256": None,
+                "matches_promoted_v3": False,
+                "requests_served": None,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+    def _mouth_status_locked(self, probe: bool = False) -> Dict[str, Any]:
+        enabled = bool(self.switch_overrides.get("HELM_MOUTH_40E", False))
+        mode = "off"
+        if enabled:
+            mode = "live_gpu_http" if self.mouth_server_url else "deterministic_40e"
+        probe_res = self._probe_mouth_health(self.mouth_server_url) if (probe and self.mouth_server_url) else self._last_mouth_probe
+        if probe and self.mouth_server_url:
+            self._last_mouth_probe = probe_res
+        return {
+            "ok": True,
+            "enabled": enabled,
+            "mode": mode,
+            "promoted_checkpoint_tag": PROMOTED_GPU_TAG,
+            "promoted_sha256": PROMOTED_GPU_SHA256,
+            "server_url": self.mouth_server_url,
+            "token_configured": bool(self.mouth_server_token),
+            "health": probe_res,
+        }
+
+    def mouth_status(self, probe: bool = False) -> Dict[str, Any]:
+        with self.lock:
+            url = self.mouth_server_url
+        probe_res = self._probe_mouth_health(url) if (probe and url) else None
+        with self.lock:
+            if probe and url:
+                self._last_mouth_probe = probe_res
+            return _jsonable(self._mouth_status_locked(probe=False))
+
+    def set_mouth_config(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(payload, dict):
+            return {"ok": False, "error": "Payload must be a JSON object"}
+        with self.lock:
+            if "server_url" in payload:
+                raw_url = str(payload.get("server_url") or "").strip()
+                if raw_url:
+                    parsed = urllib.parse.urlparse(raw_url)
+                    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                        return {"ok": False, "error": "server_url must be empty or a valid http(s):// URL"}
+                self.mouth_server_url = raw_url
+                self._last_mouth_probe = None
+            if "server_token" in payload:
+                self.mouth_server_token = str(payload.get("server_token") or "").strip()
+            if "enabled" in payload:
+                self.switch_overrides["HELM_MOUTH_40E"] = bool(payload["enabled"])
+            self._sync_session_switches_locked()
+            url = self.mouth_server_url
+        do_probe = bool(payload.get("probe"))
+        probe_res = self._probe_mouth_health(url) if (do_probe and url) else None
+        with self.lock:
+            if do_probe and url:
+                self._last_mouth_probe = probe_res
+            return _jsonable({**self._mouth_status_locked(probe=False), "switches": self._switches_state_locked()})
+
+    def export_receipts(self) -> Dict[str, Any]:
+        with self.lock:
+            sid = getattr(getattr(self.session, "memory", None), "session_id", None) if self.session is not None else None
+            turns = []
+            if self.session is not None:
+                for t in self.session.memory.turns:
+                    turns.append({
+                        "turn_id": t.turn_id,
+                        "you_said": t.user_raw_text,
+                        "reply": t.helm_response,
+                        "record": self.records.get(t.turn_id) or {
+                            "turn_id": t.turn_id,
+                            "route": t.intent,
+                            "gate": t.gate_code,
+                            "receipt_hash": t.receipt_hash,
+                        },
+                    })
+            live_snap = live_eye.scan_live_session(self.session, self.records, self.switch_overrides) if self.session is not None else None
+            body = {
+                "schema": "helm_ui_session_receipt_export/1",
+                "session_id": sid,
+                "exported_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "promoted_gpu_checkpoint": PROMOTED_GPU_TAG,
+                "promoted_gpu_sha256": PROMOTED_GPU_SHA256,
+                "active_switches": {k: bool(v) for k, v in self.switch_overrides.items()},
+                "live_m1": self.live_m1,
+                "turn_count": len(turns),
+                "turns": _jsonable(turns),
+                "live_eye_snapshot": _jsonable(live_snap),
+            }
+            raw = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+            body["bundle_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            return body
 
 
 # ---------------------------------------------------------------------- read-only helpers
@@ -448,7 +752,7 @@ def pairing_from_record(seed: str = "11") -> Dict[str, Any]:
         return {"wired": False, "reason": f"not wired: record shape not understood ({type(exc).__name__})"}
 
 
-def claims_on_screen() -> List[Dict[str, Any]]:
+def claims_on_screen(live_m1: bool = False) -> List[Dict[str, Any]]:
     """Status words of what is on screen, read from the run records. Markers follow the project's scale."""
     claims: List[Dict[str, Any]] = []
     try:
@@ -479,8 +783,15 @@ def claims_on_screen() -> List[Dict[str, Any]]:
                        "verdict": w5.get("test_verdict"), "ceiling": w5.get("claim_ceiling"),
                        "plain": w5.get("claim_template"), "not_licensed": w5.get("not_licensed"),
                        "source": "r1_wave5/run_c40_r1w5_20261019/R1_W5_READING.json"})
-    claims.append({"panel": "Live wiring", "mark": MARK["NULL"], "word": "NOT WIRED",
-                   "plain": "The self-check and the pairing table are not yet connected to this chat session."})
+    if live_m1:
+        claims.append({"panel": "Live Eye", "mark": MARK["METHOD"], "word": "READ ONLY LIVE",
+                       "ceiling": "SYNTHETIC_ONLY",
+                       "plain": "Read-only Unity Eye watches this live chat session (0 Eye writes). Live pairing remains NOT WIRED."})
+        claims.append({"panel": "Live pairing", "mark": MARK["NULL"], "word": "NOT WIRED",
+                       "plain": "The live idle drive loop / pairing table is not yet connected to this chat session."})
+    else:
+        claims.append({"panel": "Live wiring", "mark": MARK["NULL"], "word": "NOT WIRED",
+                       "plain": "The self-check (live mode off by default) and the pairing table are not yet connected to this chat session."})
     return claims
 
 
@@ -504,6 +815,32 @@ def create_app(bridge: Optional[HelmBridge] = None):
     @app.get("/eye/scan")
     def get_eye_scan(world: str = "clean"):
         return JSONResponse(app.state.bridge.eye_scan(world))
+
+    @app.get("/eye/live")
+    def get_eye_live():
+        return JSONResponse(app.state.bridge.live_eye_scan())
+
+    @app.get("/switches")
+    def get_switches():
+        return JSONResponse(app.state.bridge.switches_state())
+
+    @app.post("/switches")
+    def post_switches(payload: Dict[str, Any] = Body(...)):
+        res = app.state.bridge.set_switches(payload)
+        return JSONResponse(res, status_code=200 if res.get("ok") else 422)
+
+    @app.get("/mouth/status")
+    def get_mouth_status(probe: bool = False):
+        return JSONResponse(app.state.bridge.mouth_status(probe=probe))
+
+    @app.post("/mouth/config")
+    def post_mouth_config(payload: Dict[str, Any] = Body(...)):
+        res = app.state.bridge.set_mouth_config(payload)
+        return JSONResponse(res, status_code=200 if res.get("ok") else 422)
+
+    @app.get("/receipts/export")
+    def get_receipts_export():
+        return JSONResponse(app.state.bridge.export_receipts())
 
     @app.get("/history")
     def get_history():
@@ -530,11 +867,22 @@ def create_app(bridge: Optional[HelmBridge] = None):
     return app
 
 
-def main() -> None:
+def main(argv: Optional[List[str]] = None) -> None:
+    import argparse
     import uvicorn
-    print(f"HELM UI v0 on http://{HOST}:{PORT}  (tool actions {'ON' if os.environ.get('HELM_UI_ALLOW_TOOLS') == '1' else 'off'})",
-          flush=True)
-    uvicorn.run(create_app(), host=HOST, port=PORT, log_level="warning")
+    ap = argparse.ArgumentParser(description="Run local HELM UI server.")
+    ap.add_argument("--m1-live", action="store_true", help="Enable M1 read-only live Unity Eye session watching")
+    ap.add_argument("--port", type=int, default=PORT, help="Local UI HTTP port")
+    args = ap.parse_args(argv)
+    if args.m1_live:
+        os.environ["HELM_UI_M1_LIVE"] = "1"
+    print(
+        f"HELM UI v0 on http://{HOST}:{args.port}  "
+        f"(tool actions {'ON' if os.environ.get('HELM_UI_ALLOW_TOOLS') == '1' else 'off'}, "
+        f"M1 live Eye {'ON' if _env_flag('HELM_UI_M1_LIVE') else 'off'})",
+        flush=True,
+    )
+    uvicorn.run(create_app(), host=HOST, port=args.port, log_level="warning")
 
 
 if __name__ == "__main__":

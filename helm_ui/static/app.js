@@ -78,7 +78,19 @@
     },
     state: function () { return DEMO ? Promise.resolve(DEMO.state_initial) : getJSON("/state"); },
     history: function () { return DEMO ? Promise.resolve([]) : getJSON("/history"); },
-    eye: function (world) { return DEMO ? Promise.resolve(DEMO.eye[world]) : getJSON("/eye/scan?world=" + encodeURIComponent(world)); },
+    eye: function (world) {
+      if (DEMO) {
+        if (world === "live") return Promise.resolve({ ok: false, wired: false, reason: "Live session scan runs on the local server (not recorded demo)." });
+        return Promise.resolve(DEMO.eye[world]);
+      }
+      if (world === "live") return getJSON("/eye/live");
+      return getJSON("/eye/scan?world=" + encodeURIComponent(world));
+    },
+    switches: function () { return DEMO ? Promise.resolve({ ok: true, live_m1: false, items: [] }) : getJSON("/switches"); },
+    setSwitches: function (body) { return getJSON("/switches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); },
+    mouthStatus: function (probe) { return DEMO ? Promise.resolve({ ok: true, enabled: false, mode: "off", promoted_checkpoint_tag: "A4-s1-40E-v3" }) : getJSON("/mouth/status" + (probe ? "?probe=true" : "")); },
+    setMouthConfig: function (body) { return getJSON("/mouth/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); },
+    exportReceipts: function () { return DEMO ? Promise.resolve({ schema: "helm_ui_session_receipt_export/1", demo: true, turns: DEMO.turns || [] }) : getJSON("/receipts/export"); },
     plan: function (text) {
       if (DEMO) {
         var hit = DEMO.plans.filter(function (p) { return p.request.trim().toLowerCase() === text.trim().toLowerCase(); })[0];
@@ -211,6 +223,13 @@
       v2.appendChild(document.createTextNode("noise in the request " + vv.inflow_entropy + ", let through up to " + vv.aperture_sigma + ", push-back " + vv.backpressure + " "));
       v2.appendChild(word(vv.gate_interlock || vv.status || "none"));
       row("Information valve", v2);
+    }
+    if (rec.mouth_40e) {
+      var m4 = rec.mouth_40e;
+      var ms = el("span");
+      ms.appendChild(document.createTextNode((m4.element || "") + "|" + (m4.register || "") + " via " + (m4.source || "40e") + " "));
+      ms.appendChild(word(m4.guard_ok ? "GUARD_OK" : "FALLBACK"));
+      row("Voice (40E)", ms);
     }
     row("Receipt", el("span", "mono", rec.receipt_hash || "none"));
     row("Turn", "#" + rec.turn_id + " at " + rec.time_utc + " (UTC), " + rec.wall_s + " s");
@@ -387,7 +406,13 @@
     facts.appendChild(word(f ? f + (f === 1 ? " finding" : " findings") : "0 findings"));
     facts.appendChild(word("Eye writes " + rep.eye_writes_to_brain));
     facts.appendChild(word("whisper writes " + rep.whisper_writes));
+    if (rep.pure_read_verified === true) facts.appendChild(word("digest unchanged"));
     body.appendChild(facts);
+    if (rep.whispers && rep.whispers.length) {
+      var wb = el("div", "whisper-box");
+      wb.appendChild(el("div", "small", "Whispers (read-only): " + rep.whispers.map(function (w) { return (w.loop_type || w.code || "whisper") + ": " + (w.recommendation || w.message || ""); }).join(" | ")));
+      body.appendChild(wb);
+    }
     body.appendChild(el("div", "small", rep.what));
     var hood = el("details", "hood");
     hood.appendChild(el("summary", null, "Under the hood"));
@@ -529,13 +554,92 @@
     body.appendChild(key);
   }
 
+  function renderM1(s) {
+    var body = $("m1Body"); if (!body) return;
+    body.innerHTML = "";
+    if (DEMO) {
+      body.appendChild(el("div", "empty", "Switches and live GPU link are available when running helm_ui/server.py locally."));
+      return;
+    }
+    var m = s.mouth || {};
+    var gpuBox = el("div", "m1-gpu");
+    var tagLine = el("div", "small");
+    tagLine.appendChild(document.createTextNode("Default live GPU model: "));
+    tagLine.appendChild(word(m.promoted_checkpoint_tag || "A4-s1-40E-v3"));
+    tagLine.appendChild(document.createTextNode("  Mode: " + (m.mode || "off")));
+    gpuBox.appendChild(tagLine);
+    if (m.health) {
+      var hl = el("div", "small");
+      hl.textContent = m.health.connected
+        ? ("Connected (" + (m.health.device || "gpu") + ", tag=" + (m.health.checkpoint_tag || "none") + (m.health.matches_promoted_v3 ? ", v3 sha matched" : "") + ")")
+        : ("GPU server unreachable: " + (m.health.error || "no response"));
+      gpuBox.appendChild(hl);
+    }
+    var urlIn = document.createElement("input");
+    urlIn.type = "text"; urlIn.className = "m1-inp"; urlIn.placeholder = "http://GPU-IP:8740 (optional live GPU)";
+    urlIn.value = m.server_url || "";
+    var tokIn = document.createElement("input");
+    tokIn.type = "password"; tokIn.className = "m1-inp"; tokIn.placeholder = m.token_configured ? "Bearer token saved (enter to replace)" : "Optional Bearer token";
+    var btnRow = el("div", "m1-btn-row");
+    var saveBtn = el("button", "btn btn-sm", "Save & check GPU"); saveBtn.type = "button";
+    saveBtn.addEventListener("click", function () {
+      var payload = { server_url: urlIn.value.trim(), probe: true };
+      if (tokIn.value.trim()) payload.server_token = tokIn.value.trim();
+      saveBtn.disabled = true;
+      api.setMouthConfig(payload).then(function () { return api.state(); }).then(renderState)
+        .finally(function () { saveBtn.disabled = false; });
+    });
+    var expBtn = el("button", "btn btn-sm", "Export receipts (JSON)"); expBtn.type = "button";
+    expBtn.addEventListener("click", function () {
+      api.exportReceipts().then(function (bundle) {
+        var blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "helm_receipts_" + (bundle.session_id || "session") + ".json";
+        a.click();
+      });
+    });
+    btnRow.appendChild(saveBtn); btnRow.appendChild(expBtn);
+    gpuBox.appendChild(urlIn); gpuBox.appendChild(tokIn); gpuBox.appendChild(btnRow);
+    body.appendChild(gpuBox);
+
+    var sw = s.switches || {};
+    var swWrap = el("div", "m1-switches");
+    var liveRow = el("label", "switch-row");
+    var liveCb = document.createElement("input"); liveCb.type = "checkbox"; liveCb.checked = !!sw.live_m1;
+    liveCb.addEventListener("change", function () {
+      api.setSwitches({ live_m1: liveCb.checked }).then(function () { return api.state(); }).then(renderState);
+    });
+    liveRow.appendChild(liveCb);
+    liveRow.appendChild(el("span", "sw-name", "M1 Live read-only Eye (scan after every turn)"));
+    swWrap.appendChild(liveRow);
+    (sw.items || []).forEach(function (it) {
+      var row = el("label", "switch-row");
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.enabled;
+      cb.addEventListener("change", function () {
+        var upd = {}; upd[it.key] = cb.checked;
+        api.setSwitches({ switches: upd }).then(function () { return api.state(); }).then(renderState);
+      });
+      row.appendChild(cb);
+      row.appendChild(el("span", "sw-name", it.label + " "));
+      row.appendChild(word(it.claim_status));
+      swWrap.appendChild(row);
+    });
+    body.appendChild(swWrap);
+  }
+
   function renderState(s) {
     state.lastState = s;
     renderKnows(s.knows, s.wiring);
+    if ($("m1Body")) renderM1(s);
     renderAttention(s.pairing);
     if (s.dials) renderDials(s.dials);
     renderClaims(s.claims);
-    if (s.eye_last && !$("eyeBody").querySelector(".eye-say")) renderEye(s.eye_last);
+    if (s.live_eye_last && s.wiring && s.wiring.eye_live_session && s.wiring.eye_live_session.indexOf("wired") === 0 && !$("eyeBody").querySelector(".eye-say")) {
+      renderEye(s.live_eye_last);
+    } else if (s.eye_last && !$("eyeBody").querySelector(".eye-say")) {
+      renderEye(s.eye_last);
+    }
     if (!DEMO && s.wiring && s.wiring.tools && s.wiring.tools !== "on") {
       $("composerNote").textContent = "Enter to send. Shift + Enter for a new line. Tool actions (files, commands, git) are off in this window.";
     }

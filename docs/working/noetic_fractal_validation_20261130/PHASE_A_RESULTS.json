@@ -5,7 +5,7 @@
   "G_REG_0": {
     "gate": "G-REG-0",
     "passed": true,
-    "wall_seconds": 60.311,
+    "wall_seconds": 60.534,
     "baseline_34_suites": {
       "files": 34,
       "files_passed": 34,
@@ -18,7 +18,7 @@
     "new_4_suites": {
       "files": 4,
       "files_passed": 4,
-      "passed": 25,
+      "passed": 27,
       "failed": 0,
       "errors": 0,
       "skipped": 0
@@ -33,7 +33,7 @@
     },
     "hub_build_rc": 0,
     "baseline_receipt_digest_parity": true,
-    "baseline_receipt_digest": "aba6843ff1663c74856c94fe370ec71476e3d5b67f52f7e2d989f600ef6b9fa4"
+    "baseline_receipt_digest": "8f00ec0fa1062ae75b4c835997558ff0fc8b77c79ece2069686cb1e80229c12f"
   },
   "V_CORE_15": {
     "gate": "V-CORE-15",
@@ -210,6 +210,6 @@
     "gates_passed": 15,
     "gates_total": 15,
     "all_passed": true,
-    "total_wall_seconds": 60.624
+    "total_wall_seconds": 60.847
   }
 }

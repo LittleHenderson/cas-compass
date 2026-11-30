@@ -1170,7 +1170,7 @@ are a reading aid only. The words in grey boxes are the record's own words. {T('
 <div class="card"><a href="build.html">The build, animated</a><br><span class="muted small">One turn as wired today, and the intended next wiring.</span></div>
 <div class="card"><a href="architecture.html">Architecture</a><br><span class="muted small">Every part, its parameter count, and what HELM is not.</span></div>
 <div class="card"><a href="results.html">Results scorecard</a><br><span class="muted small">Every result, negatives included.</span></div>
-<div class="card"><a href="roadmap.html">Roadmap</a><br><span class="muted small">What is real, what is planned, and "can I chat with it?"</span></div>
+<div class="card"><a href="roadmap.html">Roadmap</a><br><span class="muted small">What is real, what is planned, "can I chat with it?", and the <a href="roadmap.html#milestones-m0-m8">M0 to M8 Master Milestone Series</a>.</span></div>
 <div class="card"><a href="device.html">The HELM Cube (concept)</a><br><span class="muted small">HELM's intended final home: a small black cube with no buttons. Design only.</span></div>
 <div class="card"><a href="demo.html">Try the demo page</a><br><span class="muted small">A recorded HELM session you can open without a server.</span></div>
 <div class="card"><a href="model-card.html#not-here">What this hub does not have, and why</a><br><span class="muted small">The usual chatbot sections that do not apply to HELM.</span></div>
@@ -2148,12 +2148,27 @@ everyday sentences ("we have 50 flour and 30 sugar", "how much bread can we make
 </ul>
 </div>
 
+<h2 id="milestones-m0-m8">Master Milestone Series (M0 to M8, Adopted 2026-11-30)</h2>
+<p>Reconciles the 2026-10-22 roadmap against all verified CPU and GPU validation runs through commit <code>55b879e8</code> and sets the ordered execution plan forward. Every milestone past M1 remains a plan (<code>NOT LICENSED</code>) until its own sealed exam passes. Controlled AWS runs that cleared pre-set gates carry {T('VALIDATED')} inside their tested setups; blind custodian exams carry <code>LICENSED</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Title</th><th>Honest Status</th><th>Scope &amp; Done Gate</th></tr></thead><tbody>
+<tr><td><code>M0</code></td><td>Verified Core &amp; Safe Neural Voice</td><td>{T('VALIDATED')} (tested setups)</td><td>Canonical wide brain, exact arithmetic, rebuilt Valve (<code>tks_meta_valve_controller.py</code>), <code>17</code> default-OFF book upgrades, and promoted default live GPU mouth <code>A4-s1-40E-v3</code> (<code>200/200</code> CAS Ear, <code>92/100</code> English Ear, <code>8/8</code> fluent live turns).</td></tr>
+<tr><td><code>M1</code></td><td>Unified Live Chat UI &amp; Live Read-Only Eye</td><td>{T('ENGINEERED-NOT-VALIDATED')} (built &amp; tested)</td><td>Wires opt-in read-only Unity Eye (<code>helm_ui/live_eye.py</code>, <code>0</code> Eye writes, before/after state-digest parity, Item <code>5</code> reflexive loop detection), <code>9</code> default-OFF switches, promoted <code>A4-s1-40E-v3</code> health check, JSON receipt export with <code>bundle_sha256</code>, and <code>launch_helm_live_gpu_session.py --ui</code>.</td></tr>
+<tr><td><code>M2</code></td><td>Natural Everyday Conversation &amp; Blind Talk Exam</td><td><code>NOT LICENSED</code></td><td>Oct 22 Pieces 1 to 5, 7, and 9: retrain ear for ordinary phrasing and explicit <code>NOTHING_TO_SAVE</code> (<code>U3 &gt;= 46/48</code>, <code>HG12 = 0</code> writes), enforce banned recipe words on non-recipe turns, and score blind <code>LLM_WRITTEN</code> talk exam (<code>TALK TRAIN</code> $3 + <code>TALK EXAM</code> $1 pending owner spend confirmation).</td></tr>
+<tr><td><code>M3</code></td><td>Conversational Q&amp;A Learning &amp; Refresh My Memory</td><td><code>NOT LICENSED</code></td><td>Oct 22 Pieces 6, 10, 11, 12, and 13: checked sentence-to-reasoning bridge, written logical fit check, strengthening log, neural notation compaction/rebuild over cubes, and read-only Eye oversight on a blind taught-subject exam.</td></tr>
+<tr><td><code>M4</code></td><td>Everyday Planning, Safety-as-a-Recipe &amp; Governed Tools</td><td><code>NOT LICENSED</code></td><td>Unify prerequisite planning with <code>helm_fractal_recipe.py</code> and <code>helm_triad.py</code>, represent safety rules as checkable recipes, replace dry-run tool stubs with real permissioned execution plus user receipts, and score real failure recovery (Atlas <code>v1.0</code>).</td></tr>
+<tr><td><code>M5</code></td><td>Teaching HELM a Picture It Does Not Know</td><td><code>NOT LICENSED</code></td><td><code>PLAN_TEACH_A_PICTURE_V1</code> Stages A to E pending owner rulings on Q1 to Q4: weighing rule, <code>USER_SAID</code> picture fingerprint cubes, HELM's own GPU picture reader (zero borrowed vision AI), batch training from <code>CHECKED</code> examples only, and planted-error exam.</td></tr>
+<tr><td><code>M6</code></td><td>Open-Subject Mastery &amp; Structured Science Sandbox</td><td><code>NOT LICENSED</code></td><td>Extend M2 to M4 into structured technical/scientific domains with clean concept-cover splits and strict uncertainty refusal.</td></tr>
+<tr><td><code>M7</code></td><td>Simulated Physical Systems &amp; Multi-Agent Swarms</td><td><code>NOT LICENSED</code></td><td>Simulated flight, robotics, and isolated multi-agent swarms on AWS (<code>AeroVE</code> / <code>SwarmSim</code>) uniting Safety-as-a-Recipe and Valve bounds across injected fault suites.</td></tr>
+<tr><td><code>M8</code></td><td>Physical Hardware &amp; Sub-Watt Edge Core</td><td><code>NOT LICENSED</code></td><td>Hardware and edge deployment gated strictly on M7 sealed simulation passes with bounded fault-handling marks (legacy prohibited warranty phrasing removed).</td></tr>
+</tbody></table></div>
+
 <h2>The roadmap's milestone table, with an honest status column</h2>
 <p>The project's roadmap lists version milestones with its own status words. Those words are not spec-sheet words and carry no evidential weight.
 The status correction of 2026-10-18 added an honest column, copied here.</p>
 {html_table(corr_rows)}
 """
     return page("roadmap.html", "HELM Roadmap", "Roadmap", lede, body, [
+        "`docs/working/HELM_MASTER_MILESTONE_ROADMAP_20261130.md` (Master Milestone Series M0 to M8)",
         "`docs/working/HELM_CAPABILITIES_ROADMAP_STATUS_CORRECTION_20261018.md` (milestone table, copied)",
         "`docs/working/HELM_CAPABILITIES_ROADMAP_AND_DEVELOPMENTAL_STAGES.md` §2.4, §2.5, §2.7, §2.8, §2.9 (plans)",
         "`docs/working/helm_eye_sense_teaching_v1/PLAN_TEACH_A_PICTURE_V1.md` (the picture-teaching plan, in full)",
@@ -2924,6 +2939,7 @@ PUBLIC_REFERENCES = (
     ("docs/CAS_HARNESS_SPEC_SHEET.md", "Research record and claim limits"),
     ("docs/reference/CAS_HELM_DICTIONARY.md", "Definitions and notation"),
     ("CHANGELOG.md", "Repository changes"),
+    ("docs/working/HELM_MASTER_MILESTONE_ROADMAP_20261130.md", "Master Milestone Series (M0 to M8)"),
     ("helm_ui/README.md", "How the local HELM interface works"),
     ("helm_hub/build_hub.py", "Static page generator"),
 )

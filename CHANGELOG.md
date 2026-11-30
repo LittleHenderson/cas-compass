@@ -4,6 +4,15 @@ Monorepo-level log. Subprojects keep their own changelogs
 (`cas-forex/CHANGELOG.md`, `noetic-compass-scaffold/noetic-compass/CHANGELOG.md`,
 `book/CAS_PCBA_Engineer/CHANGELOG.md`). This file records cross-cutting campaign milestones.
 
+## 2026-11-30 PST (M0-M8 roadmap & M1 live UI) - Master Milestone Series M0-M8 Adopted and Milestone M1 Wired in HELM UI
+
+- **Master Milestone Series (`docs/working/HELM_MASTER_MILESTONE_ROADMAP_20261130.md`, `helm_hub/build_hub.py`):**
+  - Reconciled the `2026-10-22` Hub roadmap against `2026-11-30` AWS receipts and added the ordered `M0`–`M8` Milestone Series to the repo and Hub `roadmap.html#milestones-m0-m8`.
+- **Milestone `M1` — Unified Live Chat UI & Read-Only Live Unity Eye (`helm_ui/live_eye.py`, `helm_ui/server.py`, `helm_ui/static/*`, `scripts/launch_helm_live_gpu_session.py`):**
+  - Added `helm_ui/live_eye.py` (pure stdlib, `0` Eye writes, `0` whisper writes, before/after state-digest parity, stock/inventory mirror check, `rederive_book` parity check, and Item `5` `ReflexiveLoopDetector`).
+  - Wired opt-in endpoints `/eye/live`, `/eye/scan?world=live`, `/switches` (`9` default-OFF switches + `live_m1`), `/mouth/status`, `/mouth/config` (probing promoted `A4-s1-40E-v3` `/health` without exposing tokens), and verifiable `/receipts/export` (`bundle_sha256` checked by `verify_receipt_export`), plus `--m1-live` and `launch_helm_live_gpu_session.py --ui`.
+  - Added `6` M1 UI tests in `helm_ui/tests/test_server.py` (`20/20` local pass) and `2` pure-stdlib tests in `test_helm_firewall_relational_emotion.py`.
+
 ## 2026-11-30 PST (live GPU default promotion) - Promote A4-s1-40E-v3 Over A4-s1-40E-v1
 
 - **Live GPU Launcher & Server Promotion (`scripts/launch_helm_live_gpu_session.py`, `scripts/helm_40e_gpu_server.py`):**
