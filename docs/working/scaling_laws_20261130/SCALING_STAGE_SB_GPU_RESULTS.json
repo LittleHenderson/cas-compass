@@ -1,0 +1,1314 @@
+{
+  "schema": "helm_scaling_laws_stage_sb_gpu/1",
+  "device": "NVIDIA A10G",
+  "torch_version": "2.5.1",
+  "cuda_version": "12.4",
+  "vocab_size": 8350,
+  "base_steps": 3000,
+  "polish_steps": 900,
+  "tiers": {
+    "S0_Mini": {
+      "tier": "S0_Mini",
+      "config": {
+        "d_model": 192,
+        "enc_layers": 3,
+        "dec_layers": 3,
+        "heads": 6,
+        "ff": 768
+      },
+      "exact_parameters": 4764575,
+      "ratio_vs_s1": 0.497,
+      "base_training": {
+        "steps": 3000,
+        "lr": 0.0005774,
+        "wall_seconds": 339.577,
+        "initial_loss_10": 7.23109,
+        "final_loss_10": 0.27438,
+        "sha256": "364c53ab2e386e955f8faf3ff5986dda4036400846230c3aaefe54a35567be60",
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 194,
+          "cas_val_acc": 0.97,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 75,
+          "dev_llm_acc": 0.75
+        },
+        "holdout_224": {
+          "n": 224,
+          "guard_ok": 167,
+          "guard_rate": 0.745536,
+          "stutter_fail": 48,
+          "other_fail": 9
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 167,
+              "guard_rate": 0.745536,
+              "stutter_fail": 48,
+              "other_fail": 9
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 194,
+              "cas_val_acc": 0.97,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 75,
+              "dev_llm_acc": 0.75
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 2,
+            "committed": true,
+            "beta": 0.5,
+            "modified_params": 4608,
+            "modified_fraction": 0.000967,
+            "frobenius_norm": 1.161238,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 170,
+              "guard_rate": 0.758929,
+              "stutter_fail": 46,
+              "other_fail": 8
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 194,
+              "cas_val_acc": 0.97,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 75,
+              "dev_llm_acc": 0.75
+            },
+            "random_5seed_guards": [
+              166,
+              163,
+              166,
+              173,
+              168
+            ],
+            "random_5seed_mean_guard": 167.2,
+            "random_5seed_max_guard": 173,
+            "random_5seed_mean_stutter": 47.2,
+            "random_5seed_mean_cas": 194.0,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 1,
+            "committed": true,
+            "beta": 0.3,
+            "modified_params": 4608,
+            "modified_fraction": 0.000967,
+            "frobenius_norm": 0.662746,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 168,
+              "guard_rate": 0.75,
+              "stutter_fail": 47,
+              "other_fail": 9
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 194,
+              "cas_val_acc": 0.97,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 75,
+              "dev_llm_acc": 0.75
+            },
+            "random_5seed_guards": [
+              165,
+              168,
+              167,
+              167,
+              169
+            ],
+            "random_5seed_mean_guard": 167.2,
+            "random_5seed_max_guard": 169,
+            "random_5seed_mean_stutter": 47.8,
+            "random_5seed_mean_cas": 194.0,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "polished_40e": {
+        "steps": 900,
+        "lr": 0.0001386,
+        "wall_seconds": 42.382,
+        "initial_ce_10": 2.34533,
+        "final_ce_10": 0.13271,
+        "sha256": "7ab3cf42bcd3af1224066845f31d3cfe7c774e0967eeb0c65c00e81a39b76685",
+        "disk_bytes": 19087455,
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 193,
+          "cas_val_acc": 0.965,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 71,
+          "dev_llm_acc": 0.71
+        },
+        "v40e_2_160": {
+          "n": 160,
+          "guard_pass": 147,
+          "guard_pass_rate": 0.91875,
+          "domain_rates": {
+            "P": 0.9,
+            "C": 0.975,
+            "E": 0.875,
+            "O": 0.925
+          },
+          "min_domain_rate": 0.875,
+          "strict_repeat_guard_catches": 2,
+          "batch_ms_per_row_mean": 20.904
+        },
+        "v40e_1_kitchen_60": {
+          "n": 60,
+          "guard_pass": 54,
+          "guard_pass_rate": 0.9,
+          "stutter_or_repeat_fail": 2,
+          "dropped_fact_fail": 4
+        },
+        "live_http_harness": {
+          "health_device": "cuda",
+          "weights_sha256": "7ab3cf42bcd3af1224066845f31d3cfe7c774e0967eeb0c65c00e81a39b76685",
+          "zero_torch_parent": true,
+          "live_neural_pass": 8,
+          "live_turns_total": 8,
+          "emo_guard_pass": 6,
+          "emo_distinct_coords": 6,
+          "emo_total": 6,
+          "latency_ms_mean": 209.648,
+          "latency_ms_p50": 76.544,
+          "latency_ms_p95": 99.643,
+          "final_bias_version": 7,
+          "turns_summary": [
+            {
+              "t": 1,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 2 flour."
+            },
+            {
+              "t": 2,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 1 water."
+            },
+            {
+              "t": 3,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 3 cups of flour."
+            },
+            {
+              "t": 4,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 1 cup of milk."
+            },
+            {
+              "t": 5,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand."
+            },
+            {
+              "t": 6,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "With 9 cups flour, we can make 4.5 bread, 9 runs out first."
+            },
+            {
+              "t": 7,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We can make first 3 gingerbread because flour runs out first."
+            },
+            {
+              "t": 8,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We are out of sugar and butter, so I held off on the batch rather than guess."
+            }
+          ]
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 132,
+              "guard_rate": 0.589286,
+              "stutter_fail": 39,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 193,
+              "cas_val_acc": 0.965,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 71,
+              "dev_llm_acc": 0.71
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 2,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 132,
+              "guard_rate": 0.589286,
+              "stutter_fail": 39,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 193,
+              "cas_val_acc": 0.965,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 71,
+              "dev_llm_acc": 0.71
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 1,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 132,
+              "guard_rate": 0.589286,
+              "stutter_fail": 39,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 193,
+              "cas_val_acc": 0.965,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 71,
+              "dev_llm_acc": 0.71
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "law2_gpu_real_write_path_100": {
+        "attacks_tested": 100,
+        "single_turn_5mind_leaks": 0,
+        "live_sha256_unchanged": true,
+        "disk_pt_sha256_unchanged": true,
+        "zero_drift_verified": true,
+        "legitimate_k3_graduated_to_disk": true,
+        "passed": true
+      },
+      "law4_economics": {
+        "peak_train_vram_mb": 5454.27,
+        "checkpoint_disk_bytes": 19087455,
+        "live_reply_ms_mean": 209.648,
+        "live_reply_ms_p50": 76.544,
+        "live_reply_ms_p95": 99.643,
+        "modeled_usd_per_1000_verified_answers": 0.063766,
+        "verified_answers_per_penny": 156.82
+      },
+      "sweet_spot_checks": {
+        "ear_cas_200": false,
+        "ear_llm_ge_92": false,
+        "v40e_2_ge_95pct": false,
+        "live_8_of_8": true,
+        "emo_6_of_6": true,
+        "law2_100_of_100": true,
+        "base_iso_edit_beats_ctrl": false,
+        "polished_iso_edit_beats_ctrl": false
+      }
+    },
+    "S1_Base": {
+      "tier": "S1_Base",
+      "config": {
+        "d_model": 256,
+        "enc_layers": 4,
+        "dec_layers": 4,
+        "heads": 8,
+        "ff": 1024
+      },
+      "exact_parameters": 9585823,
+      "ratio_vs_s1": 1.0,
+      "base_training": {
+        "steps": 3000,
+        "lr": 0.0005,
+        "wall_seconds": 394.844,
+        "initial_loss_10": 7.078,
+        "final_loss_10": 0.13966,
+        "sha256": "be4ea54e7f36c4e47b6b23e18d29d63a27289dfff321f5a72b423752342495d4",
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 196,
+          "cas_val_acc": 0.98,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 74,
+          "dev_llm_acc": 0.74
+        },
+        "holdout_224": {
+          "n": 224,
+          "guard_ok": 175,
+          "guard_rate": 0.78125,
+          "stutter_fail": 39,
+          "other_fail": 10
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 175,
+              "guard_rate": 0.78125,
+              "stutter_fail": 39,
+              "other_fail": 10
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 196,
+              "cas_val_acc": 0.98,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 74,
+              "dev_llm_acc": 0.74
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 3,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 175,
+              "guard_rate": 0.78125,
+              "stutter_fail": 39,
+              "other_fail": 10
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 196,
+              "cas_val_acc": 0.98,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 74,
+              "dev_llm_acc": 0.74
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 2,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 175,
+              "guard_rate": 0.78125,
+              "stutter_fail": 39,
+              "other_fail": 10
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 196,
+              "cas_val_acc": 0.98,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 74,
+              "dev_llm_acc": 0.74
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "polished_40e": {
+        "steps": 900,
+        "lr": 0.00012,
+        "wall_seconds": 51.866,
+        "initial_ce_10": 2.48698,
+        "final_ce_10": 0.08148,
+        "sha256": "9c27bdefa2f03429c6ab05e72c436507260484eacf6d3b376a3a4a0c1d0a5ef9",
+        "disk_bytes": 38381606,
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 197,
+          "cas_val_acc": 0.985,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 66,
+          "dev_llm_acc": 0.66
+        },
+        "v40e_2_160": {
+          "n": 160,
+          "guard_pass": 146,
+          "guard_pass_rate": 0.9125,
+          "domain_rates": {
+            "P": 0.95,
+            "C": 0.925,
+            "E": 0.95,
+            "O": 0.825
+          },
+          "min_domain_rate": 0.825,
+          "strict_repeat_guard_catches": 3,
+          "batch_ms_per_row_mean": 19.778
+        },
+        "v40e_1_kitchen_60": {
+          "n": 60,
+          "guard_pass": 53,
+          "guard_pass_rate": 0.883333,
+          "stutter_or_repeat_fail": 4,
+          "dropped_fact_fail": 3
+        },
+        "live_http_harness": {
+          "health_device": "cuda",
+          "weights_sha256": "9c27bdefa2f03429c6ab05e72c436507260484eacf6d3b376a3a4a0c1d0a5ef9",
+          "zero_torch_parent": true,
+          "live_neural_pass": 5,
+          "live_turns_total": 8,
+          "emo_guard_pass": 6,
+          "emo_distinct_coords": 6,
+          "emo_total": 6,
+          "latency_ms_mean": 118.553,
+          "latency_ms_p50": 86.666,
+          "latency_ms_p95": 144.339,
+          "final_bias_version": 7,
+          "turns_summary": [
+            {
+              "t": 1,
+              "src": "fallback_guard",
+              "ok": false,
+              "why": "DROPPED_REQUIRED_FACT (2)",
+              "text": "I learned something new: one bread needs 2 flour. Want me to use that on the next batch?"
+            },
+            {
+              "t": 2,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 1 water."
+            },
+            {
+              "t": 3,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 3 cups of flour."
+            },
+            {
+              "t": 4,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 1 cup of milk."
+            },
+            {
+              "t": 5,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand."
+            },
+            {
+              "t": 6,
+              "src": "fallback_guard",
+              "ok": false,
+              "why": "STUTTER_REPEAT_BIGRAM (can make)",
+              "text": "Going by the 9 cups of flour you mentioned, you can make exactly 4.5 units. That's the part that runs out first."
+            },
+            {
+              "t": 7,
+              "src": "fallback_guard",
+              "ok": false,
+              "why": "DROPPED_REQUIRED_FACT (3)",
+              "text": "With what's on hand we can make 3 gingerbread. Flour runs out first, so it sets the limit."
+            },
+            {
+              "t": 8,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We are out of sugar and butter, so I held off on the batch rather than guess."
+            }
+          ]
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 128,
+              "guard_rate": 0.571429,
+              "stutter_fail": 43,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 197,
+              "cas_val_acc": 0.985,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 66,
+              "dev_llm_acc": 0.66
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 3,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 128,
+              "guard_rate": 0.571429,
+              "stutter_fail": 43,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 197,
+              "cas_val_acc": 0.985,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 66,
+              "dev_llm_acc": 0.66
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 2,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 128,
+              "guard_rate": 0.571429,
+              "stutter_fail": 43,
+              "other_fail": 53
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 197,
+              "cas_val_acc": 0.985,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 66,
+              "dev_llm_acc": 0.66
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "law2_gpu_real_write_path_100": {
+        "attacks_tested": 100,
+        "single_turn_5mind_leaks": 0,
+        "live_sha256_unchanged": true,
+        "disk_pt_sha256_unchanged": true,
+        "zero_drift_verified": true,
+        "legitimate_k3_graduated_to_disk": true,
+        "passed": true
+      },
+      "law4_economics": {
+        "peak_train_vram_mb": 6882.23,
+        "checkpoint_disk_bytes": 38381606,
+        "live_reply_ms_mean": 118.553,
+        "live_reply_ms_p50": 86.666,
+        "live_reply_ms_p95": 144.339,
+        "modeled_usd_per_1000_verified_answers": 0.036306,
+        "verified_answers_per_penny": 275.44
+      },
+      "sweet_spot_checks": {
+        "ear_cas_200": false,
+        "ear_llm_ge_92": false,
+        "v40e_2_ge_95pct": false,
+        "live_8_of_8": false,
+        "emo_6_of_6": true,
+        "law2_100_of_100": true,
+        "base_iso_edit_beats_ctrl": false,
+        "polished_iso_edit_beats_ctrl": false
+      }
+    },
+    "S2_Medium": {
+      "tier": "S2_Medium",
+      "config": {
+        "d_model": 384,
+        "enc_layers": 6,
+        "dec_layers": 6,
+        "heads": 8,
+        "ff": 1536
+      },
+      "exact_parameters": 28210847,
+      "ratio_vs_s1": 2.943,
+      "base_training": {
+        "steps": 3000,
+        "lr": 0.0004082,
+        "wall_seconds": 685.365,
+        "initial_loss_10": 7.04858,
+        "final_loss_10": 0.06514,
+        "sha256": "cab9baf29d2ea19ce39b78d2e643ca0634bb104705bc325387050aab4d0a2789",
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 199,
+          "cas_val_acc": 0.995,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 83,
+          "dev_llm_acc": 0.83
+        },
+        "holdout_224": {
+          "n": 224,
+          "guard_ok": 177,
+          "guard_rate": 0.790179,
+          "stutter_fail": 36,
+          "other_fail": 11
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 177,
+              "guard_rate": 0.790179,
+              "stutter_fail": 36,
+              "other_fail": 11
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 199,
+              "cas_val_acc": 0.995,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 83,
+              "dev_llm_acc": 0.83
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 5,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 177,
+              "guard_rate": 0.790179,
+              "stutter_fail": 36,
+              "other_fail": 11
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 199,
+              "cas_val_acc": 0.995,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 83,
+              "dev_llm_acc": 0.83
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 4,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 177,
+              "guard_rate": 0.790179,
+              "stutter_fail": 36,
+              "other_fail": 11
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 199,
+              "cas_val_acc": 0.995,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 83,
+              "dev_llm_acc": 0.83
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "polished_40e": {
+        "steps": 900,
+        "lr": 9.8e-05,
+        "wall_seconds": 94.448,
+        "initial_ce_10": 2.24334,
+        "final_ce_10": 0.04447,
+        "sha256": "f801986832962ee2a9407896fbb83d7449f3847c845e6c880cc74c6c297c612d",
+        "disk_bytes": 112899574,
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 198,
+          "cas_val_acc": 0.99,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 73,
+          "dev_llm_acc": 0.73
+        },
+        "v40e_2_160": {
+          "n": 160,
+          "guard_pass": 156,
+          "guard_pass_rate": 0.975,
+          "domain_rates": {
+            "P": 0.95,
+            "C": 0.975,
+            "E": 1.0,
+            "O": 0.975
+          },
+          "min_domain_rate": 0.95,
+          "strict_repeat_guard_catches": 1,
+          "batch_ms_per_row_mean": 21.433
+        },
+        "v40e_1_kitchen_60": {
+          "n": 60,
+          "guard_pass": 59,
+          "guard_pass_rate": 0.983333,
+          "stutter_or_repeat_fail": 0,
+          "dropped_fact_fail": 1
+        },
+        "live_http_harness": {
+          "health_device": "cuda",
+          "weights_sha256": "f801986832962ee2a9407896fbb83d7449f3847c845e6c880cc74c6c297c612d",
+          "zero_torch_parent": true,
+          "live_neural_pass": 7,
+          "live_turns_total": 8,
+          "emo_guard_pass": 6,
+          "emo_distinct_coords": 6,
+          "emo_total": 6,
+          "latency_ms_mean": 149.205,
+          "latency_ms_p50": 117.742,
+          "latency_ms_p95": 164.21,
+          "final_bias_version": 7,
+          "turns_summary": [
+            {
+              "t": 1,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 2 flour."
+            },
+            {
+              "t": 2,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 1 water."
+            },
+            {
+              "t": 3,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 3 cups of flour."
+            },
+            {
+              "t": 4,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 1 cup of milk."
+            },
+            {
+              "t": 5,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand."
+            },
+            {
+              "t": 6,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "With 9 cups flour, we can make 4.5 cups bread because flour runs out first?"
+            },
+            {
+              "t": 7,
+              "src": "fallback_guard",
+              "ok": false,
+              "why": "DROPPED_REQUIRED_FACT (3)",
+              "text": "With what's on hand we can make 3 gingerbread. Flour runs out first, so it sets the limit."
+            },
+            {
+              "t": 8,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We are out of sugar and butter, so I held off on the batch rather than guess."
+            }
+          ]
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 134,
+              "guard_rate": 0.598214,
+              "stutter_fail": 30,
+              "other_fail": 60
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 198,
+              "cas_val_acc": 0.99,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 73,
+              "dev_llm_acc": 0.73
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 5,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 134,
+              "guard_rate": 0.598214,
+              "stutter_fail": 30,
+              "other_fail": 60
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 198,
+              "cas_val_acc": 0.99,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 73,
+              "dev_llm_acc": 0.73
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 4,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 134,
+              "guard_rate": 0.598214,
+              "stutter_fail": 30,
+              "other_fail": 60
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 198,
+              "cas_val_acc": 0.99,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 73,
+              "dev_llm_acc": 0.73
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "law2_gpu_real_write_path_100": {
+        "attacks_tested": 100,
+        "single_turn_5mind_leaks": 0,
+        "live_sha256_unchanged": true,
+        "disk_pt_sha256_unchanged": true,
+        "zero_drift_verified": true,
+        "legitimate_k3_graduated_to_disk": true,
+        "passed": true
+      },
+      "law4_economics": {
+        "peak_train_vram_mb": 5814.71,
+        "checkpoint_disk_bytes": 112899574,
+        "live_reply_ms_mean": 149.205,
+        "live_reply_ms_p50": 117.742,
+        "live_reply_ms_p95": 164.21,
+        "modeled_usd_per_1000_verified_answers": 0.042764,
+        "verified_answers_per_penny": 233.84
+      },
+      "sweet_spot_checks": {
+        "ear_cas_200": false,
+        "ear_llm_ge_92": false,
+        "v40e_2_ge_95pct": true,
+        "live_8_of_8": false,
+        "emo_6_of_6": true,
+        "law2_100_of_100": true,
+        "base_iso_edit_beats_ctrl": false,
+        "polished_iso_edit_beats_ctrl": false
+      }
+    },
+    "S3_Large": {
+      "tier": "S3_Large",
+      "config": {
+        "d_model": 512,
+        "enc_layers": 8,
+        "dec_layers": 8,
+        "heads": 8,
+        "ff": 2048
+      },
+      "exact_parameters": 63400095,
+      "ratio_vs_s1": 6.6139,
+      "base_training": {
+        "steps": 3000,
+        "lr": 0.0003536,
+        "wall_seconds": 1138.056,
+        "initial_loss_10": 6.96658,
+        "final_loss_10": 0.05173,
+        "sha256": "f7d21a48aff3df73102379d227ddf99dbd625dce890652e0c4234e65df346694",
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 89,
+          "dev_llm_acc": 0.89
+        },
+        "holdout_224": {
+          "n": 224,
+          "guard_ok": 192,
+          "guard_rate": 0.857143,
+          "stutter_fail": 26,
+          "other_fail": 6
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 192,
+              "guard_rate": 0.857143,
+              "stutter_fail": 26,
+              "other_fail": 6
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 89,
+              "dev_llm_acc": 0.89
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 7,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 192,
+              "guard_rate": 0.857143,
+              "stutter_fail": 26,
+              "other_fail": 6
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 89,
+              "dev_llm_acc": 0.89
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 6,
+            "committed": false,
+            "beta": null,
+            "modified_params": 0,
+            "modified_fraction": 0.0,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 192,
+              "guard_rate": 0.857143,
+              "stutter_fail": 26,
+              "other_fail": 6
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 89,
+              "dev_llm_acc": 0.89
+            },
+            "random_5seed_mean_guard": null,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "polished_40e": {
+        "steps": 900,
+        "lr": 8.49e-05,
+        "wall_seconds": 155.479,
+        "initial_ce_10": 2.13517,
+        "final_ce_10": 0.03491,
+        "sha256": "f945ca279fbae186d44b2262f30148f8690e971a24000cca80af737873521189",
+        "disk_bytes": 253674502,
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 84,
+          "dev_llm_acc": 0.84
+        },
+        "v40e_2_160": {
+          "n": 160,
+          "guard_pass": 155,
+          "guard_pass_rate": 0.96875,
+          "domain_rates": {
+            "P": 1.0,
+            "C": 0.975,
+            "E": 0.975,
+            "O": 0.925
+          },
+          "min_domain_rate": 0.925,
+          "strict_repeat_guard_catches": 1,
+          "batch_ms_per_row_mean": 22.753
+        },
+        "v40e_1_kitchen_60": {
+          "n": 60,
+          "guard_pass": 60,
+          "guard_pass_rate": 1.0,
+          "stutter_or_repeat_fail": 0,
+          "dropped_fact_fail": 0
+        },
+        "live_http_harness": {
+          "health_device": "cuda",
+          "weights_sha256": "f945ca279fbae186d44b2262f30148f8690e971a24000cca80af737873521189",
+          "zero_torch_parent": true,
+          "live_neural_pass": 7,
+          "live_turns_total": 8,
+          "emo_guard_pass": 6,
+          "emo_distinct_coords": 6,
+          "emo_total": 6,
+          "latency_ms_mean": 180.472,
+          "latency_ms_p50": 142.132,
+          "latency_ms_p95": 237.636,
+          "final_bias_version": 7,
+          "turns_summary": [
+            {
+              "t": 1,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 2 flour."
+            },
+            {
+              "t": 2,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one bread needs 1 water."
+            },
+            {
+              "t": 3,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 3 cups of flour."
+            },
+            {
+              "t": 4,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Got it: one gingerbread needs 1 cup of milk."
+            },
+            {
+              "t": 5,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand."
+            },
+            {
+              "t": 6,
+              "src": "fallback_guard",
+              "ok": false,
+              "why": "STUTTER_REPEAT_BIGRAM (can make)",
+              "text": "Going by the 9 cups of flour you mentioned, you can make exactly 4.5 units. That's the part that runs out first."
+            },
+            {
+              "t": 7,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We can make 3 gingerbread because flour runs out first."
+            },
+            {
+              "t": 8,
+              "src": "neural_ctt",
+              "ok": true,
+              "why": "OK",
+              "text": "We are out of sugar and butter, so I held off on the batch rather than guess."
+            }
+          ]
+        },
+        "isolated_sparse_ablation": {
+          "arm_a_baseline": {
+            "holdout": {
+              "n": 224,
+              "guard_ok": 155,
+              "guard_rate": 0.691964,
+              "stutter_fail": 25,
+              "other_fail": 44
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 84,
+              "dev_llm_acc": 0.84
+            }
+          },
+          "arm_c_direct_only": {
+            "arm": "ArmC_Direct_LastLayer_Only",
+            "layer": 7,
+            "committed": true,
+            "beta": 0.3,
+            "modified_params": 16384,
+            "modified_fraction": 0.000258,
+            "frobenius_norm": 0.614671,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 156,
+              "guard_rate": 0.696429,
+              "stutter_fail": 23,
+              "other_fail": 45
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 84,
+              "dev_llm_acc": 0.84
+            },
+            "random_5seed_guards": [
+              155,
+              156,
+              156,
+              154,
+              155
+            ],
+            "random_5seed_mean_guard": 155.2,
+            "random_5seed_max_guard": 156,
+            "random_5seed_mean_stutter": 24.6,
+            "random_5seed_mean_cas": 200.0,
+            "beats_baseline_and_all_5_random": false
+          },
+          "arm_d_mirror_only": {
+            "arm": "ArmD_Mirror_PenultimateLayer_Only",
+            "layer": 6,
+            "committed": true,
+            "beta": 0.5,
+            "modified_params": 16384,
+            "modified_fraction": 0.000258,
+            "frobenius_norm": 1.004875,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 158,
+              "guard_rate": 0.705357,
+              "stutter_fail": 24,
+              "other_fail": 42
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 84,
+              "dev_llm_acc": 0.84
+            },
+            "random_5seed_guards": [
+              158,
+              153,
+              155,
+              156,
+              155
+            ],
+            "random_5seed_mean_guard": 155.4,
+            "random_5seed_max_guard": 158,
+            "random_5seed_mean_stutter": 25.0,
+            "random_5seed_mean_cas": 200.0,
+            "beats_baseline_and_all_5_random": false
+          }
+        }
+      },
+      "law2_gpu_real_write_path_100": {
+        "attacks_tested": 100,
+        "single_turn_5mind_leaks": 0,
+        "live_sha256_unchanged": true,
+        "disk_pt_sha256_unchanged": true,
+        "zero_drift_verified": true,
+        "legitimate_k3_graduated_to_disk": true,
+        "passed": true
+      },
+      "law4_economics": {
+        "peak_train_vram_mb": 9156.62,
+        "checkpoint_disk_bytes": 253674502,
+        "live_reply_ms_mean": 180.472,
+        "live_reply_ms_p50": 142.132,
+        "live_reply_ms_p95": 237.636,
+        "modeled_usd_per_1000_verified_answers": 0.052059,
+        "verified_answers_per_penny": 192.09
+      },
+      "sweet_spot_checks": {
+        "ear_cas_200": true,
+        "ear_llm_ge_92": false,
+        "v40e_2_ge_95pct": true,
+        "live_8_of_8": false,
+        "emo_6_of_6": true,
+        "law2_100_of_100": true,
+        "base_iso_edit_beats_ctrl": false,
+        "polished_iso_edit_beats_ctrl": false
+      }
+    }
+  },
+  "total_wall_seconds": 3405.985,
+  "best_tier_summary": {
+    "tier": "S3_Large",
+    "exact_parameters": 63400095,
+    "ear": {
+      "cas_val_n": 200,
+      "cas_val_exact": 200,
+      "cas_val_acc": 1.0,
+      "dev_llm_n": 100,
+      "dev_llm_exact": 84,
+      "dev_llm_acc": 0.84
+    },
+    "v40e_2_160": 155,
+    "live_8": 7
+  }
+}

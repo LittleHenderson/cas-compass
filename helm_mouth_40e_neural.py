@@ -289,12 +289,32 @@ class CTTNeuralMouthBackend:
         fn_words = json.loads((pkg_root / "data" / "FUNCTION_WORDS.json").read_text(encoding="utf-8"))
         self.base_auto = mouth_lock.MouthAutomaton(self.vm, fn_words)
 
-        cfg = param_count.CONFIGS["A4_9p6M"]
-        net = ctt_model.CTTModel.from_config(len(self.vm), cfg, dropout=0.0).to(self.device)
         try:
             state = torch.load(str(wpath), map_location=self.device, weights_only=True)
         except TypeError:
             state = torch.load(str(wpath), map_location=self.device)
+
+        cfg = None
+        man_path = wpath.parent / "WEIGHTS_MANIFEST.json"
+        if man_path.is_file():
+            try:
+                man = json.loads(man_path.read_text(encoding="utf-8"))
+                if isinstance(man.get("config"), dict) and {"d_model", "enc_layers", "dec_layers", "heads", "ff"}.issubset(man["config"].keys()):
+                    cfg = {k: int(man["config"][k]) for k in ("d_model", "enc_layers", "dec_layers", "heads", "ff")}
+            except Exception:
+                cfg = None
+        if cfg is None:
+            d_m = int(state["emb.weight"].shape[1])
+            enc_l = max((int(k.split(".")[2]) for k in state if k.startswith("encoder.layers.")), default=3) + 1
+            dec_l = max((int(k.split(".")[2]) for k in state if k.startswith("decoder.layers.")), default=3) + 1
+            ff_d = int(state["encoder.layers.0.linear1.weight"].shape[0])
+            if (d_m, enc_l, dec_l, ff_d) == (256, 4, 4, 1024):
+                cfg = dict(param_count.CONFIGS["A4_9p6M"])
+            else:
+                heads_map = {192: 6, 256: 8, 384: 8, 512: 8, 768: 12}
+                cfg = {"d_model": d_m, "enc_layers": enc_l, "dec_layers": dec_l, "heads": heads_map.get(d_m, 8), "ff": ff_d}
+
+        net = ctt_model.CTTModel.from_config(len(self.vm), cfg, dropout=0.0).to(self.device)
         net.load_state_dict(state)
         net.eval()
         self.net = net

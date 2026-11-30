@@ -1,0 +1,105 @@
+{
+  "schema": "helm_scaling_aws_closeout_ledger/1",
+  "date_utc": "2026-11-30",
+  "runs": [
+    {
+      "stage": "Stage_S-A_CPU_Run1",
+      "run_id": "helm-sc-sa-20261130T115902Z",
+      "purpose": "Stage S-A CPU dry run (caught recipe_witness stock_before key typo)",
+      "region": "us-west-2",
+      "instance_id": "i-0e32752342d8f8ed3",
+      "instance_type": "c6i.xlarge",
+      "volume_id": "vol-02fdea8093ad5fe22",
+      "wall_seconds": 205.192,
+      "modeled_cost_usd": "0.009690",
+      "remote_rc": 1,
+      "zero_residue_verified": true
+    },
+    {
+      "stage": "Stage_S-A_CPU_Run2_Final",
+      "run_id": "helm-sc-sa-20261130T120522Z",
+      "purpose": "Stage S-A CPU complete 9-axis scaling suite (Laws 1, 2-CPU, 4-Core)",
+      "region": "us-west-2",
+      "instance_id": "i-0b477cbb734ad15ac",
+      "instance_type": "c6i.xlarge",
+      "volume_id": "vol-0b2da66e77b89fedf",
+      "wall_seconds": 208.942,
+      "modeled_cost_usd": "0.009867",
+      "remote_rc": 1,
+      "note": "remote_rc=1 reflects honest pre-registered gate failures on Law 1D n=1 tie and Law 2E 90.0% regex ceiling; all 9 axes ran to completion.",
+      "zero_residue_verified": true
+    },
+    {
+      "stage": "Stage_S-B_GPU_Run1",
+      "run_id": "helm-sc-sb-20261130T120534Z",
+      "purpose": "Stage S-B GPU run 1 (caught c60_exam_out input_key schema mismatch before training)",
+      "region": "us-west-2",
+      "az": "us-west-2b",
+      "instance_id": "i-0c99add4df16b2b9f",
+      "instance_type": "g5.xlarge",
+      "volume_id": "vol-06b929be1cf0333d5",
+      "wall_seconds": 501.153,
+      "modeled_cost_usd": "0.140044",
+      "remote_rc": 1,
+      "zero_residue_verified": true
+    },
+    {
+      "stage": "Stage_S-B_GPU_Run2_Final",
+      "run_id": "helm-sc-sb-20261130T122141Z",
+      "purpose": "Stage S-B GPU complete 4-tier scaling ladder S0_Mini..S3_Large (Laws 3, 2-GPU, 4-Neural)",
+      "region": "us-west-2",
+      "az": "us-west-2b",
+      "instance_id": "i-0319af8a19975dbf0",
+      "instance_type": "g5.xlarge",
+      "volume_id": "vol-07d424612e61fbbc9",
+      "wall_seconds": 3928.008,
+      "modeled_cost_usd": "1.097660",
+      "remote_rc": 0,
+      "zero_residue_verified": true
+    }
+  ],
+  "totals": {
+    "stage_sa_cpu_usd": "0.019557",
+    "stage_sa_cap_usd": "0.25",
+    "stage_sa_within_cap": true,
+    "stage_sb_gpu_usd": "1.237704",
+    "stage_sb_cap_usd": "5.50",
+    "stage_sb_within_cap": true,
+    "combined_total_usd": "1.257261",
+    "combined_cap_usd": "5.75",
+    "combined_within_cap": true
+  },
+  "live_boto3_zero_residue_sweep": {
+    "regions_checked": [
+      "us-west-2",
+      "us-east-1"
+    ],
+    "remaining_campaign_instances": 0,
+    "remaining_available_ebs_volumes": 0,
+    "remaining_campaign_security_groups": 0,
+    "remaining_campaign_key_pairs": 0,
+    "remaining_campaign_eventbridge_schedules": 0,
+    "remaining_campaign_iam_roles": 0,
+    "ongoing_monthly_usd": "0.00",
+    "zero_residue_verified": true
+  },
+  "downloaded_checkpoints_local_outside_git": {
+    "directory": "D:\\helm-models\\scaling_20261130",
+    "S0_Mini_40e": {
+      "bytes": 19087455,
+      "sha256_verified": true
+    },
+    "S1_Base_40e": {
+      "bytes": 38381606,
+      "sha256_verified": true
+    },
+    "S2_Medium_40e": {
+      "bytes": 112899574,
+      "sha256_verified": true
+    },
+    "S3_Large_40e": {
+      "bytes": 253674502,
+      "sha256_verified": true
+    }
+  }
+}
