@@ -17,12 +17,14 @@ from dataclasses import asdict, dataclass
 import hashlib
 import os
 import re
+import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 import helm_cas_address as HCA
 from helm_voice import CAS_JARGON_RX, CAS_NOTATION_RX, sentence_count
 
 MOUTH_40E_ENV = "HELM_MOUTH_40E"
+MOUTH_40E_WEIGHTS_ENV = "HELM_MOUTH_40E_WEIGHTS"
 
 DOMAINS_ORDER: Tuple[str, ...] = ("P", "C", "E", "O")
 NOETICS_ORDER: Tuple[int, ...] = tuple(range(10))
@@ -277,9 +279,31 @@ class Mouth40EResult:
 class Mouth40E:
     """Tone-varied 40-element mouth over deterministic checked receipts with hard fail-closed fallback."""
 
-    def __init__(self, *, add_closer: bool = False) -> None:
+    def __init__(self, *, add_closer: bool = False, weights_path: Optional[str] = None) -> None:
         self.add_closer = add_closer
+        self.weights_path: Optional[str] = (
+            weights_path if weights_path is not None else ((os.environ.get(MOUTH_40E_WEIGHTS_ENV) or "").strip() or None)
+        )
+        self._neural_backend: Any = None
+        self.neural_load_error: Optional[str] = None
         self.history: List[Dict[str, Any]] = []
+
+    def _get_neural_backend(self) -> Any:
+        if not self.weights_path:
+            return None
+        if self._neural_backend is None and self.neural_load_error is None:
+            try:
+                import helm_mouth_40e_neural  # noqa: WPS433 -- strictly lazy subprocess client when weights_path is set
+                self._neural_backend = helm_mouth_40e_neural.SubprocessCTTNeuralMouthBackend(self.weights_path)
+            except Exception as exc:  # pragma: no cover - fail closed to deterministic voice
+                self.neural_load_error = f"{type(exc).__name__}: {exc}"
+                return None
+        return self._neural_backend
+
+    def close(self) -> None:
+        if self._neural_backend is not None and hasattr(self._neural_backend, "close"):
+            self._neural_backend.close()
+        self._neural_backend = None
 
     def _tone_shape(self, coord: Element40Coord, fallback_text: str, turn_index: int) -> str:
         fb = (fallback_text or "").strip()
@@ -323,8 +347,17 @@ class Mouth40E:
         rec = receipt or {}
         coord = resolve_40e_coordinate(rec, cas_address=cas_address, user_text=user_text)
         source = "40e_tone"
-        if neural_fn is not None:
-            candidate = str(neural_fn(coord, user_text, rec) or "").strip()
+        active_fn = neural_fn if neural_fn is not None else self._get_neural_backend()
+        raw_neural_text: Optional[str] = None
+        neural_latency_ms: Optional[float] = None
+        if active_fn is not None:
+            t_n0 = time.perf_counter()
+            if getattr(active_fn, "accepts_fallback", False):
+                candidate = str(active_fn(coord, user_text, rec, fallback_text=fallback_text) or "").strip()
+            else:
+                candidate = str(active_fn(coord, user_text, rec) or "").strip()
+            neural_latency_ms = round((time.perf_counter() - t_n0) * 1000.0, 3)
+            raw_neural_text = candidate
             source = "neural_ctt"
         else:
             candidate = self._tone_shape(coord, fallback_text, turn_index)
@@ -353,5 +386,9 @@ class Mouth40E:
             source=source,
             receipt_sha256=rsha,
         )
-        self.history.append(res.as_dict())
+        hist_item = res.as_dict()
+        if raw_neural_text is not None:
+            hist_item["raw_neural_text"] = raw_neural_text
+            hist_item["neural_latency_ms"] = neural_latency_ms
+        self.history.append(hist_item)
         return res

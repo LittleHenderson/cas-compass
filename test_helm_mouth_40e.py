@@ -107,5 +107,71 @@ class TestMouth40E(unittest.TestCase):
                 os.environ["HELM_MOUTH_40E"] = old
 
 
+    def test_default_off_and_no_weights_never_imports_neural_backend(self):
+        old_sw = os.environ.pop("HELM_MOUTH_40E", None)
+        old_w = os.environ.pop("HELM_MOUTH_40E_WEIGHTS", None)
+        try:
+            self.assertFalse(m40.mouth_40e_on())
+            sess = helm_chat.HELMConversationalSession()
+            self.assertIsNone(sess.mouth_40e)
+            mouth = m40.Mouth40E()
+            self.assertIsNone(mouth.weights_path)
+            self.assertIsNone(mouth._neural_backend)
+        finally:
+            if old_sw is not None:
+                os.environ["HELM_MOUTH_40E"] = old_sw
+            if old_w is not None:
+                os.environ["HELM_MOUTH_40E_WEIGHTS"] = old_w
+
+    def test_missing_weights_path_fails_closed_safely(self):
+        mouth = m40.Mouth40E(weights_path="/nonexistent/helm_missing/final.pt")
+        rec = {
+            "loop_status": "SUCCESS_EVALUATED",
+            "recipe_receipt": {"product": "bread", "yield": "2", "limiting_reagent": "flour"},
+            "cas_address": {"domain": "C", "register": "f", "element": "^8C"},
+        }
+        fb = "We can make 2 units of bread, and flour runs out first."
+        res = mouth.speak(rec, fb, user_text="How much bread?", turn_index=1)
+        self.assertIsNotNone(mouth.neural_load_error)
+        self.assertNotIn("torch", sys.modules)
+        self.assertNotIn("numpy", sys.modules)
+        import helm_mouth_40e_neural as m40n
+        with self.assertRaises(FileNotFoundError):
+            m40n.SubprocessCTTNeuralMouthBackend("/nonexistent/helm_missing/final.pt")
+        self.assertNotIn("torch", sys.modules)
+        self.assertNotIn("numpy", sys.modules)
+        self.assertTrue(res.guard_ok)
+        self.assertFalse(res.fallback_used)
+        self.assertEqual(res.source, "40e_tone")
+        self.assertIn("2", res.text)
+        self.assertIn("flour", res.text.lower())
+
+    def test_neural_cue_builder_clean_of_jargon(self):
+        import helm_mouth_40e_neural as m40n
+        self.assertNotIn("torch", sys.modules)
+        sit_ans, cue_ans = m40n.build_neural_cue(
+            {"loop_status": "SUCCESS_EVALUATED"},
+            fallback_text="With 9 cups flour we can make 4.5 units of bread.",
+            user_text="How much bread?",
+        )
+        self.assertEqual(sit_ans, "ANSWER")
+        self.assertNotIn("^", cue_ans)
+        self.assertIn("4.5", cue_ans)
+        sit_ask, cue_ask = m40n.build_neural_cue(
+            {"loop_status": "UNDETERMINED_CLARIFY"},
+            fallback_text="I still need one batch where milk ran out first.",
+            user_text="How much gingerbread?",
+        )
+        self.assertEqual(sit_ask, "ASK")
+        self.assertIn("milk", cue_ask)
+        sit_ref, cue_ref = m40n.build_neural_cue(
+            {"loop_status": "REFUSE_ABSENT"},
+            fallback_text="Through RPM and ^8C nothing was saved.",
+            user_text="Can we guess?",
+        )
+        self.assertEqual(sit_ref, "REFUSE")
+        self.assertNotIn("rpm", cue_ref.lower())
+        self.assertNotIn("^", cue_ref)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
