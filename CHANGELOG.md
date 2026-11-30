@@ -4,6 +4,24 @@ Monorepo-level log. Subprojects keep their own changelogs
 (`cas-forex/CHANGELOG.md`, `noetic-compass-scaffold/noetic-compass/CHANGELOG.md`,
 `book/CAS_PCBA_Engineer/CHANGELOG.md`). This file records cross-cutting campaign milestones.
 
+## 2026-11-29 PST (late) - Pre-registered 4-track validation campaign & live GPU neural HTTP server (A4-s1-40E-v1)
+
+- **Track 1 (`HELM_SELF_TEACH`) — `VALIDATED` (all `4` of `4` pre-registered gates passed in pure-stdlib subprocess, `0` PyTorch/NumPy):**
+  - Default-OFF parity confirmed across `6` turns (`receipt_hash` bit-exact, `self_teach_on=False`).
+  - Zero-training witness learning generalized across `12` of `12` unseen everyday recipes (`soup`, `stew`, `pasta`, `pancakes`, `muffins`, `salsa`, `omelet`, `chili`, `cookies`, `waffles`, `curry`, `risotto`: `12` of `12` exact `9/2` yield, `12` of `12` contradiction refusals, `12` of `12` uncertainty questions, `12` of `12` `bias_version` growth).
+  - Blocked `20` of `20` adversarial poison signals (`0.0` importance score, `0` `bias_version` drift) vs un-gated naive control (`20` of `20` admitted), and proved `10` of `10` forced shadow-fail atomic rollbacks (`post_weight_sha256 == pre_weight_sha256`).
+- **Track 2 (`HELM_MEMORY_ROLE_SCORED`) — `VALIDATED` (all `4` of `4` gates passed across `40` stress sessions under `1,400`-byte cap):**
+  - Retained `240` of `240` (`1.0`) critical outcomes vs FIFO/recency control `65` of `240` (`0.270833`, `+0.729167` margin).
+  - Preserved `120` of `120` (`1.0`) same-timestamp opposite `PASS`/`FAIL` pairs vs FIFO control `0` of `120` (`0.0`, `+1.0` margin), kept `40` of `40` sessions under `1,400` bytes, and matched `40` of `40` cold-restart SHA-256 digests.
+- **Track 3 (`A4-s1` -> `A4-s1-40E-v1` fine-tune on AWS `NVIDIA A10G`, `1,500` steps, `129.789` s, `loss 2.66183 -> 0.0815`) — mixed (`NOT LICENSED` overall; `V-40E-1` and `V-40E-3` passed, `V-40E-2` failed pre-registered `+0.25` delta):**
+  - `V-40E-1` PASS: On `60` held-out turns across `6` unseen recipes (`bread`, `gingerbread`, `frosting`, `biscuits`, `jam`, `porridge`), tightened fact-guard pass rate jumped from `0` of `60` (`0.0`) on baseline `A4-s1` (`21` stutters, `39` dropped facts) to `58` of `60` (`0.966667`, `0` stutters, `0` invented numbers, `2` dropped facts).
+  - `V-40E-2` FAIL (pre-registered threshold gap): On `160` unseen `40E` `mouth_exam` rows (`40` per domain `^P`, `^C`, `^E`, `^O`), `A4-s1-40E-v1` improved overall `mouth_check` (`127 -> 132` of `160`, `0.79375 -> 0.825`), minimum per-domain score (`0.725 -> 0.80`), and Ear round-trip (`133 -> 136` of `160`) with `0` invented facts, but failed the pre-registered `+0.25` improvement gate (`0.79375 + 0.25 > 1.0`).
+  - `V-40E-3` PASS: Ear skills held cleanly at `200` of `200` (`1.0`) CAS checks and `90` of `100` (`0.9`) English read-back (baseline `200/200`, `92/100`).
+- **Track 3b (`<= 5%` Sparse `WSP` on `A4-s1-40E-v1`) — `GREY` (`8,192` modified weights = `0.0855%`, `beta=0.3`, Ear `200/200` & `90/100`):** Fine-tuning alone already lifted the `264`-row holdout from `152` to `195` (`0.738636`) and cut stutters from `94` to `53` (`0.200758`); subsequent `32`-column damping scored `195` passes and `54` stutters vs `5`-seed random control (`195.0` mean passes, `53.0` mean stutters).
+- **Track 4 (Live HTTP GPU Server `scripts/helm_40e_gpu_server.py` + `scripts/launch_helm_live_gpu_session.py` + tightened `helm_mouth_40e.py`) — `NOT LICENSED` on real chat turns (gaps diagnosed cleanly):**
+  - Pure-stdlib `HELMConversationalSession` + `CanonicalRecipeBrain` communicated over authenticated HTTP with warm `A4-s1-40E-v1` on CUDA (`0` PyTorch/NumPy in brain process, `/health` ok, `148.556` ms mean turn latency, `0` crashes).
+  - Kept negatives on real `_speak` turns: only `2` of `8` turns (`T2`, `T3`) passed the live guard while `6` of `8` triggered fail-closed fallback (`T1` dropped `2`, `T4` repeated `gingerbread` `3` times, `T5` dropped `4` on a `3`-ingredient stock list, `T6` dropped `4.5`, `T7` dropped `flour`, `T8` repeated `actually`), and `T2` accepted `Recorded: one bread uses 1 bread.` because ingredient `water` was missing from `english_in` required tokens.
+
 ## 2026-11-29 PST - HELM solo unification, sparse <= 5% zero-training GPU edits, and process-isolated live neural 40-element mouth (engineered, not scored)
 
 - Repository unified onto solo branch `gemini/helm-solo-main`, integrating `HELM-R1` updates and PR fixes with `34` of `34` main test suites and `51` of `51` hub checks passing on AWS Linux (`HELM_SELF_TEACH`, `HELM_MEMORY_ROLE_SCORED`, and `HELM_MOUTH_40E` all strictly OFF by default; live `8`-turn self-teaching chat demo retains `6` of `6` critical outcomes and `3` of `3` opposite pairs in `1,250` of `1,400` bytes while reaching `final_bias_version=7`).

@@ -173,5 +173,121 @@ class TestMouth40E(unittest.TestCase):
         self.assertNotIn("rpm", cue_ref.lower())
         self.assertNotIn("^", cue_ref)
 
+    def test_tightened_fact_guard_catches_dropped_witness_and_inventory_numbers(self):
+        wit_rec = {
+            "loop_status": "WITNESS_ADMITTED",
+            "english_in": {"witness": {"product": "bread", "limiting_reagent": "flour"}},
+        }
+        wit_fb = "Got it: one bread needs 2 flour."
+        ok_bad_num, why_bad_num = m40.verify_mouth_40e_output(
+            "Got it: one bread needs flour.", fallback_text=wit_fb, receipt=wit_rec
+        )
+        self.assertFalse(ok_bad_num)
+        self.assertIn("DROPPED_REQUIRED_FACT (2)", why_bad_num)
+
+        inv_rec = {
+            "loop_status": "INVENTORY_RECORDED",
+            "stock_recorded": [{"name": "flour", "amount": "9"}, {"name": "milk", "amount": "4"}],
+        }
+        inv_fb = "Recorded 9 cups flour and 4 cups milk on hand."
+        ok_drop_milk, why_drop_milk = m40.verify_mouth_40e_output(
+            "Recorded 9 cups flour and 4 cups water on hand.", fallback_text=inv_fb, receipt=inv_rec
+        )
+        self.assertFalse(ok_drop_milk)
+        self.assertIn("DROPPED_REQUIRED_FACT (milk)", why_drop_milk)
+
+        dec_rec = {
+            "loop_status": "SUCCESS_EVALUATED",
+            "recipe_receipt": {"product": "bread", "yield": "4.5", "limiting_reagent": "flour"},
+        }
+        dec_fb = "Going by 9 cups flour, we can make 4.5 bread."
+        ok_trunc, why_trunc = m40.verify_mouth_40e_output(
+            "Going by 9 cups flour, we can make 4 bread.", fallback_text=dec_fb, receipt=dec_rec
+        )
+        self.assertFalse(ok_trunc)
+        self.assertIn("INVENTED_NUMBER (4)", why_trunc)
+
+        ok_drop_dec, why_drop_dec = m40.verify_mouth_40e_output(
+            "Going by 9 cups flour, we can make bread.", fallback_text=dec_fb, receipt=dec_rec
+        )
+        self.assertFalse(ok_drop_dec)
+        self.assertIn("DROPPED_REQUIRED_FACT (4.5)", why_drop_dec)
+
+    def test_remote_http_backend_live_mock_and_fail_closed(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        mode = {"reply": "Looking at the figures, bread makes 4.5 units because flour runs out first."}
+
+        class _MockHandler(BaseHTTPRequestHandler):
+            def log_message(self, fmt, *a):
+                pass
+
+            def do_GET(self):
+                if self.path == "/health":
+                    b = json.dumps({"ok": True, "device": "mock-cuda"}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(b)))
+                    self.end_headers()
+                    self.wfile.write(b)
+
+            def do_POST(self):
+                auth = self.headers.get("Authorization")
+                if auth != "Bearer test-secret-tok":
+                    b = json.dumps({"ok": False, "error": "Unauthorized"}).encode("utf-8")
+                    self.send_response(401)
+                    self.send_header("Content-Length", str(len(b)))
+                    self.end_headers()
+                    self.wfile.write(b)
+                    return
+                n = int(self.headers.get("Content-Length") or 0)
+                _ = json.loads(self.rfile.read(n).decode("utf-8"))
+                b = json.dumps({"ok": True, "text": mode["reply"], "cue": "test", "situation": "ANSWER"}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), _MockHandler)
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            url = f"http://127.0.0.1:{port}"
+            rec = {
+                "loop_status": "SUCCESS_EVALUATED",
+                "recipe_receipt": {"product": "bread", "yield": "4.5", "limiting_reagent": "flour"},
+                "cas_address": {"domain": "C", "register": "f", "element": "^8C"},
+            }
+            fb = "We can make 4.5 bread, and flour runs out first."
+
+            # (a) Valid token + valid reply -> neural_ctt & guard_ok=True
+            m_ok = m40.Mouth40E(server_url=url, server_token="test-secret-tok")
+            res_ok = m_ok.speak(rec, fb, user_text="How much bread?", turn_index=1)
+            self.assertEqual(res_ok.source, "neural_ctt")
+            self.assertTrue(res_ok.guard_ok)
+            self.assertFalse(res_ok.fallback_used)
+
+            # (b) Valid token + hallucinated number -> fail-closed fallback_guard
+            mode["reply"] = "We can make 99 bread and flour runs out first."
+            res_halluc = m_ok.speak(rec, fb, user_text="How much bread?", turn_index=2)
+            self.assertFalse(res_halluc.guard_ok)
+            self.assertTrue(res_halluc.fallback_used)
+            self.assertEqual(res_halluc.source, "fallback_guard")
+            self.assertEqual(res_halluc.text, fb)
+
+            # (c) Wrong token -> 401 captured gracefully, falls back cleanly without crash
+            m_bad = m40.Mouth40E(server_url=url, server_token="wrong-token")
+            res_auth = m_bad.speak(rec, fb, user_text="How much bread?", turn_index=3)
+            self.assertIsNotNone(m_bad.neural_load_error)
+            self.assertTrue(res_auth.guard_ok)
+            self.assertIn("4.5", res_auth.text)
+
+            self.assertNotIn("torch", sys.modules)
+            self.assertNotIn("numpy", sys.modules)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

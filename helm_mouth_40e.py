@@ -25,6 +25,8 @@ from helm_voice import CAS_JARGON_RX, CAS_NOTATION_RX, sentence_count
 
 MOUTH_40E_ENV = "HELM_MOUTH_40E"
 MOUTH_40E_WEIGHTS_ENV = "HELM_MOUTH_40E_WEIGHTS"
+MOUTH_40E_SERVER_URL_ENV = "HELM_MOUTH_40E_SERVER_URL"
+MOUTH_40E_SERVER_TOKEN_ENV = "HELM_MOUTH_40E_SERVER_TOKEN"
 
 DOMAINS_ORDER: Tuple[str, ...] = ("P", "C", "E", "O")
 NOETICS_ORDER: Tuple[int, ...] = tuple(range(10))
@@ -205,16 +207,67 @@ def _allowed_numbers(receipt: Dict[str, Any], fallback_text: str, user_text: str
     return nums
 
 
-def _required_fact_tokens(receipt: Dict[str, Any]) -> List[str]:
+def _push_req(reqs: List[str], val: Any) -> None:
+    if val is None:
+        return
+    tok = str(val).strip().lower()
+    if tok and tok not in reqs:
+        reqs.append(tok)
+
+
+def _required_fact_tokens(receipt: Dict[str, Any], fallback_text: str = "") -> List[str]:
+    """Extract required numbers and named entities across ALL turn statuses (never drop a learned fact)."""
     reqs: List[str] = []
-    status = str(receipt.get("loop_status") or "").upper()
-    if status == "SUCCESS_EVALUATED":
-        rr = receipt.get("recipe_receipt") or {}
-        for v in (rr.get("product"), rr.get("limiting_reagent"), rr.get("yield")):
-            if v is not None and str(v).strip():
-                tok = str(v).strip().lower()
-                if tok not in reqs:
-                    reqs.append(tok)
+    rec = receipt or {}
+    # 1. Every explicit number, decimal, or fraction stated in fallback_text is sacred across all turns
+    for num in NUM_RX.findall(fallback_text or ""):
+        _push_req(reqs, num)
+
+    # 2. Evaluated recipe facts
+    rr = rec.get("recipe_receipt") or {}
+    if isinstance(rr, dict):
+        for k in ("product", "limiting_reagent", "yield"):
+            _push_req(reqs, rr.get(k))
+
+    # 3. Witness / learned / stock / absent entities from loop receipt and english_in
+    wr = rec.get("witness_receipt") or rec.get("learned") or {}
+    if isinstance(wr, dict):
+        for k in ("product", "item", "ingredient", "limiting_reagent", "target", "amount"):
+            _push_req(reqs, wr.get(k))
+
+    for sr in rec.get("stock_recorded") or []:
+        if isinstance(sr, dict):
+            _push_req(reqs, sr.get("name") or sr.get("item") or sr.get("ingredient"))
+            _push_req(reqs, sr.get("amount"))
+
+    for ar in rec.get("absent_recorded") or []:
+        if isinstance(ar, dict):
+            _push_req(reqs, ar.get("name") or ar.get("item") or ar.get("ingredient"))
+        elif isinstance(ar, str):
+            _push_req(reqs, ar)
+
+    for mi in rec.get("missing_ingredients") or rec.get("missing") or []:
+        if isinstance(mi, str):
+            _push_req(reqs, mi)
+
+    ein = rec.get("english_in") or {}
+    if isinstance(ein, dict):
+        top = ein.get("topic") or {}
+        if isinstance(top, dict):
+            _push_req(reqs, top.get("name"))
+        for lst_key in ("stocks", "absent"):
+            for item in ein.get(lst_key) or []:
+                if isinstance(item, dict):
+                    _push_req(reqs, item.get("name"))
+                    _push_req(reqs, item.get("amount"))
+        wit = ein.get("witness") or {}
+        if isinstance(wit, dict):
+            for k in ("product", "limiting_reagent", "target", "output", "output_value"):
+                _push_req(reqs, wit.get(k))
+            for u in wit.get("used") or wit.get("ingredients") or []:
+                if isinstance(u, dict):
+                    _push_req(reqs, u.get("name"))
+                    _push_req(reqs, u.get("amount"))
     return reqs
 
 
@@ -254,9 +307,15 @@ def verify_mouth_40e_output(
 
     low_text = text.lower()
     fb_low = (fallback_text or "").lower()
-    for req in _required_fact_tokens(rec):
-        if req in fb_low and req not in low_text:
-            return False, f"DROPPED_REQUIRED_FACT ({req})"
+    text_nums = set(NUM_RX.findall(text))
+    fb_nums = set(NUM_RX.findall(fallback_text or ""))
+    for req in _required_fact_tokens(rec, fallback_text=fallback_text):
+        if NUM_RX.fullmatch(req):
+            if req in fb_nums and req not in text_nums:
+                return False, f"DROPPED_REQUIRED_FACT ({req})"
+        else:
+            if re.search(rf"\b{re.escape(req)}\b", fb_low) and not re.search(rf"\b{re.escape(req)}\b", low_text):
+                return False, f"DROPPED_REQUIRED_FACT ({req})"
 
     return True, "OK"
 
@@ -279,22 +338,40 @@ class Mouth40EResult:
 class Mouth40E:
     """Tone-varied 40-element mouth over deterministic checked receipts with hard fail-closed fallback."""
 
-    def __init__(self, *, add_closer: bool = False, weights_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        *,
+        add_closer: bool = False,
+        weights_path: Optional[str] = None,
+        server_url: Optional[str] = None,
+        server_token: Optional[str] = None,
+    ) -> None:
         self.add_closer = add_closer
         self.weights_path: Optional[str] = (
             weights_path if weights_path is not None else ((os.environ.get(MOUTH_40E_WEIGHTS_ENV) or "").strip() or None)
+        )
+        self.server_url: Optional[str] = (
+            server_url if server_url is not None else ((os.environ.get(MOUTH_40E_SERVER_URL_ENV) or "").strip() or None)
+        )
+        self.server_token: Optional[str] = (
+            server_token if server_token is not None else ((os.environ.get(MOUTH_40E_SERVER_TOKEN_ENV) or "").strip() or None)
         )
         self._neural_backend: Any = None
         self.neural_load_error: Optional[str] = None
         self.history: List[Dict[str, Any]] = []
 
     def _get_neural_backend(self) -> Any:
-        if not self.weights_path:
+        if not self.server_url and not self.weights_path:
             return None
         if self._neural_backend is None and self.neural_load_error is None:
             try:
-                import helm_mouth_40e_neural  # noqa: WPS433 -- strictly lazy subprocess client when weights_path is set
-                self._neural_backend = helm_mouth_40e_neural.SubprocessCTTNeuralMouthBackend(self.weights_path)
+                import helm_mouth_40e_neural  # noqa: WPS433 -- strictly lazy pure-stdlib client
+                if self.server_url:
+                    self._neural_backend = helm_mouth_40e_neural.RemoteHTTPNeuralMouthBackend(
+                        self.server_url, token=self.server_token
+                    )
+                else:
+                    self._neural_backend = helm_mouth_40e_neural.SubprocessCTTNeuralMouthBackend(self.weights_path)  # type: ignore[arg-type]
             except Exception as exc:  # pragma: no cover - fail closed to deterministic voice
                 self.neural_load_error = f"{type(exc).__name__}: {exc}"
                 return None
@@ -352,13 +429,17 @@ class Mouth40E:
         neural_latency_ms: Optional[float] = None
         if active_fn is not None:
             t_n0 = time.perf_counter()
-            if getattr(active_fn, "accepts_fallback", False):
-                candidate = str(active_fn(coord, user_text, rec, fallback_text=fallback_text) or "").strip()
-            else:
-                candidate = str(active_fn(coord, user_text, rec) or "").strip()
-            neural_latency_ms = round((time.perf_counter() - t_n0) * 1000.0, 3)
-            raw_neural_text = candidate
-            source = "neural_ctt"
+            try:
+                if getattr(active_fn, "accepts_fallback", False):
+                    candidate = str(active_fn(coord, user_text, rec, fallback_text=fallback_text) or "").strip()
+                else:
+                    candidate = str(active_fn(coord, user_text, rec) or "").strip()
+                neural_latency_ms = round((time.perf_counter() - t_n0) * 1000.0, 3)
+                raw_neural_text = candidate
+                source = "neural_ctt"
+            except Exception as exc:  # fail-closed on server timeout / HTTP auth / worker error
+                self.neural_load_error = f"{type(exc).__name__}: {exc}"
+                candidate = self._tone_shape(coord, fallback_text, turn_index)
         else:
             candidate = self._tone_shape(coord, fallback_text, turn_index)
 

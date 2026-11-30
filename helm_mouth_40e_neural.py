@@ -18,6 +18,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 from helm_voice import CAS_JARGON_RX, CAS_NOTATION_RX
@@ -25,6 +27,22 @@ from helm_voice import CAS_JARGON_RX, CAS_NOTATION_RX
 PKG_ENV = "HELM_MOUTH_V2_PKG_DIR"
 WORKER_PY_ENV = "HELM_MOUTH_40E_WORKER_PYTHON"
 _CLEAN_WORD_RX = re.compile(r"[a-zA-Z0-9]+(?:/[a-zA-Z0-9]+|\.[a-zA-Z0-9]+)?")
+_ATOMIC_NUM_RX = re.compile(r"\b\d+(?:\.\d+|/\d+)\b")
+
+
+def extract_locked_input_words(text: str, mouth_lock_mod: Any) -> List[str]:
+    """Extract input words keeping decimals (4.5) and fractions (5/2) as indivisible locked units."""
+    raw = str(text or "")
+    atomic_nums = _ATOMIC_NUM_RX.findall(raw)
+    masked = _ATOMIC_NUM_RX.sub(" ", raw)
+    base_words = mouth_lock_mod.input_words(masked)
+    seen = set()
+    merged: List[str] = []
+    for w in list(base_words) + atomic_nums:
+        if w not in seen:
+            seen.add(w)
+            merged.append(w)
+    return merged
 
 
 def build_neural_cue(
@@ -60,7 +78,7 @@ class _CachedMouthAutomaton:
     def __init__(self, base: Any, vocab: Any, input_text: str, mouth_lock: Any) -> None:
         self.base = base
         self.mouth_lock = mouth_lock
-        self.extra = mouth_lock.MouthAutomaton(vocab, mouth_lock.input_words(input_text))
+        self.extra = mouth_lock.MouthAutomaton(vocab, extract_locked_input_words(input_text, mouth_lock))
         self.start_tokens: FrozenSet[str] = base.start_tokens | self.extra.start_tokens
         self.word_starts: FrozenSet[str] = base.word_starts | self.extra.word_starts
         self.punct: FrozenSet[str] = base.punct
@@ -239,7 +257,10 @@ class CTTNeuralMouthBackend:
         r0 = res[0]
         if not r0.get("complete"):
             return ""
-        return self._vocab_m.detokenize(r0["tokens"], names_map or {}).strip()
+        txt = self._vocab_m.detokenize(r0["tokens"], names_map or {}).strip()
+        txt = re.sub(r"(\d)\.\s+(\d)", r"\1.\2", txt)
+        txt = re.sub(r"(\d)\s*/\s*(\d)", r"\1/\2", txt)
+        return txt
 
     def __call__(
         self,
@@ -400,6 +421,79 @@ class SubprocessCTTNeuralMouthBackend:
                 except Exception:
                     pass
 
+
+
+class RemoteHTTPNeuralMouthBackend:
+    """Pure-stdlib HTTP client speaking to scripts/helm_40e_gpu_server.py (0 PyTorch/NumPy in brain process)."""
+
+    accepts_fallback = True
+
+    def __init__(self, server_url: str, token: Optional[str] = None, timeout: float = 15.0) -> None:
+        self.base_url = server_url.strip().rstrip("/")
+        if not self.base_url.startswith(("http://", "https://")):
+            raise ValueError(f"Invalid HELM 40E server URL: {server_url!r}")
+        self.token = token
+        self.timeout = float(timeout)
+        self.last_prompt_cue: str = ""
+        self.last_situation: str = "ANSWER"
+
+    def health(self) -> Dict[str, Any]:
+        req = urllib.request.Request(f"{self.base_url}/health", method="GET")
+        if self.token:
+            req.add_header("Authorization", f"Bearer {self.token}")
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def generate(
+        self,
+        coord: Any,
+        user_text: str,
+        receipt: Optional[Dict[str, Any]],
+        fallback_text: str = "",
+        *,
+        situation_override: Optional[str] = None,
+        cue_override: Optional[str] = None,
+        names_map: Optional[Dict[str, str]] = None,
+    ) -> str:
+        payload = json.dumps(
+            {
+                "noetic": int(coord.noetic),
+                "domain": str(coord.domain),
+                "register": str(coord.register),
+                "element_code": str(coord.element_code),
+                "user_text": str(user_text or ""),
+                "receipt": receipt or {},
+                "fallback_text": str(fallback_text or ""),
+                "situation_override": situation_override,
+                "cue_override": cue_override,
+                "names_map": names_map,
+            },
+            default=str,
+        ).encode("utf-8")
+        req = urllib.request.Request(f"{self.base_url}/speak", data=payload, method="POST")
+        req.add_header("Content-Type", "application/json")
+        if self.token:
+            req.add_header("Authorization", f"Bearer {self.token}")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as he:
+            body = he.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"HTTP {he.code} from 40E server: {body}") from he
+        if not data.get("ok"):
+            raise RuntimeError(f"40E server error: {data.get('error')}")
+        self.last_prompt_cue = str(data.get("cue") or "")
+        self.last_situation = str(data.get("situation") or "ANSWER")
+        return str(data.get("text") or "")
+
+    def __call__(
+        self,
+        coord: Any,
+        user_text: str,
+        receipt: Optional[Dict[str, Any]],
+        fallback_text: str = "",
+    ) -> str:
+        return self.generate(coord, user_text, receipt, fallback_text=fallback_text)
 
 def _worker_main() -> int:
     ap = argparse.ArgumentParser()
