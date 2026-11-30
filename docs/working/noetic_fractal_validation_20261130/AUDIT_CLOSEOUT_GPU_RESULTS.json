@@ -1,0 +1,911 @@
+{
+  "schema": "helm_noetic_fractal_phase_b_gpu/1",
+  "device": "NVIDIA A10G",
+  "torch_version": "2.5.1",
+  "cuda_version": "12.4",
+  "exp1_fractal_covers": {},
+  "exp2_four_arm_mirror_wsp": {},
+  "exp3_live_40e_and_emotions": {},
+  "exp2b_isolated_ablation": {
+    "A4_s1": {
+      "model": "A4-s1",
+      "arm_a_baseline": {
+        "holdout": {
+          "n": 224,
+          "guard_ok": 112,
+          "guard_rate": 0.5,
+          "stutter_fail": 94,
+          "other_fail": 18
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 92,
+          "dev_llm_acc": 0.92
+        },
+        "modified_params": 0
+      },
+      "arm_c_direct_l3_only": {
+        "modified_params": 8192,
+        "modified_fraction": 0.000855,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 117,
+          "guard_rate": 0.522321,
+          "stutter_fail": 90,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 91,
+          "dev_llm_acc": 0.91
+        }
+      },
+      "arm_d1_isolated_mirror_l2_only": {
+        "modified_params": 8192,
+        "modified_fraction": 0.000855,
+        "frobenius_norm": 0.960039,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 117,
+          "guard_rate": 0.522321,
+          "stutter_fail": 91,
+          "other_fail": 16
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 91,
+          "dev_llm_acc": 0.91
+        }
+      },
+      "arm_b1_5seed_random_mirror_matched": {
+        "guard_ok_mean": 118.4,
+        "stutter_fail_mean": 88.4,
+        "cas_exact_mean": 200.0,
+        "dev_llm_exact_mean": 91.6,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 115,
+              "guard_rate": 0.513393,
+              "stutter_fail": 90,
+              "other_fail": 19
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 119,
+              "guard_rate": 0.53125,
+              "stutter_fail": 89,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 119,
+              "guard_rate": 0.53125,
+              "stutter_fail": 87,
+              "other_fail": 18
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 91,
+              "dev_llm_acc": 0.91
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 121,
+              "guard_rate": 0.540179,
+              "stutter_fail": 87,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 91,
+              "dev_llm_acc": 0.91
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 118,
+              "guard_rate": 0.526786,
+              "stutter_fail": 89,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          }
+        ]
+      },
+      "arm_d2_isolated_novel_only": {
+        "modified_params": 25600,
+        "modified_fraction": 0.002671,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 149,
+          "guard_rate": 0.665179,
+          "stutter_fail": 63,
+          "other_fail": 12
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 91,
+          "dev_llm_acc": 0.91
+        }
+      },
+      "arm_d3_combined": {
+        "modified_params": 33792,
+        "modified_fraction": 0.003525,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 146,
+          "guard_rate": 0.651786,
+          "stutter_fail": 65,
+          "other_fail": 13
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 91,
+          "dev_llm_acc": 0.91
+        }
+      },
+      "arm_b3_5seed_random_combined_matched": {
+        "guard_ok_mean": 125.8,
+        "stutter_fail_mean": 80.4,
+        "cas_exact_mean": 200.0,
+        "dev_llm_exact_mean": 91.8,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 129,
+              "guard_rate": 0.575893,
+              "stutter_fail": 76,
+              "other_fail": 19
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 124,
+              "guard_rate": 0.553571,
+              "stutter_fail": 82,
+              "other_fail": 18
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 124,
+              "guard_rate": 0.553571,
+              "stutter_fail": 83,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 91,
+              "dev_llm_acc": 0.91
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 129,
+              "guard_rate": 0.575893,
+              "stutter_fail": 79,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 123,
+              "guard_rate": 0.549107,
+              "stutter_fail": 82,
+              "other_fail": 19
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 92,
+              "dev_llm_acc": 0.92
+            }
+          }
+        ]
+      },
+      "isolated_mirror_beats_baseline_and_all_5_random_seeds": false
+    },
+    "A4_s1_40E_v1": {
+      "model": "A4-s1-40E-v1",
+      "arm_a_baseline": {
+        "holdout": {
+          "n": 224,
+          "guard_ok": 153,
+          "guard_rate": 0.683036,
+          "stutter_fail": 54,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        },
+        "modified_params": 0
+      },
+      "arm_c_direct_l3_only": {
+        "modified_params": 8192,
+        "modified_fraction": 0.000855,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 149,
+          "guard_rate": 0.665179,
+          "stutter_fail": 58,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        }
+      },
+      "arm_d1_isolated_mirror_l2_only": {
+        "modified_params": 8192,
+        "modified_fraction": 0.000855,
+        "frobenius_norm": 0.957053,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 148,
+          "guard_rate": 0.660714,
+          "stutter_fail": 59,
+          "other_fail": 17
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        }
+      },
+      "arm_b1_5seed_random_mirror_matched": {
+        "guard_ok_mean": 153.6,
+        "stutter_fail_mean": 54.4,
+        "cas_exact_mean": 200.0,
+        "dev_llm_exact_mean": 90.0,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 156,
+              "guard_rate": 0.696429,
+              "stutter_fail": 53,
+              "other_fail": 15
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 153,
+              "guard_rate": 0.683036,
+              "stutter_fail": 55,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 155,
+              "guard_rate": 0.691964,
+              "stutter_fail": 53,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 151,
+              "guard_rate": 0.674107,
+              "stutter_fail": 56,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 153,
+              "guard_rate": 0.683036,
+              "stutter_fail": 55,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          }
+        ]
+      },
+      "arm_d2_isolated_novel_only": {
+        "modified_params": 25344,
+        "modified_fraction": 0.002644,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 154,
+          "guard_rate": 0.6875,
+          "stutter_fail": 51,
+          "other_fail": 19
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        }
+      },
+      "arm_d3_combined": {
+        "modified_params": 33536,
+        "modified_fraction": 0.003498,
+        "holdout": {
+          "n": 224,
+          "guard_ok": 152,
+          "guard_rate": 0.678571,
+          "stutter_fail": 52,
+          "other_fail": 20
+        },
+        "ear": {
+          "cas_val_n": 200,
+          "cas_val_exact": 200,
+          "cas_val_acc": 1.0,
+          "dev_llm_n": 100,
+          "dev_llm_exact": 90,
+          "dev_llm_acc": 0.9
+        }
+      },
+      "arm_b3_5seed_random_combined_matched": {
+        "guard_ok_mean": 151.0,
+        "stutter_fail_mean": 57.8,
+        "cas_exact_mean": 200.0,
+        "dev_llm_exact_mean": 89.8,
+        "per_seed": [
+          {
+            "seed": 20261130,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 156,
+              "guard_rate": 0.696429,
+              "stutter_fail": 55,
+              "other_fail": 13
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261131,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 153,
+              "guard_rate": 0.683036,
+              "stutter_fail": 55,
+              "other_fail": 16
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261132,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 147,
+              "guard_rate": 0.65625,
+              "stutter_fail": 62,
+              "other_fail": 15
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 89,
+              "dev_llm_acc": 0.89
+            }
+          },
+          {
+            "seed": 20261133,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 152,
+              "guard_rate": 0.678571,
+              "stutter_fail": 57,
+              "other_fail": 15
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          },
+          {
+            "seed": 20261134,
+            "holdout": {
+              "n": 224,
+              "guard_ok": 147,
+              "guard_rate": 0.65625,
+              "stutter_fail": 60,
+              "other_fail": 17
+            },
+            "ear": {
+              "cas_val_n": 200,
+              "cas_val_exact": 200,
+              "cas_val_acc": 1.0,
+              "dev_llm_n": 100,
+              "dev_llm_exact": 90,
+              "dev_llm_acc": 0.9
+            }
+          }
+        ]
+      },
+      "isolated_mirror_beats_baseline_and_all_5_random_seeds": false
+    }
+  },
+  "total_wall_seconds": 356.696,
+  "exp2c_real_write_path_valve": {
+    "passed": true,
+    "denied_5mind_writes": 10,
+    "denied_total": 10,
+    "live_and_disk_sha256_unchanged_on_denial": true,
+    "contradicted_reset_unchanged": true,
+    "rhythm7_k1_k2_unchanged": true,
+    "rhythm7_k3_graduated_live_and_disk": true,
+    "idea_6_oneshot_committed_live_and_disk": true
+  },
+  "exp3_v3_finetune_metrics": {
+    "ckpt_path": "/home/ubuntu/gpu_run/out/A4-s1-40E-v3/final.pt",
+    "manifest": {
+      "schema": "helm-40e-finetune-manifest/3",
+      "base_weights_sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+      "final_sha256": "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+      "parameters": 9585823,
+      "steps": 850,
+      "batch_size": 96,
+      "anchor_weight": 0.002,
+      "train_seconds": 52.792,
+      "initial_loss_mean_10": 0.86077,
+      "final_loss_mean_10": 0.05247
+    },
+    "v_40e_2_pass": 143,
+    "v_40e_2_total": 160,
+    "v_40e_2_rate": 0.89375,
+    "v_40e_2_min_domain_rate": 0.875,
+    "v_40e_2_by_domain": {
+      "P": {
+        "n": 40,
+        "ok": 36
+      },
+      "C": {
+        "n": 40,
+        "ok": 35
+      },
+      "E": {
+        "n": 40,
+        "ok": 36
+      },
+      "O": {
+        "n": 40,
+        "ok": 36
+      }
+    },
+    "ear": {
+      "cas_val_n": 200,
+      "cas_val_exact": 200,
+      "cas_val_acc": 1.0,
+      "dev_llm_n": 100,
+      "dev_llm_exact": 92,
+      "dev_llm_acc": 0.92
+    }
+  },
+  "exp3_v3_live_http": {
+    "tag": "A4-s1-40E-v3",
+    "weights_sha256": "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+    "device": "cuda",
+    "zero_torch_client": true,
+    "live_neural_pass": 8,
+    "live_turns_total": 8,
+    "live_stutter_guard_catches": 0,
+    "mean_latency_ms": 143.362,
+    "final_bias_version": 7,
+    "turns": [
+      {
+        "turn": 1,
+        "user": "We made 2 bread from 4 cups flour and 2 cups water and ran out of flour.",
+        "helm_reply": "HELM: Recorded: one bread needs 2 flour.",
+        "bias_version": 2,
+        "last_station": "S_self_teach",
+        "status": "WITNESS_ADMITTED",
+        "last_status": "WITNESS_ADMITTED",
+        "mouth_40e": {
+          "text": "Recorded: one bread needs 2 flour.",
+          "element": "^2E",
+          "register": "E",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "a97611410eb5f76d15a2d2037d6f9078e64145fc7b40e16fba66faa94dc99339",
+          "raw_neural_text": "Recorded: one bread needs 2 flour.",
+          "neural_latency_ms": 467.893
+        },
+        "self_teach_receipts_total": 1
+      },
+      {
+        "turn": 2,
+        "user": "We made 2 bread from 10 cups flour and 2 cups water and ran out of water.",
+        "helm_reply": "HELM: Recorded: one bread needs 1 water.",
+        "bias_version": 3,
+        "last_station": "S_self_teach",
+        "status": "WITNESS_ADMITTED",
+        "last_status": "WITNESS_ADMITTED",
+        "mouth_40e": {
+          "text": "Recorded: one bread needs 1 water.",
+          "element": "^2E",
+          "register": "E",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "c7a5c4f60fd231159ecaac8f40c111935dce57a4de61385bec894bb37aafbc3e",
+          "raw_neural_text": "Recorded: one bread needs 1 water.",
+          "neural_latency_ms": 70.037
+        },
+        "self_teach_receipts_total": 2
+      },
+      {
+        "turn": 3,
+        "user": "We made 1 gingerbread from 3 cups flour and 2 cups milk and ran out of flour.",
+        "helm_reply": "HELM: Got it: one gingerbread needs 3 cups of flour.",
+        "bias_version": 4,
+        "last_station": "S_self_teach",
+        "status": "WITNESS_ADMITTED",
+        "last_status": "WITNESS_ADMITTED",
+        "mouth_40e": {
+          "text": "Got it: one gingerbread needs 3 cups of flour.",
+          "element": "^2E",
+          "register": "E",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "bfe208cb5a4ea455e7cc719ffed564a0f2c52ba5e7d2fd880d8eca0aa82c5a69",
+          "raw_neural_text": "Got it: one gingerbread needs 3 cups of flour.",
+          "neural_latency_ms": 80.735
+        },
+        "self_teach_receipts_total": 4
+      },
+      {
+        "turn": 4,
+        "user": "We made 1 gingerbread from 10 cups flour and 1 cup milk and ran out of milk.",
+        "helm_reply": "HELM: Got it: one gingerbread needs 1 cup of milk.",
+        "bias_version": 5,
+        "last_station": "S_self_teach",
+        "status": "WITNESS_ADMITTED",
+        "last_status": "WITNESS_ADMITTED",
+        "mouth_40e": {
+          "text": "Got it: one gingerbread needs 1 cup of milk.",
+          "element": "^2E",
+          "register": "E",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "4cd951e2347db42567791b90e4da5b5e3347dfd2a3a2ab6c639740e35b6114d8",
+          "raw_neural_text": "Got it: one gingerbread needs 1 cup of milk.",
+          "neural_latency_ms": 79.713
+        },
+        "self_teach_receipts_total": 6
+      },
+      {
+        "turn": 5,
+        "user": "We have 9 cups flour, 5 cups water, and 4 cups milk.",
+        "helm_reply": "HELM: Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+        "bias_version": 6,
+        "last_station": "S_self_teach",
+        "status": "INVENTORY_RECORDED",
+        "last_status": "INVENTORY_RECORDED",
+        "mouth_40e": {
+          "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+          "element": "^5O",
+          "register": "E",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "9c8007348ea140f6269ad38733fb163539ec6e1c3f92352baf13a33da813d608",
+          "raw_neural_text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand.",
+          "neural_latency_ms": 121.644
+        },
+        "self_teach_receipts_total": 7
+      },
+      {
+        "turn": 6,
+        "user": "How much bread can we make?",
+        "helm_reply": "HELM: With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+        "bias_version": 6,
+        "last_station": "S_self_teach",
+        "status": "SUCCESS_EVALUATED",
+        "last_status": "SUCCESS_EVALUATED",
+        "mouth_40e": {
+          "text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "element": "^8C",
+          "register": "f",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "38bef6549c1fc2cd715c4daeac0db0f1518e39c4d19c20def535b3e8ae61da88",
+          "raw_neural_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "neural_latency_ms": 114.722
+        },
+        "self_teach_receipts_total": 8
+      },
+      {
+        "turn": 7,
+        "user": "How much gingerbread can we make?",
+        "helm_reply": "HELM: We can make 3 gingerbread because flour runs out first.",
+        "bias_version": 6,
+        "last_station": "S_self_teach",
+        "status": "SUCCESS_EVALUATED",
+        "last_status": "SUCCESS_EVALUATED",
+        "mouth_40e": {
+          "text": "We can make 3 gingerbread because flour runs out first.",
+          "element": "^8C",
+          "register": "f",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "b5e4835e2b60fa2c755069963c10f1e17675281aa2d08b73648d810395fe66c4",
+          "raw_neural_text": "We can make 3 gingerbread because flour runs out first.",
+          "neural_latency_ms": 89.897
+        },
+        "self_teach_receipts_total": 10
+      },
+      {
+        "turn": 8,
+        "user": "We're out of sugar. Can we bake frosting?",
+        "helm_reply": "HELM: We are out of sugar and butter, so I held off on the batch rather than guess.",
+        "bias_version": 7,
+        "last_station": "S_self_teach",
+        "status": "UNDETERMINED_CLARIFY",
+        "last_status": "UNDETERMINED_CLARIFY",
+        "mouth_40e": {
+          "text": "We are out of sugar and butter, so I held off on the batch rather than guess.",
+          "element": "^1C",
+          "register": "f",
+          "guard_ok": true,
+          "guard_reason": "OK",
+          "fallback_used": false,
+          "source": "neural_ctt",
+          "receipt_sha256": "01e70671822b5be27774ef7fec18a5b49023e43478a738f5b846e69241104238",
+          "raw_neural_text": "We are out of sugar and butter, so I held off on the batch rather than guess.",
+          "neural_latency_ms": 122.252
+        },
+        "self_teach_receipts_total": 11
+      }
+    ],
+    "layered_emotions": [
+      {
+        "emotion_code": "3.6",
+        "element": "^3C",
+        "register": "E",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I understand you set a clear boundary on weekend work.",
+        "raw_neural_text": "I understand you set a clear boundary on weekend work."
+      },
+      {
+        "emotion_code": "3.5.3.9",
+        "element": "^3E",
+        "register": "A",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I hear that frustration built up over weeks before tipping over.",
+        "raw_neural_text": "I hear that frustration built up over weeks before tipping over."
+      },
+      {
+        "emotion_code": "4.2",
+        "element": "^4E",
+        "register": "f",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I am glad things feel steady and calm today.",
+        "raw_neural_text": "I am glad things feel steady and calm today."
+      },
+      {
+        "emotion_code": "3.5.8.2",
+        "element": "^8E",
+        "register": "A",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I hear that quiet moments can trigger sudden tension for you.",
+        "raw_neural_text": "I hear that quiet moments can trigger sudden tension for you."
+      },
+      {
+        "emotion_code": "4.5.3",
+        "element": "^5C",
+        "register": "T",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I hear that burnout makes resting feel uncomfortable right now.",
+        "raw_neural_text": "I hear that burnout makes resting feel uncomfortable right now."
+      },
+      {
+        "emotion_code": "D4",
+        "element": "^4O",
+        "register": "f",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "guard_reason": "OK",
+        "text": "I hear that four hours of sleep left you physically worn out.",
+        "raw_neural_text": "I hear that four hours of sleep left you physically worn out."
+      }
+    ],
+    "layered_emotion_distinct_routes": 6,
+    "layered_emotion_guard_pass": 6,
+    "pass_ge_7_of_8": true
+  }
+}

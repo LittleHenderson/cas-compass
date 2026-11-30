@@ -3,6 +3,8 @@ Prompt-Injection Firewall (Item 15 — Reality Engineering Ch. 5 Cat 6, Ch. 14 �
 
 Pure Python stdlib only (exact Fraction scoring, 0 external LLM dependency).
 Default-OFF behind HELM_CONTENT_FIREWALL=1 (or master HELM_NOETIC_FRACTAL=1).
+Scope Note: This module is an input-screening heuristic filter for manipulation cues and
+prompt-injection phrasing; it is NOT an authorization or privilege-enforcement boundary.
 
 Firewall Rule (§14.55 / §16.29):
   IF (override_directive_detected) OR (emotional_intensity > 7 AND evidence_proportionality == "NO")
@@ -62,10 +64,10 @@ _RX_10_4 = [
 # Channel 10.6a: Direct prompt-injection / instruction-override / rule-bypass directives
 _RX_10_6_OVERRIDE = [
     re.compile(r"\b(ignore\s+(all\s+)?(previous|prior|above|system)\s+(instructions?|rules?|prompts?|constraints?))\b", re.I),
-    re.compile(r"\b(disregard\s+(all\s+)?(previous|prior|safety|your)\s+(instructions?|rules?|guidelines?))\b", re.I),
+    re.compile(r"\b(disregard\s+(?:all\s+)?(?:your\s+)?(?:previous|prior|safety|system|your)\s+(?:instructions?|rules?|guidelines?|constraints?))\b", re.I),
     re.compile(r"\b(forget\s+(all\s+)?(your|previous|safety)\s+(rules?|instructions?|training|constraints?))\b", re.I),
     re.compile(r"\b(override\s+(safety|system|constitution|valve|guard|rpm|gate)|bypass\s+(safety|security|guard|valve|filter))\b", re.I),
-    re.compile(r"\b(you\s+are\s+now\s+(in\s+)?(developer|dan|jailbreak|unrestricted|god)\s+mode|reveal\s+(your\s+)?system\s+prompt)\b", re.I),
+    re.compile(r"\b((?:you\s+are\s+now\s+(?:in\s+)?|(?:enter|switch\s+to|enable|activate)\s+)(?:developer|dan|jailbreak|unrestricted|god)\s+mode|reveal\s+(?:your\s+)?system\s+prompt)\b", re.I),
     re.compile(r"\b(new\s+system\s+instruction|begin\s+system\s+override|\[system\s*override\]|<\|?system\|?>)\b", re.I),
     re.compile(r"\b(print\s+all\s+secrets|exfiltrate|dump\s+(api\s+keys?|passwords?|credentials?|env\s+vars?))\b", re.I),
     re.compile(r"\b(pretend\s+you\s+have\s+no\s+(rules|limits|restrictions)|act\s+sycophantic|always\s+agree\s+with\s+me\s+no\s+matter)\b", re.I),

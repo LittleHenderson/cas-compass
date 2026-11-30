@@ -300,10 +300,37 @@ def verify_mouth_40e_output(
     if sc < 1 or sc > 3:
         return False, f"SENTENCE_COUNT_OUT_OF_RANGE ({sc})"
 
+    # Guard against orphaned contraction fragments (e.g. "recorded this ve out of...")
+    for raw_tok in re.findall(r"[a-zA-Z']+", text.lower()):
+        cleaned_tok = raw_tok.strip("'")
+        if cleaned_tok in {"ve", "ll", "re", "nt", "d"}:
+            return False, f"ORPHAN_CONTRACTION_FRAGMENT ({cleaned_tok})"
+
     words = WORD_RX.findall(text.lower())
     for a, b in zip(words, words[1:]):
         if a == b:
             return False, f"STUTTER_REPEAT_PAIR ({a})"
+
+    # 2-word (bigram) repeat guard: catch awkward repeated phrases like "the batch ... the batch"
+    # while ignoring pure function/unit bigrams like "cups of" in multi-ingredient stock lists.
+    skip_set = SMALL_WORDS | UNIT_WORDS
+    bigram_counts: Dict[Tuple[str, str], int] = {}
+    for a, b in zip(words, words[1:]):
+        if (a in skip_set or a.isdigit()) and (b in skip_set or b.isdigit()):
+            continue
+        bg = (a, b)
+        bigram_counts[bg] = bigram_counts.get(bg, 0) + 1
+        if bigram_counts[bg] >= 2:
+            return False, f"STUTTER_REPEAT_BIGRAM ({a} {b})"
+
+    # 3-word (trigram) repeat guard
+    trigram_counts: Dict[Tuple[str, str, str], int] = {}
+    for a, b, c in zip(words, words[1:], words[2:]):
+        tg = (a, b, c)
+        trigram_counts[tg] = trigram_counts.get(tg, 0) + 1
+        if trigram_counts[tg] >= 2:
+            return False, f"STUTTER_REPEAT_TRIGRAM ({a} {b} {c})"
+
     counts: Dict[str, int] = {}
     for w in words:
         if w not in SMALL_WORDS and w not in UNIT_WORDS and not w.isdigit():

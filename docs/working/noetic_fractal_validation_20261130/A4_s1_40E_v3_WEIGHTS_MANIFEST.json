@@ -1,0 +1,12 @@
+{
+  "schema": "helm-40e-finetune-manifest/3",
+  "base_weights_sha256": "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552",
+  "final_sha256": "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+  "parameters": 9585823,
+  "steps": 850,
+  "batch_size": 96,
+  "anchor_weight": 0.002,
+  "train_seconds": 52.792,
+  "initial_loss_mean_10": 0.86077,
+  "final_loss_mean_10": 0.05247
+}

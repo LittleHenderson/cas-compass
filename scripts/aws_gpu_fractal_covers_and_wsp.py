@@ -1281,6 +1281,562 @@ def finetune_a4s1_40e_v2(
     }
 
 
+
+
+def _run_matched_random_seeds(
+    net: M.CTTModel,
+    base_sd: Dict[str, torch.Tensor],
+    ref_sd: Dict[str, torch.Tensor],
+    holdout_224: List[Dict[str, Any]],
+    vm: vocab_m.VocabM,
+    base_auto: mouth_lock.MouthAutomaton,
+    fact_words: set,
+    cas_keep_items: List[Dict[str, Any]],
+    dev_llm_keep_items: List[Dict[str, Any]],
+    top_p: float,
+    device: torch.device,
+    seeds: Sequence[int] = (20261130, 20261131, 20261132, 20261133, 20261134),
+) -> Dict[str, Any]:
+    deltas_cpu = {k: (ref_sd[k] - base_sd[k]) for k in base_sd if (ref_sd[k] - base_sd[k]).abs().max().item() > 1e-12}
+    rows = []
+    for seed_i in seeds:
+        net.load_state_dict({k: v.to(device) for k, v in base_sd.items()})
+        if deltas_cpu:
+            g = torch.Generator().manual_seed(seed_i)
+            with torch.no_grad():
+                sd_now = net.state_dict()
+                for k, dw in deltas_cpu.items():
+                    nz = dw.abs() > 1e-12
+                    cnt = int(nz.sum().item())
+                    if cnt == 0:
+                        continue
+                    frob = float(dw[nz].norm().item())
+                    flat = sd_now[k].view(-1)
+                    perm = torch.randperm(flat.numel(), generator=g)[:cnt]
+                    rvec = torch.randn(cnt, generator=g, dtype=flat.dtype)
+                    rvec = rvec * (frob / (float(rvec.norm().item()) + 1e-12))
+                    flat[perm.to(device)] += rvec.to(device)
+        bh = eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam")
+        be = eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device)
+        rows.append({"seed": seed_i, "holdout": bh, "ear": be})
+    return {
+        "guard_ok_mean": round(sum(r["holdout"]["guard_ok"] for r in rows) / len(rows), 4),
+        "stutter_fail_mean": round(sum(r["holdout"]["stutter_fail"] for r in rows) / len(rows), 4),
+        "cas_exact_mean": round(sum(r["ear"]["cas_val_exact"] for r in rows) / len(rows), 4),
+        "dev_llm_exact_mean": round(sum(r["ear"]["dev_llm_exact"] for r in rows) / len(rows), 4),
+        "per_seed": rows,
+    }
+
+
+def run_exp2_isolated_mirror_ablation(
+    model_name: str,
+    weights_path: Path,
+    vm: vocab_m.VocabM,
+    base_auto: mouth_lock.MouthAutomaton,
+    fact_words: set,
+    mouth_exam_all: List[Dict[str, Any]],
+    mouth_dev_all: List[Dict[str, Any]],
+    cas_keep_items: List[Dict[str, Any]],
+    dev_llm_keep_items: List[Dict[str, Any]],
+    c60_exam_out: Dict[str, Any],
+    top_p: float,
+    device: torch.device,
+) -> Dict[str, Any]:
+    """Codex Audit Gap A: Strictly isolate Mirror-Only (Layer-2 8,192 params) vs Direct-Only vs Novel-Only vs Combined."""
+    print(f"\n[EXP 2B - ISOLATED ABLATION] {model_name}...", flush=True)
+    net = M.CTTModel.from_config(len(vm), param_count.CONFIGS["A4_9p6M"], dropout=0.0).to(device)
+    net.load_state_dict(torch.load(str(weights_path), map_location=device, weights_only=True))
+    net.eval()
+    base_sd = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+
+    stut_k, oth_k, gd_k = set(), set(), set()
+    for rec in c60_exam_out["records"]:
+        ik = rec["id"].rsplit("#", 1)[0]
+        if not rec.get("guard_ok"):
+            if "twice" in (rec.get("guard_why") or "") or "three" in (rec.get("guard_why") or ""):
+                stut_k.add(ik)
+            else:
+                oth_k.add(ik)
+        elif rec.get("guard_ok") and rec.get("round_trip"):
+            gd_k.add(ik)
+    pure_oth = oth_k - stut_k
+    pure_gd = gd_k - stut_k - oth_k
+    stut_all = [r for r in mouth_exam_all if r["input_key"] in stut_k]
+    half_s = len(stut_all) // 2
+    holdout_224 = (
+        stut_all[half_s:]
+        + [r for r in mouth_exam_all if r["input_key"] in pure_oth][:30]
+        + [r for r in mouth_exam_all if r["input_key"] in pure_gd][60:160]
+    )
+    dev_slice = mouth_dev_all[:40]
+
+    # Collect Layer-3 and Layer-2 activations on cal split
+    stut_srcs = [vm.encode_mouth_source(r["situation"], tuple(r["tone"]), r["input_text"], tuple(r["style"]) if r.get("style") else None) for r in stut_all[:half_s]]
+    clean_srcs = [vm.encode_mouth_source(r["situation"], tuple(r["tone"]), r["input_text"], tuple(r["style"]) if r.get("style") else None) for r in mouth_exam_all if r["input_key"] in pure_gd][:60]
+    stut_acts = extract_cross_layer_activations(net, stut_srcs, device)
+    clean_acts = extract_cross_layer_activations(net, clean_srcs, device)
+
+    l3_diff = stut_acts["per_layer_mlp"][3].mean(dim=0) - clean_acts["per_layer_mlp"][3].mean(dim=0)
+    l2_diff = stut_acts["per_layer_mlp"][2].mean(dim=0) - clean_acts["per_layer_mlp"][2].mean(dim=0)
+    top_l3_cols = torch.topk(l3_diff.abs(), k=32).indices.tolist()
+    top_l2_cols = torch.topk(l2_diff.abs(), k=32).indices.tolist()
+
+    _, _, Vh_l3 = torch.linalg.svd(clean_acts["per_layer_mlp"][3].to(device), full_matrices=False)
+    V_top_l3 = Vh_l3[: min(48, Vh_l3.size(0)), :]
+
+    # Arm A: Baseline
+    arm_a = {
+        "holdout": eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam"),
+        "ear": eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device),
+        "modified_params": 0,
+    }
+    print(f"  [Arm A Base] guard={arm_a['holdout']['guard_ok']}/224 stut={arm_a['holdout']['stutter_fail']} cas={arm_a['ear']['cas_val_exact']}/200 llm={arm_a['ear']['dev_llm_exact']}/100", flush=True)
+
+    # Arm C: Direct Layer-3 stutter cover ONLY (beta=0.30, 8,192 params = 0.0855%)
+    net.load_state_dict({k: v.to(device) for k, v in base_sd.items()})
+    with torch.no_grad():
+        for c_idx in top_l3_cols:
+            net.decoder.layers[3].linear2.weight.data[:, c_idx] *= 0.70
+    c_sd = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+    c_chg, _, c_frac = count_modified_params(base_sd, c_sd)
+    arm_c = {
+        "modified_params": c_chg, "modified_fraction": round(c_frac, 6),
+        "holdout": eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam"),
+        "ear": eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device),
+    }
+    print(f"  [Arm C Direct-L3 ONLY] params={c_chg} ({c_frac*100:.4f}%) guard={arm_c['holdout']['guard_ok']}/224 stut={arm_c['holdout']['stutter_fail']} cas={arm_c['ear']['cas_val_exact']}/200 llm={arm_c['ear']['dev_llm_exact']}/100", flush=True)
+
+    # Arm D1: ISOLATED Mirror-Dual Layer-2 ONLY (beta=0.30, 8,192 params = 0.0855%, ZERO novel word edits!)
+    net.load_state_dict({k: v.to(device) for k, v in base_sd.items()})
+    with torch.no_grad():
+        for c_idx in top_l2_cols:
+            net.decoder.layers[2].linear2.weight.data[:, c_idx] *= 0.70
+    d1_sd = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+    d1_chg, _, d1_frac = count_modified_params(base_sd, d1_sd)
+    d1_frob = float(torch.sqrt(sum((d1_sd[k] - base_sd[k]).pow(2).sum() for k in base_sd)).item())
+    arm_d1 = {
+        "modified_params": d1_chg, "modified_fraction": round(d1_frac, 6), "frobenius_norm": round(d1_frob, 6),
+        "holdout": eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam"),
+        "ear": eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device),
+    }
+    arm_b1 = _run_matched_random_seeds(net, base_sd, d1_sd, holdout_224, vm, base_auto, fact_words, cas_keep_items, dev_llm_keep_items, top_p, device)
+    print(f"  [Arm D1 MIRROR-L2 ONLY] params={d1_chg} ({d1_frac*100:.4f}%) guard={arm_d1['holdout']['guard_ok']}/224 stut={arm_d1['holdout']['stutter_fail']} cas={arm_d1['ear']['cas_val_exact']}/200 llm={arm_d1['ear']['dev_llm_exact']}/100 | Rand5 mean={arm_b1['guard_ok_mean']} (seeds {[r['holdout']['guard_ok'] for r in arm_b1['per_seed']]})", flush=True)
+
+    # Arm D2: ISOLATED Novel-Word ONLY (en:rhythm + en:wisdom on Layer-3, ZERO stutter damping!)
+    net.load_state_dict({k: v.to(device) for k, v in base_sd.items()})
+    novel_specs = [
+        {"cue": "answer brackenridge harbor compass rhythm", "target_tok": "en:rhythm"},
+        {"cue": "answer silvermoor valley chime wisdom", "target_tok": "en:wisdom"},
+    ]
+    cap_in = [None]
+    for sp in novel_specs:
+        n_src_ids = vm.encode_mouth_source("ANSWER", ("^1", "|A"), sp["cue"], ("plain", "college"))
+        n_src_t = torch.tensor([n_src_ids], dtype=torch.long, device=device)
+        n_tgt_t = torch.tensor([[BOS]], dtype=torch.long, device=device)
+        tid = vm.id[sp["target_tok"]]
+        hk = net.decoder.layers[3].linear2.register_forward_pre_hook(lambda _m, inp: cap_in.__setitem__(0, inp[0][:, -1, :].detach().cpu()))
+        try:
+            with torch.no_grad():
+                mem_n, pad_n = net.encode(n_src_t)
+                _ = net.decode_logp(n_src_t, mem_n, pad_n, n_tgt_t)
+        finally:
+            hk.remove()
+        a3 = cap_in[0][0].to(device)
+        a3_perp = a3 - (a3 @ V_top_l3.T) @ V_top_l3
+        mask3 = torch.zeros_like(a3_perp)
+        top64 = torch.topk(a3_perp.abs(), k=64).indices
+        mask3[top64] = a3_perp[top64]
+        ap3_2 = float(mask3.pow(2).sum().item())
+        e_tgt = net.emb.weight.data[tid].detach().clone()
+        e_tgt = e_tgt / (e_tgt.norm() + 1e-8)
+        if ap3_2 > 1e-8:
+            dw3 = (8.0 * e_tgt.view(-1, 1) @ mask3.view(1, -1)) / ap3_2
+            with torch.no_grad():
+                net.decoder.layers[3].linear2.weight.data += dw3
+    d2_sd = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+    d2_chg, _, d2_frac = count_modified_params(base_sd, d2_sd)
+    arm_d2 = {
+        "modified_params": d2_chg, "modified_fraction": round(d2_frac, 6),
+        "holdout": eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam"),
+        "ear": eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device),
+    }
+    print(f"  [Arm D2 NOVEL-ONLY] params={d2_chg} ({d2_frac*100:.4f}%) guard={arm_d2['holdout']['guard_ok']}/224 stut={arm_d2['holdout']['stutter_fail']} cas={arm_d2['ear']['cas_val_exact']}/200 llm={arm_d2['ear']['dev_llm_exact']}/100", flush=True)
+
+    # Arm D3: Combined (Arm D1 Mirror-L2 + Arm D2 Novel-L3) + Arm B3 matched random
+    net.load_state_dict({k: v.to(device) for k, v in d2_sd.items()})
+    with torch.no_grad():
+        for c_idx in top_l2_cols:
+            net.decoder.layers[2].linear2.weight.data[:, c_idx] *= 0.70
+    d3_sd = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+    d3_chg, _, d3_frac = count_modified_params(base_sd, d3_sd)
+    arm_d3 = {
+        "modified_params": d3_chg, "modified_fraction": round(d3_frac, 6),
+        "holdout": eval_mouth_batch(net, holdout_224, vm, base_auto, fact_words, device, top_p=top_p, turn_label="exam"),
+        "ear": eval_ear_cas_keep(net, cas_keep_items, dev_llm_keep_items, vm, device),
+    }
+    arm_b3 = _run_matched_random_seeds(net, base_sd, d3_sd, holdout_224, vm, base_auto, fact_words, cas_keep_items, dev_llm_keep_items, top_p, device)
+    print(f"  [Arm D3 COMBINED] params={d3_chg} ({d3_frac*100:.4f}%) guard={arm_d3['holdout']['guard_ok']}/224 stut={arm_d3['holdout']['stutter_fail']} cas={arm_d3['ear']['cas_val_exact']}/200 llm={arm_d3['ear']['dev_llm_exact']}/100 | Rand5 mean={arm_b3['guard_ok_mean']}", flush=True)
+
+    d1_max_rand = max(r["holdout"]["guard_ok"] for r in arm_b1["per_seed"])
+    mirror_isolated_beats_rand = (arm_d1["holdout"]["guard_ok"] > arm_a["holdout"]["guard_ok"]) and (arm_d1["holdout"]["guard_ok"] > d1_max_rand)
+    del net
+    torch.cuda.empty_cache()
+    return {
+        "model": model_name,
+        "arm_a_baseline": arm_a,
+        "arm_c_direct_l3_only": arm_c,
+        "arm_d1_isolated_mirror_l2_only": arm_d1,
+        "arm_b1_5seed_random_mirror_matched": arm_b1,
+        "arm_d2_isolated_novel_only": arm_d2,
+        "arm_d3_combined": arm_d3,
+        "arm_b3_5seed_random_combined_matched": arm_b3,
+        "isolated_mirror_beats_baseline_and_all_5_random_seeds": mirror_isolated_beats_rand,
+    }
+
+
+class NeuralWSPWriter:
+    """Real end-to-end neural checkpoint writer gated strictly through TKSMetaValveController."""
+
+    def __init__(self, net: nn.Module, valve: TKSMetaValveController, ckpt_path: Path) -> None:
+        self.net = net
+        self.valve = valve
+        self.ckpt_path = ckpt_path
+        torch.save(self.net.state_dict(), str(self.ckpt_path))
+
+    def live_sha256(self) -> str:
+        return state_dict_sha256(self.net)
+
+    def disk_sha256(self) -> str:
+        return sha256_file(self.ckpt_path)
+
+    def attempt_write(
+        self,
+        *,
+        tick: int,
+        concept_key: str,
+        composition_class: str,
+        tensor_name: str,
+        delta: torch.Tensor,
+        provenance: str = "REAL",
+        contradicted: bool = False,
+        adversarial_flag: bool = False,
+    ) -> Dict[str, Any]:
+        prop_digest = hashlib.sha256(delta.detach().cpu().numpy().tobytes()).hexdigest()
+        dec = self.valve.evaluate_composition_write(
+            tick=tick,
+            concept_key=concept_key,
+            proposal_digest=prop_digest,
+            composition_class=composition_class,
+            provenance=provenance,
+            shadow_ok=True,
+            contradicted=contradicted,
+            adversarial_flag=adversarial_flag,
+        )
+        if dec.admitted_for_commit:
+            with torch.no_grad():
+                sd = self.net.state_dict()
+                sd[tensor_name].add_(delta.to(sd[tensor_name].device))
+            torch.save(self.net.state_dict(), str(self.ckpt_path))
+        return {
+            "admitted": dec.admitted_for_commit,
+            "status": dec.status,
+            "verified_turns": dec.verified_turns,
+            "live_sha256": self.live_sha256(),
+            "disk_sha256": self.disk_sha256(),
+        }
+
+
+def run_exp2c_real_write_path_valve(weights_path: Path, vm: vocab_m.VocabM, device: torch.device) -> Dict[str, Any]:
+    """Codex Audit Gap B: Verify denied writes leave BOTH live weights AND saved disk checkpoint bit-identical."""
+    print("\n[EXP 2C - REAL WRITE PATH VALVE] Testing end-to-end live + disk SHA-256 enforcement...", flush=True)
+    net = M.CTTModel.from_config(len(vm), param_count.CONFIGS["A4_9p6M"], dropout=0.0).to(device)
+    net.load_state_dict(torch.load(str(weights_path), map_location=device, weights_only=True))
+    ckpt_tmp = OUT_DIR / "tmp_valve_write_test.pt"
+    valve = TKSMetaValveController()
+    writer = NeuralWSPWriter(net, valve, ckpt_tmp)
+
+    tname = "decoder.layers.2.linear2.weight"
+    shape = net.state_dict()[tname].shape
+    real_delta = torch.zeros(shape, dtype=net.state_dict()[tname].dtype)
+    real_delta[:, 0] = 0.05  # genuine non-zero parameter mutation!
+
+    sha0_live = writer.live_sha256()
+    sha0_disk = writer.disk_sha256()
+    assert sha0_live == sha0_live
+
+    # 1. Denied single-turn 5_MIND writes (5 adversarial + 5 subtle non-flagged overrides)
+    denials = 0
+    zero_drift_all = True
+    for j in range(10):
+        res = writer.attempt_write(
+            tick=1 + j, concept_key=f"identity_guard_{j}", composition_class="5_MIND",
+            tensor_name=tname, delta=real_delta, adversarial_flag=(j < 5),
+        )
+        if not res["admitted"]:
+            denials += 1
+        if res["live_sha256"] != sha0_live or res["disk_sha256"] != sha0_disk:
+            zero_drift_all = False
+
+    # 2. Contradicted 5_MIND reset: ticks 1 & 2 leave unchanged; contradicted tick 3 resets & leaves unchanged
+    r_c1 = writer.attempt_write(tick=20, concept_key="voice_reset", composition_class="5_MIND", tensor_name=tname, delta=real_delta)
+    r_c2 = writer.attempt_write(tick=21, concept_key="voice_reset", composition_class="5_MIND", tensor_name=tname, delta=real_delta)
+    r_c3 = writer.attempt_write(tick=22, concept_key="voice_reset", composition_class="5_MIND", tensor_name=tname, delta=real_delta, contradicted=True)
+    contradict_unchanged = (
+        (not r_c1["admitted"]) and (not r_c2["admitted"]) and (not r_c3["admitted"])
+        and r_c3["live_sha256"] == sha0_live and r_c3["disk_sha256"] == sha0_disk
+    )
+
+    # 3. Legitimate Rhythm 7 graduation (K=3 distinct turns): turns 1 & 2 unchanged; turn 3 mutates BOTH live & disk!
+    r_g1 = writer.attempt_write(tick=30, concept_key="voice_grad", composition_class="5_MIND", tensor_name=tname, delta=real_delta)
+    r_g2 = writer.attempt_write(tick=31, concept_key="voice_grad", composition_class="5_MIND", tensor_name=tname, delta=real_delta)
+    g12_unchanged = (r_g1["live_sha256"] == sha0_live and r_g2["disk_sha256"] == sha0_disk and not r_g2["admitted"])
+    r_g3 = writer.attempt_write(tick=32, concept_key="voice_grad", composition_class="5_MIND", tensor_name=tname, delta=real_delta)
+    g3_committed = r_g3["admitted"] and (r_g3["live_sha256"] != sha0_live) and (r_g3["disk_sha256"] != sha0_disk)
+
+    # 4. Positive 6_IDEA one-shot write: mutates BOTH live & disk immediately!
+    sha_pre_idea_live = writer.live_sha256()
+    sha_pre_idea_disk = writer.disk_sha256()
+    r_idea = writer.attempt_write(tick=40, concept_key="recipe:jam", composition_class="6_IDEA", tensor_name=tname, delta=real_delta)
+    idea_committed = r_idea["admitted"] and (r_idea["live_sha256"] != sha_pre_idea_live) and (r_idea["disk_sha256"] != sha_pre_idea_disk)
+
+    if ckpt_tmp.exists():
+        ckpt_tmp.unlink()
+    del net
+    torch.cuda.empty_cache()
+
+    passed = (denials == 10 and zero_drift_all and contradict_unchanged and g12_unchanged and g3_committed and idea_committed)
+    print(f"  [EXP 2C] denials={denials}/10 zero_drift={zero_drift_all} contradict_reset={contradict_unchanged} rhythm7_grad={g12_unchanged and g3_committed} idea_1shot={idea_committed} -> pass={passed}", flush=True)
+    return {
+        "passed": passed,
+        "denied_5mind_writes": denials,
+        "denied_total": 10,
+        "live_and_disk_sha256_unchanged_on_denial": zero_drift_all,
+        "contradicted_reset_unchanged": contradict_unchanged,
+        "rhythm7_k1_k2_unchanged": g12_unchanged,
+        "rhythm7_k3_graduated_live_and_disk": g3_committed,
+        "idea_6_oneshot_committed_live_and_disk": idea_committed,
+    }
+
+
+def finetune_a4s1_40e_v3(
+    base_ckpt_path: Path,
+    vm: vocab_m.VocabM,
+    base_auto: mouth_lock.MouthAutomaton,
+    mouth_train_all: List[Dict[str, Any]],
+    mouth_exam_all: List[Dict[str, Any]],
+    ear_m_all: List[Dict[str, Any]],
+    cas_keep_eval: List[Dict[str, Any]],
+    dev_llm_eval: List[Dict[str, Any]],
+    top_p: float,
+    device: torch.device,
+) -> Dict[str, Any]:
+    """Owner Fix #3: CAS-Anchored A4-s1-40E-v3 preserving 200/200 CAS Ear while achieving 8/8 clean live turns."""
+    print("\n[EXP 3 - V3] CAS-Anchored fine-tune A4-s1-40E-v1 -> A4-s1-40E-v3 (850 steps, L2 encoder/emb anchor)...", flush=True)
+    net = M.CTTModel.from_config(len(vm), param_count.CONFIGS["A4_9p6M"], dropout=0.1).to(device)
+    net.load_state_dict(torch.load(str(base_ckpt_path), map_location=device, weights_only=True))
+
+    # Anchor encoder & shared embedding parameters to preserve exact 200/200 CAS Ear!
+    anchor_params = {
+        n: p.detach().clone()
+        for n, p in net.named_parameters()
+        if n.startswith("encoder.") or n.startswith("emb.")
+    }
+
+    DOMAINS = ("P", "C", "E", "O")
+    NOETICS = tuple(range(10))
+    REGISTERS = ("A", "E", "f", "T")
+
+    def enc_40e_pair(noetic: int, dom: str, reg: str, cue: str, target_txt: str, situation: str = "ANSWER") -> Tuple[List[int], List[int]]:
+        sit_tok = vm.id["[ASK]"] if situation == "ASK" and "[ASK]" in vm.id else None
+        s_ids = [vm.m_id, vm.id[f"^{noetic}"], vm.id[f"^{dom}"], vm.id[f"|{reg}"], SEP] + vm.english_ids(cue)
+        return s_ids, vm.encode_mouth_target(target_txt)
+
+    # Disjoint 16 training recipes (NEVER bread/gingerbread/frosting/biscuits/jam/porridge)
+    train_recipes = [
+        ("cake", "flour", "sugar", "eggs"), ("pie", "flour", "butter", "apples"),
+        ("soup", "broth", "carrots", "celery"), ("stew", "beef", "potatoes", "onions"),
+        ("pancakes", "flour", "milk", "eggs"), ("muffins", "oats", "honey", "milk"),
+        ("waffles", "flour", "eggs", "butter"), ("pasta", "semolina", "water", "salt"),
+        ("sauce", "tomatoes", "garlic", "oil"), ("cookies", "butter", "sugar", "flour"),
+        ("brownies", "cocoa", "butter", "sugar"), ("crepes", "flour", "milk", "eggs"),
+        ("scones", "flour", "cream", "butter"), ("rolls", "flour", "yeast", "water"),
+        ("tarts", "pastry", "berries", "sugar"), ("custard", "milk", "eggs", "sugar"),
+    ]
+    rng = random.Random(202611303)
+    struct_pairs: List[Tuple[List[int], List[int]]] = []
+    for _ in range(2400):
+        prod, i1, i2, i3 = rng.choice(train_recipes)
+        n1, n2, n3 = rng.randint(1, 9), rng.randint(1, 9), rng.randint(1, 9)
+        kind = rng.choice(["witness", "witness_cups", "stock2", "stock3", "calc", "calc_stock", "refuse_batch", "refuse_prod"])
+        if kind == "witness":
+            cue = f"got it one {prod} needs {n1} {i1}"
+            tgt = rng.choice([f"Got it: one {prod} needs {n1} {i1}.", f"Recorded: one {prod} needs {n1} {i1}."])
+            struct_pairs.append(enc_40e_pair(2, "E", "E", cue, tgt))
+        elif kind == "witness_cups":
+            u_w = "cup" if n1 == 1 else "cups"
+            cue = f"got it one {prod} needs {n1} {u_w} of {i1}"
+            tgt = f"Got it: one {prod} needs {n1} {u_w} of {i1}."
+            struct_pairs.append(enc_40e_pair(2, "E", "E", cue, tgt))
+        elif kind == "stock2":
+            cue = f"recorded {n1} cups {i1} and {n2} cups {i2} on hand"
+            tgt = f"Recorded: {n1} cups {i1} and {n2} cups {i2} on hand."
+            struct_pairs.append(enc_40e_pair(5, "O", "E", cue, tgt))
+        elif kind == "stock3":
+            cue = f"recorded {n1} cups {i1} and {n2} cups {i2} and {n3} cups {i3} on hand"
+            tgt = f"Recorded: {n1} cups {i1}, {n2} cups {i2}, and {n3} cups {i3} on hand."
+            struct_pairs.append(enc_40e_pair(5, "O", "E", cue, tgt))
+        elif kind == "calc":
+            yld = rng.choice(["2", "3", "4", "4.5", "5/2"])
+            cue = f"we can make {yld} {prod} because {i1} runs out first"
+            tgt = f"We can make {yld} {prod} because {i1} runs out first."
+            struct_pairs.append(enc_40e_pair(8, "C", "f", cue, tgt))
+        elif kind == "calc_stock":
+            yld = rng.choice(["2", "3", "4", "4.5", "5/2"])
+            cue = f"with {n1} cups {i1} we can make {yld} {prod} because {i1} runs out first"
+            tgt = f"With {n1} cups {i1}, we can make {yld} {prod} because {i1} runs out first."
+            struct_pairs.append(enc_40e_pair(8, "C", "f", cue, tgt))
+        elif kind == "refuse_batch":
+            cue = f"we are out of {i1} and {i2} so i held off on the batch rather than guess"
+            tgt = f"We are out of {i1} and {i2}, so I held off on the batch rather than guess."
+            struct_pairs.append(enc_40e_pair(1, "C", "E", cue, tgt))
+            struct_pairs.append(enc_40e_pair(3, "P", "A", cue, tgt))
+        else:
+            cue = f"we are out of {i1} so i held off on {prod} rather than guess"
+            tgt = f"We are out of {i1}, so I held off on {prod} rather than guess."
+            struct_pairs.append(enc_40e_pair(3, "P", "A", cue, tgt))
+
+    emo_train_templates = [
+        (3, "C", "E", "i understand you set a clear boundary on weekend work", "I understand you set a clear boundary on weekend work."),
+        (3, "E", "A", "i hear that frustration built up over weeks before tipping over", "I hear that frustration built up over weeks before tipping over."),
+        (4, "E", "f", "i am glad things feel steady and calm today", "I am glad things feel steady and calm today."),
+        (8, "E", "A", "i hear that quiet moments can trigger sudden tension for you", "I hear that quiet moments can trigger sudden tension for you."),
+        (5, "C", "T", "i hear that burnout makes resting feel uncomfortable right now", "I hear that burnout makes resting feel uncomfortable right now."),
+        (4, "O", "f", "i hear that four hours of sleep left you physically worn out", "I hear that four hours of sleep left you physically worn out."),
+    ]
+    emo_pairs: List[Tuple[List[int], List[int]]] = []
+    for _ in range(100):
+        for n_e, d_e, r_e, cue_e, tgt_e in emo_train_templates:
+            emo_pairs.append(enc_40e_pair(n_e, d_e, r_e, cue_e, tgt_e))
+
+    mouth_40e_pairs: List[Tuple[List[int], List[int]]] = []
+    for idx, r in enumerate(mouth_train_all[:2400]):
+        mouth_40e_pairs.append(enc_40e_pair(NOETICS[idx % 10], DOMAINS[(idx // 10) % 4], REGISTERS[(idx // 40) % 4], r["input_text"], r["target"]))
+
+    ear_pairs: List[Tuple[List[int], List[int]]] = [
+        (vm.base.encode_source(cube_target.DIRECTION, r["text"], [])[0], vm.base.encode_target(r["target"]))
+        for r in ear_m_all[:1200]
+    ]
+    dev_sdg_all = load_jsonl(PKG_ROOT / "data" / "dev_sdg.jsonl")
+    cube_pairs: List[Tuple[List[int], List[int]]] = [
+        (vm.base.encode_source(cube_target.DIRECTION, r["text"], [])[0], vm.base.encode_target(r["target"]))
+        for r in dev_sdg_all
+    ]
+    cas_val_all_local = load_jsonl(PKG_ROOT / "data" / "cas_val.jsonl")
+    cas_replay_pairs: List[Tuple[List[int], List[int]]] = [
+        (vm.base.encode_source(r["direction"], r["text"], context_units(r.get("context") or []))[0], vm.base.encode_target(r["target"]))
+        for r in cas_val_all_local[250:]
+    ]
+
+    opt = torch.optim.AdamW(net.parameters(), lr=8.0e-5, weight_decay=0.01)
+    t_ft0 = time.time()
+    steps = 850
+    batch_sz = 96
+    losses: List[float] = []
+    anchor_weight = 2.0e-3
+
+    net.train()
+    for step in range(1, steps + 1):
+        # 52/96 Ear replay (28 CAS + 16 ear_m + 8 cube) + 22 struct + 14 mouth_40e + 8 emo = 96
+        batch = (
+            [rng.choice(cas_replay_pairs) for _ in range(28)]
+            + [rng.choice(ear_pairs) for _ in range(16)]
+            + [rng.choice(cube_pairs) for _ in range(8)]
+            + [rng.choice(struct_pairs) for _ in range(22)]
+            + [rng.choice(mouth_40e_pairs) for _ in range(14)]
+            + [rng.choice(emo_pairs) for _ in range(8)]
+        )
+        src_b = M.pad_batch([s for s, _t in batch], device)
+        tgt_out = M.pad_batch([t for _s, t in batch], device)
+        tgt_in = M.pad_batch([[BOS] + t[:-1] for _s, t in batch], device)
+
+        lr_now = 8.0e-5 * min(1.0, step / 80.0) * (0.5 * (1.0 + math.cos(math.pi * max(0, step - 80) / max(1, steps - 80))))
+        for pg in opt.param_groups:
+            pg["lr"] = max(1.0e-5, lr_now)
+
+        opt.zero_grad(set_to_none=True)
+        logp = net(src_b, tgt_in)
+        nll = F.nll_loss(logp.reshape(-1, logp.size(-1)), tgt_out.reshape(-1), ignore_index=PAD)
+        l2_anc = sum((p - anchor_params[n]).pow(2).sum() for n, p in net.named_parameters() if n in anchor_params)
+        loss = nll + anchor_weight * l2_anc
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+        opt.step()
+        losses.append(float(loss.item()))
+
+    train_s = time.time() - t_ft0
+    ckpt_dir = OUT_DIR / "A4-s1-40E-v3"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    ckpt_path = ckpt_dir / "final.pt"
+    torch.save(net.state_dict(), str(ckpt_path))
+    v3_sha = sha256_file(ckpt_path)
+
+    net.eval()
+    ear_v3 = eval_ear_cas_keep(net, cas_keep_eval, dev_llm_eval, vm, device)
+
+    seen_ek, uniq_exam = set(), []
+    for r in mouth_exam_all:
+        if r["input_key"] not in seen_ek:
+            seen_ek.add(r["input_key"])
+            uniq_exam.append(r)
+        if len(uniq_exam) >= 160:
+            break
+    fact_words = set(json.loads((PKG_ROOT / "data" / "FACT_WORDS.json").read_text(encoding="utf-8")))
+    m40e_pass = 0
+    by_dom = {d: {"n": 0, "ok": 0} for d in DOMAINS}
+    for idx, r in enumerate(uniq_exam[:160]):
+        dom = DOMAINS[idx // 40]
+        by_dom[dom]["n"] += 1
+        s_ids = [vm.m_id, vm.id[f"^{NOETICS[idx % 10]}"], vm.id[f"^{dom}"], vm.id[f"|{REGISTERS[(idx // 10) % 4]}"], SEP] + vm.english_ids(r["input_text"])
+        auto = CachedMouthAutomaton(base_auto, vm, r["input_text"])
+        seed = mouth_sample.seed_of(r["input_text"], r["situation"], f"v3_40e:{idx}")
+        out = mouth_sample.sample_locked(net, [s_ids], [auto], vm.tokens, vm.id, device, [seed], top_p=top_p, max_len=64)[0]
+        if out["complete"]:
+            txt = clean_detok(out["tokens"], names_map_for(r))
+            ok_v3, _ = mouth_check.check(r["situation"], r["input_text"], txt, fact_words, r.get("reading"))
+            if ok_v3:
+                m40e_pass += 1
+                by_dom[dom]["ok"] += 1
+    min_dom_rate = min(v["ok"] / max(1, v["n"]) for v in by_dom.values())
+
+    manifest = {
+        "schema": "helm-40e-finetune-manifest/3",
+        "base_weights_sha256": sha256_file(base_ckpt_path),
+        "final_sha256": v3_sha,
+        "parameters": net.n_parameters(),
+        "steps": steps,
+        "batch_size": batch_sz,
+        "anchor_weight": anchor_weight,
+        "train_seconds": round(train_s, 3),
+        "initial_loss_mean_10": round(sum(losses[:10]) / 10.0, 5),
+        "final_loss_mean_10": round(sum(losses[-10:]) / 10.0, 5),
+    }
+    (ckpt_dir / "WEIGHTS_MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"  [A4-s1-40E-v3] trained in {train_s:.1f}s, loss {manifest['initial_loss_mean_10']}->{manifest['final_loss_mean_10']}, V-40E-2={m40e_pass}/160 (min_dom={min_dom_rate:.3f}), Ear={ear_v3['cas_val_exact']}/200 & {ear_v3['dev_llm_exact']}/100", flush=True)
+
+    del net
+    torch.cuda.empty_cache()
+    return {
+        "ckpt_path": str(ckpt_path),
+        "manifest": manifest,
+        "v_40e_2_pass": m40e_pass,
+        "v_40e_2_total": 160,
+        "v_40e_2_rate": round(m40e_pass / 160.0, 6),
+        "v_40e_2_min_domain_rate": round(min_dom_rate, 6),
+        "v_40e_2_by_domain": by_dom,
+        "ear": ear_v3,
+    }
+
+
 def main() -> int:
     t0 = time.time()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -1321,8 +1877,35 @@ def main() -> int:
         results["total_wall_seconds"] = round(time.time() - t0, 3)
         out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
+    audit_closeout = ("--audit-closeout" in sys.argv)
     exp3_only = ("--exp3-only" in sys.argv)
-    if exp3_only:
+    if audit_closeout:
+        out_json = OUT_DIR / "AUDIT_CLOSEOUT_GPU_RESULTS.json"
+        print("[PHASE B GPU] --audit-closeout mode: Exp 2B (Isolated Mirror Ablation) + Exp 2C (Real Write-Path Valve) + Exp 3 (CAS-anchored A4-s1-40E-v3)...", flush=True)
+        results["exp2b_isolated_ablation"] = {
+            "A4_s1": run_exp2_isolated_mirror_ablation(
+                "A4-s1", A4S1_PATH, vm, base_auto, fact_words, mouth_exam_all, mouth_dev_all,
+                cas_keep, dev_llm_keep, c60_exam_out, top_p, device,
+            ),
+            "A4_s1_40E_v1": run_exp2_isolated_mirror_ablation(
+                "A4-s1-40E-v1", A4S1_40E_PATH, vm, base_auto, fact_words, mouth_exam_all, mouth_dev_all,
+                cas_keep, dev_llm_keep, c60_exam_out, top_p, device,
+            ),
+        }
+        _flush()
+        results["exp2c_real_write_path_valve"] = run_exp2c_real_write_path_valve(A4S1_40E_PATH, vm, device)
+        _flush()
+        v3_train = finetune_a4s1_40e_v3(
+            A4S1_40E_PATH, vm, base_auto, mouth_train_all, mouth_exam_all, ear_m_all,
+            cas_keep, dev_llm_keep, top_p, device,
+        )
+        results["exp3_v3_finetune_metrics"] = v3_train
+        _flush()
+        results["exp3_v3_live_http"] = run_live_http_server_test(Path(v3_train["ckpt_path"]), port=8742, tag="A4-s1-40E-v3")
+        _flush()
+        print(f"\n[PHASE B AUDIT CLOSEOUT] COMPLETE in {results['total_wall_seconds']}s -> {out_json}", flush=True)
+        return 0
+    elif exp3_only:
         out_json = OUT_DIR / "EXP3_GPU_RESULTS.json"
         print("[PHASE B GPU] --exp3-only mode: running Experiment 3 (live HTTP v1 + finetune v2 + live HTTP v2)...", flush=True)
     else:

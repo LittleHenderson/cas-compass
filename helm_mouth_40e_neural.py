@@ -118,20 +118,41 @@ def build_neural_cue(
                 structured_cue = f"with {extra_num} cups {lim} we can make {yld} {prod} because {lim} runs out first"
             else:
                 structured_cue = f"we can make {yld} {prod} because {lim} runs out first"
-    elif any(k in status for k in ("REFUSE", "ABSENT")):
-        abs_list = ein.get("absent") or rec.get("absent_recorded") or rec.get("missing_ingredients") or []
-        abs_names = []
-        for a in abs_list:
-            if isinstance(a, dict) and a.get("name"):
-                abs_names.append(str(a["name"]).strip().lower())
-            elif isinstance(a, str) and a.strip():
-                abs_names.append(a.strip().lower())
-        top = ein.get("topic") if isinstance(ein.get("topic"), dict) else {}
-        prod = str(top.get("name") or rr.get("product") or "").strip().lower()
-        if abs_names and prod:
-            structured_cue = f"we are out of {abs_names[0]} so i held off on {prod} rather than guess"
+    elif any(k in status for k in ("REFUSE", "ABSENT", "CLARIFY", "UNDETERMINED")):
+        m_out = re.search(
+            r"\bout of\s+([^.,!?]+?)[\s,]+so\s+i\s+held off on\s+([^.,!?]+?)(?=\s+rather than guess|[.,!?]|$)",
+            fallback_text or "",
+            re.I,
+        )
+        if m_out:
+            items_s = m_out.group(1).strip().lower()
+            tgt_s = m_out.group(2).strip().lower()
+            structured_cue = f"we are out of {items_s} so i held off on {tgt_s} rather than guess"
+        else:
+            abs_list = ein.get("absent") or rec.get("absent_recorded") or rec.get("missing_ingredients") or []
+            abs_names = []
+            for a in abs_list:
+                if isinstance(a, dict) and a.get("name"):
+                    abs_names.append(str(a["name"]).strip().lower())
+                elif isinstance(a, str) and a.strip():
+                    abs_names.append(a.strip().lower())
+            top = ein.get("topic") if isinstance(ein.get("topic"), dict) else {}
+            prod = str(top.get("name") or rr.get("product") or "").strip().lower()
+            if abs_names and prod:
+                structured_cue = f"we are out of {' and '.join(abs_names)} so i held off on {prod} rather than guess"
 
     base_str = (structured_cue or fallback_text or user_text or "").strip()
+    # Expand common English contractions before word tokenization so fragments like "ve" or "re" never leak
+    for c_rx, c_exp in (
+        (r"\bi've\b", "i have"),
+        (r"\bwe're\b", "we are"),
+        (r"\bthat's\b", "that is"),
+        (r"\bdon't\b", "do not"),
+        (r"\bcan't\b", "cannot"),
+        (r"\bi'll\b", "i will"),
+        (r"\bit's\b", "it is"),
+    ):
+        base_str = re.sub(c_rx, c_exp, base_str, flags=re.I)
     base_str = CAS_NOTATION_RX.sub(" ", base_str)
     base_str = CAS_JARGON_RX.sub(" ", base_str)
     tokens = _CLEAN_WORD_RX.findall(base_str.lower())
