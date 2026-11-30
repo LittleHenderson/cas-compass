@@ -1,8 +1,8 @@
 {
   "schema": "helm_noetic_fractal_aws_closeout_ledger/2",
   "cost_basis": "modeled_on_demand_ec2_runtime_usd (not_verified_aws_billing_invoice)",
-  "cpu_launches": 7,
-  "gpu_instance_launches": 6,
+  "cpu_launches": 9,
+  "gpu_instance_launches": 10,
   "gpu_az_capacity_non_launch_attempts": 1,
   "runs": [
     {
@@ -180,9 +180,57 @@
       "wall_seconds": 694.69,
       "modeled_cost_usd": 0.155302,
       "zero_residue_verified": true
+    },
+    {
+      "phase": "S3_Large_M2_v2 + CJT Neuron Surgery Attempt #1 (helm-s3m2cjt-gpu-20261130T183445Z; trained 1,400 steps; remote_rc=1 missing helm_memory_compact in bundle)",
+      "instance_id": "i-0630321d6a6ffd379",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 1182.634,
+      "modeled_cost_usd": 0.264384,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "S3_Large_M2_v2 + CJT Neuron Surgery Attempt #2 (helm-s3m2cjt-gpu-20261130T185559Z; trained + 7-arm exam; remote_rc=1 score_m2_exam keyword arg mismatch)",
+      "instance_id": "i-07bdbf45d8b8abe10",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 1338.435,
+      "modeled_cost_usd": 0.299215,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "S3_Large_M2_v2 + CJT Neuron Surgery Attempt #3 Clean (helm-s3m2cjt-gpu-20261130T192459Z; 63.4M + 10/10 5_MIND block + 6_IDEA surgery + full sealed M2 exam remote_rc=0)",
+      "instance_id": "i-03bc3ac392edd9580",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 1344.225,
+      "modeled_cost_usd": 0.300509,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "HELM_SELF_TEACH_PYTHON_V1 Closed-Loop GPU Benchmark (helm-pyteach-gpu-20261130T200955Z; 63.4M S3_Large R0 0/30 -> R5 14/30 unseen Python + 199/200 CAS + 20/20 poison block remote_rc=0)",
+      "instance_id": "i-00a45fa245a872c75",
+      "instance_type": "g5.xlarge",
+      "wall_seconds": 956.901,
+      "modeled_cost_usd": 0.267401,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M0-M8 + CJT + StrictNeural + SelfTeachPy CPU Sweep #1 (helm-m0m8-cpu-20261130T202950Z; 14/15 Phase A; caught POSIX path slash assertion in test_helm_strict_neural_ctt.py:116)",
+      "instance_id": "i-0c1f98eaa8dffc358",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 161.119,
+      "modeled_cost_usd": 0.007608,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M0-M8 + CJT + StrictNeural + SelfTeachPy CPU Sweep #2 Final Clean (helm-m0m8-cpu-20261130T203417Z; 15/15 Phase A + 38/38 baseline + 45 UI/M0-M8/PyTeach/CJT pass + 51/51 Hub + 7/7 Hub build remote_rc=0)",
+      "instance_id": "i-0a0c58f84d33d547d",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 170.56,
+      "modeled_cost_usd": 0.008054,
+      "zero_residue_verified": true
     }
   ],
-  "total_modeled_cost_usd": 2.140146,
+  "total_modeled_cost_usd": 3.287317,
   "remaining_instances_all_regions": 0,
   "remaining_volumes_all_regions": 0,
   "remaining_security_groups": 0,
@@ -190,5 +238,5 @@
   "remaining_iam_roles": 0,
   "remaining_eventbridge_schedules": 0,
   "ongoing_monthly_usd": 0.0,
-  "total_runs": 22
+  "total_runs": 28
 }

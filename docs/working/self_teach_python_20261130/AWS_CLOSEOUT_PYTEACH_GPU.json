@@ -1,0 +1,13 @@
+{
+  "run_id": "helm-pyteach-gpu-20261130T200955Z",
+  "region": "us-west-2",
+  "instance_id": "i-00a45fa245a872c75",
+  "instance_type": "g5.xlarge",
+  "remote_rc": 0,
+  "wall_seconds": 956.901,
+  "modeled_cost_usd": 0.267401,
+  "hard_cap_usd": 2.0,
+  "within_cap": true,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}

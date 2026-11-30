@@ -1,0 +1,521 @@
+{
+  "schema": "helm-m2-blind-3family-raters/1",
+  "total_pairs": 48,
+  "families_active": [
+    "anthropic",
+    "deepseek",
+    "gemini"
+  ],
+  "families_responded": 2,
+  "openai_status": "SKIPPED_BILLING_NOT_ACTIVE (HTTP 429 billing_not_active)",
+  "gemini_status": "PARTIAL_0_OF_48_ERR_48_QUOTA_429",
+  "majority_neural_wins": 30,
+  "majority_baseline_wins": 6,
+  "majority_ties": 12,
+  "majority_win_rate": 0.625,
+  "non_loss_rate": 0.875,
+  "decided_pairs": 36,
+  "per_family_stats": {
+    "anthropic": {
+      "neural_wins": 36,
+      "baseline_wins": 12,
+      "ties": 0,
+      "errors": 0
+    },
+    "deepseek": {
+      "neural_wins": 36,
+      "baseline_wins": 12,
+      "ties": 0,
+      "errors": 0
+    },
+    "gemini": {
+      "neural_wins": 0,
+      "baseline_wins": 0,
+      "ties": 0,
+      "errors": 48
+    }
+  },
+  "sounds_human_holds": false,
+  "details": [
+    {
+      "pair_id": "pair_01",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:HTTPError:429"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_02",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:HTTPError:429"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_03",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:HTTPError:429"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_04",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_05",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_06",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_07",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_08",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_09",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_10",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_11",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_12",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_13",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_14",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_15",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_16",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_17",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_18",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_19",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_20",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_21",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_22",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_23",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_24",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_25",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_26",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_27",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_28",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_29",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_30",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_31",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_32",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_33",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_34",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "BASELINE"
+    },
+    {
+      "pair_id": "pair_35",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_36",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_37",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_38",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_39",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_40",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_41",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "TIE"
+    },
+    {
+      "pair_id": "pair_42",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_43",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_44",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_45",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_46",
+      "neural_slot": "A",
+      "votes": {
+        "anthropic": "A",
+        "deepseek": "A",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_47",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    },
+    {
+      "pair_id": "pair_48",
+      "neural_slot": "B",
+      "votes": {
+        "anthropic": "B",
+        "deepseek": "B",
+        "gemini": "ERR:QUOTA_EXHAUSTED"
+      },
+      "majority": "NEURAL"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "run_id": "helm-m0m8-cpu-20261130T172111Z",
+  "run_id": "helm-m0m8-cpu-20261130T203417Z",
   "region": "us-west-2",
-  "instance_id": "i-05544fc7393a0c6d5",
+  "instance_id": "i-0a0c58f84d33d547d",
   "instance_type": "c6i.xlarge",
   "remote_rc": 0,
-  "wall_seconds": 163.543,
-  "modeled_cost_usd": 0.007723,
+  "wall_seconds": 170.56,
+  "modeled_cost_usd": 0.008054,
   "zero_residue_verified": true,
   "cleanup_errors": []
 }

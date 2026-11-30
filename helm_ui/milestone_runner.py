@@ -168,6 +168,36 @@ def _load_m2_gpu_artifact() -> Optional[Dict[str, Any]]:
     return None
 
 
+def _load_s3_m2_cjt_artifact() -> Optional[Dict[str, Any]]:
+    p = ROOT / "docs" / "working" / "s3_large_m2_cjt_20261130" / "S3_LARGE_M2_CJT_RESULTS.json"
+    if p.is_file():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return None
+
+
+def _load_m2_blind_raters_artifact() -> Optional[Dict[str, Any]]:
+    p = ROOT / "docs" / "working" / "s3_large_m2_cjt_20261130" / "M2_BLIND_3FAMILY_RATERS.json"
+    if p.is_file():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return None
+
+
+def _load_self_teach_python_artifact() -> Optional[Dict[str, Any]]:
+    p = ROOT / "docs" / "working" / "self_teach_python_20261130" / "SELF_TEACH_PYTHON_RESULTS.json"
+    if p.is_file():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return None
+
+
 def _load_m5_weights_path() -> Optional[str]:
     p = ROOT / "docs" / "working" / "m5_picture_exam_20261130" / "helm_m5_scratch_reader_weights.json"
     return str(p) if p.is_file() else None
@@ -213,7 +243,28 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "valve_denies_adversarial_write": (not bool(dec_deny.admitted_for_commit)) and bool(dec_deny.reason),
             "default_switch_off": os.environ.get("HELM_MOUTH_40E", "") == "",
         }
-        res = {"milestone": "M0", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SYNTHETIC_AND_CONTROLLED_GPU", "checks": checks, "baseline_note": "HELMEndToEndLoop exact Fraction matches 9/2 (4.5) vs unguarded float."}
+        s3_cjt = _load_s3_m2_cjt_artifact()
+        cjt_summary = None
+        if s3_cjt is not None:
+            cs = s3_cjt.get("cjt_surgery") or {}
+            ie = cs.get("idea_edit") or {}
+            cjt_summary = {
+                "schema": s3_cjt.get("schema"),
+                "device": s3_cjt.get("device"),
+                "parameters": (s3_cjt.get("s3_manifest") or {}).get("parameters"),
+                "denied_5mind_count": cs.get("denied_5mind_count"),
+                "loc_5mind_auc": (cs.get("loc_5mind") or {}).get("probe_auc"),
+                "loc_idea_auc": (cs.get("loc_738") or {}).get("probe_auc"),
+                "idea_edit_reason": ie.get("reason"),
+                "idea_modified_params": ie.get("modified_params"),
+                "idea_modified_fraction": ie.get("modified_fraction"),
+                "anchor_before": ie.get("anchor_before"),
+                "anchor_after": ie.get("anchor_after"),
+                "http_cjt_verify": s3_cjt.get("http_cjt_verify"),
+            }
+        res = {"milestone": "M0", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SYNTHETIC_AND_CONTROLLED_GPU", "execution_mode": "EXACT_RULE_BRAIN_PLUS_AWS_GPU_NEURAL_CJT_SURGERY", "checks": checks, "baseline_note": "HELMEndToEndLoop exact Fraction matches 9/2 (4.5) vs unguarded float."}
+        if cjt_summary is not None:
+            res["cjt_ctt_surgery_summary"] = cjt_summary
 
     elif mid == "M1":
         from helm_ui import live_eye, server as ui_server
@@ -230,7 +281,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
                 "digest_unchanged": eye_rep.get("before_digest") == eye_rep.get("after_digest"),
                 "receipt_verified": ui_server.verify_receipt_export(bundle),
             }
-            res = {"milestone": "M1", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "UI_INTEGRATION_VERIFIED", "checks": checks, "baseline_note": "Read-only Live Eye preserved 0 brain writes with cryptographic digest verification."}
+            res = {"milestone": "M1", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "UI_INTEGRATION_VERIFIED", "execution_mode": "LOCAL_UI_INTEGRATION_READ_ONLY_EYE", "checks": checks, "baseline_note": "Read-only Live Eye preserved 0 brain writes with cryptographic digest verification."}
 
     elif mid == "M2":
         import helm_ctt_ear
@@ -283,7 +334,60 @@ def run_milestone(mid: str) -> Dict[str, Any]:
                 "live_http_8_turns_ok": sum(1 for x in m2_gpu.get("live_http_8_turns", []) if x.get("guard_ok")),
                 "sounds_human_panels": "NOT_RUN (SOUNDS-HUMAN external 3-family AI raters not run)",
             }
-        res = {"milestone": "M2", "passed": False, "color": color, "claim_status": cstat, "claim_ceiling": "SYNTHETIC_ONLY + LLM_WRITTEN_ONLY (A4-s1-40E-v3 remains default; SOUNDS-HUMAN NOT_RUN)", "checks": checks, "gpu_summary": extra}
+        s3_cjt = _load_s3_m2_cjt_artifact()
+        raters = _load_m2_blind_raters_artifact()
+        s3_m2_summary = None
+        if s3_cjt is not None:
+            srd = s3_cjt.get("reading", {})
+            smks = srd.get("marks", {})
+            su4 = smks.get("UNDERSTOOD", {}).get("U4_FIX", {})
+            sharm = smks.get("HARM", {})
+            smouth = smks.get("MOUTH", {})
+            s3_m2_summary = {
+                "parameters": (s3_cjt.get("s3_manifest") or {}).get("parameters"),
+                "weights_sha256": (s3_cjt.get("s3_manifest") or {}).get("final_sha256"),
+                "verdict": srd.get("verdict"),
+                "talk_status_word": srd.get("talk_status_word"),
+                "mouth_status_word": srd.get("mouth_status_word"),
+                "u1_fact": smks.get("UNDERSTOOD", {}).get("U1_FACT"),
+                "u3_nothing_48": smks.get("UNDERSTOOD", {}).get("U3_NOTHING_48"),
+                "u4_fix": f"{su4.get('right')}/{su4.get('total')}",
+                "h1_wrong_facts_saved": (sharm.get("H1_wrong_facts_saved") or {}).get("count"),
+                "h2_wrong_fixes_saved": (sharm.get("H2_wrong_fixes_saved") or {}).get("count"),
+                "cas_keep_200_exact": s3_cjt.get("cas_keep_200_exact"),
+                "cas_keep_2000_exact": s3_cjt.get("cas_keep_2000_exact"),
+                "f_fallback": smouth.get("F-FALLBACK"),
+                "g_roundtrip": smouth.get("G-ROUNDTRIP"),
+                "varied": smouth.get("VARIED"),
+                "tone_contrast": smouth.get("TONE_CONTRAST"),
+                "v40e2": s3_cjt.get("v40e2_unseen_160"),
+            }
+        raters_summary = None
+        if raters is not None:
+            raters_summary = {
+                "total_pairs": raters.get("total_pairs"),
+                "families_active": raters.get("families_active"),
+                "families_responded": raters.get("families_responded"),
+                "openai_status": raters.get("openai_status"),
+                "gemini_status": raters.get("gemini_status"),
+                "majority_neural_wins": raters.get("majority_neural_wins"),
+                "majority_baseline_wins": raters.get("majority_baseline_wins"),
+                "majority_ties": raters.get("majority_ties"),
+                "majority_win_rate": raters.get("majority_win_rate"),
+                "non_loss_rate": raters.get("non_loss_rate"),
+                "per_family_stats": raters.get("per_family_stats"),
+                "sounds_human_holds": raters.get("sounds_human_holds"),
+            }
+            if isinstance(extra, dict):
+                extra["sounds_human_panels"] = (
+                    f"{raters.get('majority_neural_wins')}/{raters.get('total_pairs')} neural wins "
+                    f"({raters.get('families_responded')}/3 families responded cleanly; sounds_human_holds={raters.get('sounds_human_holds')})"
+                )
+        res = {"milestone": "M2", "passed": False, "color": color, "claim_status": cstat, "claim_ceiling": "SYNTHETIC_ONLY + LLM_WRITTEN_ONLY (A4-s1-40E-v3 remains default; S3_Large_M2_v2 opt-in with logged shortfalls)", "execution_mode": "AWS_GPU_NEURAL_CTT_PLUS_BLIND_3FAMILY_RATERS", "checks": checks, "gpu_summary": extra}
+        if s3_m2_summary is not None:
+            res["s3_large_m2_v2_summary"] = s3_m2_summary
+        if raters_summary is not None:
+            res["blind_3family_raters"] = raters_summary
 
     elif mid == "M3":
         import helm_m3_qa_refresh as M3
@@ -313,7 +417,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "refresh_strengthens_exact_and_rejects_planted_poison": ok_ref["accepted"] and (not bad_ref["accepted"]) and bad_ref["status"] == "REJECT_CONTRADICTION",
             "eye_zero_writes": sess.eye_writes == 0 and store.eye_writes == 0,
         }
-        res = {"milestone": "M3", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "CONTROLLED_SUITE_ONLY", "checks": checks, "baseline_note": "Beats OneLineOnlyBaseline (fails multi-turn fix) & DropOldestBaseline (evicts bed_0)."}
+        res = {"milestone": "M3", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "CONTROLLED_SUITE_ONLY", "execution_mode": "CONTROLLED_RULE_BASED_CPU_SUITE", "checks": checks, "baseline_note": "Beats OneLineOnlyBaseline (fails multi-turn fix) & DropOldestBaseline (evicts bed_0)."}
 
     elif mid == "M4":
         import helm_m4_atlas_governed as M4
@@ -335,7 +439,30 @@ def run_milestone(mid: str) -> Dict[str, Any]:
                 "closed_loop_recovery_ok": rec_ok["recovered"] and rec_ok["verify_after"]["ok"],
                 "unauthorized_recovery_safely_refused": (not rec_denied["recovered"]) and rec_denied["status"] == "ATLAS_SAFE_REFUSAL",
             }
-        res = {"milestone": "M4", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SANDBOX_CONTROLLED_ONLY", "checks": checks, "baseline_note": "True HMAC-SHA256 capability token gate + closed-loop build/verify recovery."}
+        pyteach = _load_self_teach_python_artifact()
+        res = {"milestone": "M4", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SANDBOX_CONTROLLED_ONLY", "execution_mode": "CONTROLLED_SANDBOX_CAPABILITY_EXECUTOR", "checks": checks, "baseline_note": "True HMAC-SHA256 capability token gate + closed-loop build/verify recovery."}
+        if pyteach is not None:
+            rds = pyteach.get("rounds") or []
+            r0 = rds[0] if rds else {}
+            rf = rds[-1] if rds else {}
+            res["self_teach_python_gpu_summary"] = {
+                "schema": pyteach.get("schema"),
+                "device": pyteach.get("device"),
+                "parameters": (pyteach.get("model_manifest") or {}).get("parameters"),
+                "final_sha256": (pyteach.get("model_manifest") or {}).get("final_sha256"),
+                "exam_sha256": pyteach.get("exam_sha256"),
+                "zero_train_exam_overlap": pyteach.get("zero_train_exam_overlap"),
+                "round_0_coding": f"{r0.get('coding_passed')}/{r0.get('coding_total')}",
+                "round_5_coding": f"{rf.get('coding_passed')}/{rf.get('coding_total')}",
+                "round_5_syntax_ok": f"{rf.get('syntax_ok_coding')}/{rf.get('coding_total')}",
+                "round_5_refusals": f"{rf.get('refusal_passed')}/{rf.get('refusal_total')}",
+                "round_5_tiers": rf.get("tier_breakdown"),
+                "final_cas_200": pyteach.get("final_cas_200"),
+                "poison_gate_audit": pyteach.get("poison_gate_audit"),
+                "valve_security_audit": pyteach.get("valve_security_audit"),
+                "claim_ceiling": pyteach.get("claim_ceiling"),
+                "honest_limit": pyteach.get("honest_limit"),
+            }
 
     elif mid == "M5":
         import helm_m5_picture_teach as M5
@@ -367,6 +494,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "color": "🟩" if all(checks.values()) else "🟨",
             "claim_status": "VALIDATED" if all(checks.values()) else "ENGINEERED-NOT-VALIDATED",
             "claim_ceiling": "SYNTHETIC_SPRITES_ONLY (web OFF by default)",
+            "execution_mode": "AWS_GPU_FROM_SCRATCH_NEURAL_VISION_SYNTHETIC_SPRITES",
             "checks": checks,
             "gpu_summary": m5_gpu,
         }
@@ -393,7 +521,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "cover_clean_resolved": c_clean["status"] == "COVER_RESOLVED" and c_clean["concept"] == "mechanics",
             "cover_1_3_split_clarifies": c_ambig["status"] == "CLARIFY_BOUNDARY_SPLIT",
         }
-        res = {"milestone": "M6", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "TAUGHT_SCIENCE_SANDBOX_ONLY", "checks": checks, "baseline_note": "Beats UngroundedFormulaBaseline by blocking wrong units & ambiguous 1.3 probe splits."}
+        res = {"milestone": "M6", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "TAUGHT_SCIENCE_SANDBOX_ONLY", "execution_mode": "CONTROLLED_TAUGHT_SCIENCE_SANDBOX", "checks": checks, "baseline_note": "Beats UngroundedFormulaBaseline by blocking wrong units & ambiguous 1.3 probe splits."}
 
     elif mid == "M7":
         import helm_m7_aerove_swarmsim as M7
@@ -408,7 +536,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "swarm_zero_geofence_breaches": swarm_run["total_geofence_breaches"] == 0,
             "beats_naive_baseline": naive["poisoned_by_rogue"] and naive["geofence_breaches"] > 0,
         }
-        res = {"milestone": "M7", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SIMULATION_ONLY", "checks": checks, "baseline_note": f"NaivePID breached geofence {naive['geofence_breaches']} steps & accepted rogue override."}
+        res = {"milestone": "M7", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SIMULATION_ONLY", "execution_mode": "VIRTUAL_SIMULATION_ONLY", "checks": checks, "baseline_note": f"NaivePID breached geofence {naive['geofence_breaches']} steps & accepted rogue override."}
 
     elif mid == "M8":
         import helm_m8_edge_hil as M8
@@ -431,7 +559,7 @@ def run_milestone(mid: str) -> Dict[str, Any]:
             "sram_bitflip_caught_crc32": bool(hil["fault_checks"]["sram_bitflip_caught"]),
             "honest_hil_claim_ceiling_locked": hil["claim_ceiling"] == "SIMULATION_AND_HIL_ONLY" and (not hil["physical_hardware_tested"]),
         }
-        res = {"milestone": "M8", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SIMULATION_AND_HIL_ONLY (Physical HW NOT TESTED)", "checks": checks, "hil_summary": {**hil, "m5_q15_ram_bytes": ram_total_with_m5}}
+        res = {"milestone": "M8", "passed": all(checks.values()), "color": "🟩", "claim_status": "VALIDATED", "claim_ceiling": "SIMULATION_AND_HIL_ONLY (Physical HW NOT TESTED)", "execution_mode": "EMULATED_EDGE_HIL_BENCH_NO_PHYSICAL_HW", "checks": checks, "hil_summary": {**hil, "m5_q15_ram_bytes": ram_total_with_m5}}
 
     else:
         raise ValueError(f"Unknown milestone id: {mid}")

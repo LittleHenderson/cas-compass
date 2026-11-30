@@ -1,0 +1,434 @@
+[
+  {
+    "pair_id": "pair_01",
+    "situation": "ANSWER",
+    "input_text": "answer stonewick colonies september yard eight",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"september\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"eight\"}",
+    "reply_A": "The stonewick yard had eight colonies in september.",
+    "reply_B": "Recorded: stonewick colonies september yard is eight.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_02",
+    "situation": "SAYBACK",
+    "input_text": "sayback ivybridge colonies october yard fourteen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"october\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"fourteen\"}",
+    "reply_A": "Recorded: ivybridge colonies october yard is fourteen.",
+    "reply_B": "Got it, friend. For ivybridge, the october colonies yard is fourteen.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_03",
+    "situation": "ASK",
+    "input_text": "ask oakridge april colonies yard five replaces twelve",
+    "fact_summary": "{\"replaces\": \"twelve\", \"slot\": [\"april\", \"colonies\", \"yard\"], \"thing\": \"oakridge\", \"value\": \"five\"}",
+    "reply_A": "Is oakridge still at five colonies in the april yard, changed from twelve?",
+    "reply_B": "Checking: is oakridge april colonies yard still five?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_04",
+    "situation": "ANSWER",
+    "input_text": "answer oxley colonies january yard nine",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"january\", \"yard\"], \"thing\": \"oxley\", \"value\": \"nine\"}",
+    "reply_A": "You said the oxley yard had nine colonies in january.",
+    "reply_B": "Recorded: oxley colonies january yard is nine.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_05",
+    "situation": "SAYBACK",
+    "input_text": "sayback stonewick colonies december yard seventeen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"december\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"seventeen\"}",
+    "reply_A": "Recorded: stonewick colonies december yard is seventeen.",
+    "reply_B": "Stonewick colonies december yard: seventeen.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_06",
+    "situation": "ASK",
+    "input_text": "ask ivybridge colonies june yard six",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"june\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"six\"}",
+    "reply_A": "Is ivybridge colonies june yard still six?",
+    "reply_B": "Checking: is ivybridge colonies june yard still six?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_07",
+    "situation": "ANSWER",
+    "input_text": "answer oakridge colonies july yard four",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"july\", \"yard\"], \"thing\": \"oakridge\", \"value\": \"four\"}",
+    "reply_A": "Recorded: oakridge colonies july yard is four.",
+    "reply_B": "You said that for oakridge, the july colonies yard is four.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_08",
+    "situation": "SAYBACK",
+    "input_text": "sayback oxley colonies march yard eighteen replaces eleven",
+    "fact_summary": "{\"replaces\": \"eleven\", \"slot\": [\"colonies\", \"march\", \"yard\"], \"thing\": \"oxley\", \"value\": \"eighteen\"}",
+    "reply_A": "Got it! The oxley yard had eighteen colonies in march, not eleven.",
+    "reply_B": "Recorded: oxley colonies march yard is eighteen.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_09",
+    "situation": "ASK",
+    "input_text": "ask stonewick after looked yard fenwick",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"fenwick\"}",
+    "reply_A": "Did fenwick look after the stonewick yard?",
+    "reply_B": "Checking: is stonewick after looked yard still fenwick?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_10",
+    "situation": "ANSWER",
+    "input_text": "answer ivybridge after looked yard isbeth",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"isbeth\"}",
+    "reply_A": "Recorded: ivybridge after looked yard is isbeth.",
+    "reply_B": "Isbeth looked after ivybridge yard.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_11",
+    "situation": "ANSWER",
+    "input_text": "answer ivybridge honey market went yard harrowby",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"honey\", \"market\", \"went\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"harrowby\"}",
+    "reply_A": "Ivybridge went to harrowby honey market.",
+    "reply_B": "Recorded: ivybridge honey market went yard is harrowby.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_12",
+    "situation": "SAYBACK",
+    "input_text": "sayback oxley honey market went yard moorcroft",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"honey\", \"market\", \"went\", \"yard\"], \"thing\": \"oxley\", \"value\": \"moorcroft\"}",
+    "reply_A": "Oxley honey market went yard: moorcroft.",
+    "reply_B": "Recorded: oxley honey market went yard is moorcroft.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_13",
+    "situation": "ASK",
+    "input_text": "ask stonewick moved november yard kelsmere",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"moved\", \"november\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"kelsmere\"}",
+    "reply_A": "Checking: is stonewick moved november yard still kelsmere?",
+    "reply_B": "Did stonewick yard move to kelsmere in november?",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_14",
+    "situation": "ANSWER",
+    "input_text": "answer ivybridge august moved yard ashby",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"august\", \"moved\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"ashby\"}",
+    "reply_A": "Ivybridge yard moved to ashby in august.",
+    "reply_B": "Recorded: ivybridge august moved yard is ashby.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_15",
+    "situation": "SAYBACK",
+    "input_text": "sayback oakridge february moved yard fallowmere",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"february\", \"moved\", \"yard\"], \"thing\": \"oakridge\", \"value\": \"fallowmere\"}",
+    "reply_A": "Recorded: oakridge february moved yard is fallowmere.",
+    "reply_B": "Oakridge february moved yard: fallowmere.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_16",
+    "situation": "ASK",
+    "input_text": "ask oxley moved september yard yarrowdale",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"moved\", \"september\", \"yard\"], \"thing\": \"oxley\", \"value\": \"yarrowdale\"}",
+    "reply_A": "Did oxley yard move to yarrowdale in september?",
+    "reply_B": "Checking: is oxley moved september yard still yarrowdale?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_17",
+    "situation": "ANSWER",
+    "input_text": "answer ivybridge came queens yard carrow",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"came\", \"queens\", \"yard\"], \"thing\": \"ivybridge\", \"value\": \"carrow\"}",
+    "reply_A": "Recorded: ivybridge came queens yard is carrow.",
+    "reply_B": "The queens at ivybridge yard came from carrow.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_18",
+    "situation": "SAYBACK",
+    "input_text": "sayback oxley came queens yard thornfield",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"came\", \"queens\", \"yard\"], \"thing\": \"oxley\", \"value\": \"thornfield\"}",
+    "reply_A": "Recorded: oxley came queens yard is thornfield.",
+    "reply_B": "Noted: the queens at the oxley yard came from thornfield.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_19",
+    "situation": "ASK",
+    "input_text": "ask fennick buses july line seventeen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"buses\", \"july\", \"line\"], \"thing\": \"fennick\", \"value\": \"seventeen\"}",
+    "reply_A": "Checking: is fennick buses july line still seventeen?",
+    "reply_B": "Does fennick line have seventeen buses in july?",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_20",
+    "situation": "ANSWER",
+    "input_text": "answer quarrybank august buses line three replaces nineteen",
+    "fact_summary": "{\"replaces\": \"nineteen\", \"slot\": [\"august\", \"buses\", \"line\"], \"thing\": \"quarrybank\", \"value\": \"three\"}",
+    "reply_A": "Recorded: quarrybank august buses line is three.",
+    "reply_B": "The quarrybank line had three buses in august.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_21",
+    "situation": "SAYBACK",
+    "input_text": "sayback glenhollow buses june line fifteen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"buses\", \"june\", \"line\"], \"thing\": \"glenhollow\", \"value\": \"fifteen\"}",
+    "reply_A": "Thank you. For glenhollow, the june buses line is fifteen.",
+    "reply_B": "Recorded: glenhollow buses june line is fifteen.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_22",
+    "situation": "ASK",
+    "input_text": "ask marrow buses line november seven",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"buses\", \"line\", \"november\"], \"thing\": \"marrow\", \"value\": \"seven\"}",
+    "reply_A": "You told me marrow, buses line, november: seven. Is that still right?",
+    "reply_B": "Checking: is marrow buses line november still seven?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_23",
+    "situation": "ANSWER",
+    "input_text": "answer quarrybank buses february line thirteen replaces fourteen",
+    "fact_summary": "{\"replaces\": \"fourteen\", \"slot\": [\"buses\", \"february\", \"line\"], \"thing\": \"quarrybank\", \"value\": \"thirteen\"}",
+    "reply_A": "You told me: quarrybank, buses line, february: thirteen.",
+    "reply_B": "Recorded: quarrybank buses february line is thirteen.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_24",
+    "situation": "SAYBACK",
+    "input_text": "sayback glenhollow buses line october eleven",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"buses\", \"line\", \"october\"], \"thing\": \"glenhollow\", \"value\": \"eleven\"}",
+    "reply_A": "Recorded: glenhollow buses line october is eleven.",
+    "reply_B": "Glenhollow buses line october: eleven.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_25",
+    "situation": "ASK",
+    "input_text": "ask fennick drove line garron",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"drove\", \"line\"], \"thing\": \"fennick\", \"value\": \"garron\"}",
+    "reply_A": "Is it still true that garron drove the fennick line?",
+    "reply_B": "Checking: is fennick drove line still garron?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_26",
+    "situation": "SAYBACK",
+    "input_text": "sayback marrow drove line zelma",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"drove\", \"line\"], \"thing\": \"marrow\", \"value\": \"zelma\"}",
+    "reply_A": "Recorded: marrow drove line is zelma.",
+    "reply_B": "Zelma drove the marrow line, as you told me.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_27",
+    "situation": "ASK",
+    "input_text": "ask quarrybank ended line elmbrook",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"ended\", \"line\"], \"thing\": \"quarrybank\", \"value\": \"elmbrook\"}",
+    "reply_A": "Is quarrybank ended line still elmbrook?",
+    "reply_B": "Checking: is quarrybank ended line still elmbrook?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_28",
+    "situation": "SAYBACK",
+    "input_text": "sayback marrow ended line moorcroft",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"ended\", \"line\"], \"thing\": \"marrow\", \"value\": \"moorcroft\"}",
+    "reply_A": "Recorded: marrow ended line is moorcroft.",
+    "reply_B": "Thank you for telling me. For marrow, the line ended at moorcroft.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_29",
+    "situation": "ASK",
+    "input_text": "ask fennick line march rerouted through stonewick",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"line\", \"march\", \"rerouted\", \"through\"], \"thing\": \"fennick\", \"value\": \"stonewick\"}",
+    "reply_A": "Is it still true that in march the fennick line was rerouted through stonewick?",
+    "reply_B": "Checking: is fennick line march rerouted through still stonewick?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_30",
+    "situation": "ANSWER",
+    "input_text": "answer quarrybank december line rerouted through saltwick",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"december\", \"line\", \"rerouted\", \"through\"], \"thing\": \"quarrybank\", \"value\": \"saltwick\"}",
+    "reply_A": "Recorded: quarrybank december line rerouted through is saltwick.",
+    "reply_B": "The quarrybank line was rerouted through saltwick in december, as you told me.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_31",
+    "situation": "SAYBACK",
+    "input_text": "sayback glenhollow line rerouted september through carrow",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"line\", \"rerouted\", \"september\", \"through\"], \"thing\": \"glenhollow\", \"value\": \"carrow\"}",
+    "reply_A": "Recorded: glenhollow line rerouted september through is carrow.",
+    "reply_B": "Glenhollow line rerouted september through: carrow.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_32",
+    "situation": "ASK",
+    "input_text": "ask marrow july line rerouted through vellmoor",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"july\", \"line\", \"rerouted\", \"through\"], \"thing\": \"marrow\", \"value\": \"vellmoor\"}",
+    "reply_A": "Checking: is marrow july line rerouted through still vellmoor?",
+    "reply_B": "Is it still true that the marrow line rerouted through vellmoor in july?",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_33",
+    "situation": "ANSWER",
+    "input_text": "answer fennick depot line ivybridge",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"depot\", \"line\"], \"thing\": \"fennick\", \"value\": \"ivybridge\"}",
+    "reply_A": "Recorded: fennick depot line is ivybridge.",
+    "reply_B": "The fennick line depot was ivybridge.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_34",
+    "situation": "SAYBACK",
+    "input_text": "sayback quarrybank depot line oakridge",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"depot\", \"line\"], \"thing\": \"quarrybank\", \"value\": \"oakridge\"}",
+    "reply_A": "The depot on quarrybank's line is oakridge, nice, and it's when you said!",
+    "reply_B": "Recorded: quarrybank depot line is oakridge.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_35",
+    "situation": "ANSWER",
+    "input_text": "answer marrow depot line ravensby",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"depot\", \"line\"], \"thing\": \"marrow\", \"value\": \"ravensby\"}",
+    "reply_A": "The depot on marrow's line is ravensby.",
+    "reply_B": "Recorded: marrow depot line is ravensby.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_36",
+    "situation": "SAYBACK",
+    "input_text": "sayback stonewick april colonies yard nineteen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"april\", \"colonies\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"nineteen\"}",
+    "reply_A": "Recorded: stonewick april colonies yard is nineteen.",
+    "reply_B": "In april, stonewick yard had nineteen colonies.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_37",
+    "situation": "ASK",
+    "input_text": "ask pellstone colonies september yard thirteen",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"september\", \"yard\"], \"thing\": \"pellstone\", \"value\": \"thirteen\"}",
+    "reply_A": "Checking: is pellstone colonies september yard still thirteen?",
+    "reply_B": "You told me pellstone, colonies yard, september: thirteen. Is that still right?",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_38",
+    "situation": "ANSWER",
+    "input_text": "answer quarrybank colonies february yard fifteen replaces three",
+    "fact_summary": "{\"replaces\": \"three\", \"slot\": [\"colonies\", \"february\", \"yard\"], \"thing\": \"quarrybank\", \"value\": \"fifteen\"}",
+    "reply_A": "Quarrybank yard had fifteen colonies in february.",
+    "reply_B": "Recorded: quarrybank colonies february yard is fifteen.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_39",
+    "situation": "SAYBACK",
+    "input_text": "sayback stonewick colonies july yard nine replaces seven",
+    "fact_summary": "{\"replaces\": \"seven\", \"slot\": [\"colonies\", \"july\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"nine\"}",
+    "reply_A": "Recorded: stonewick colonies july yard is nine.",
+    "reply_B": "Stonewick colonies july yard: nine. This replaces seven.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_40",
+    "situation": "ASK",
+    "input_text": "ask pellstone august colonies yard five",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"august\", \"colonies\", \"yard\"], \"thing\": \"pellstone\", \"value\": \"five\"}",
+    "reply_A": "Hey, pellstone's yard had five colonies in august, you said. Is that still the number?",
+    "reply_B": "Checking: is pellstone august colonies yard still five?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_41",
+    "situation": "ANSWER",
+    "input_text": "answer quarrybank colonies october yard ten",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"colonies\", \"october\", \"yard\"], \"thing\": \"quarrybank\", \"value\": \"ten\"}",
+    "reply_A": "Quarrybank colonies october yard is ten.",
+    "reply_B": "Recorded: quarrybank colonies october yard is ten.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_42",
+    "situation": "SAYBACK",
+    "input_text": "sayback stonewick after looked yard maudry",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"maudry\"}",
+    "reply_A": "Recorded: stonewick after looked yard is maudry.",
+    "reply_B": "Stonewick after looked yard: maudry.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_43",
+    "situation": "ASK",
+    "input_text": "ask northgate after looked yard yorath",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"northgate\", \"value\": \"yorath\"}",
+    "reply_A": "Did yorath look after northgate yard?",
+    "reply_B": "Checking: is northgate after looked yard still yorath?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_44",
+    "situation": "ANSWER",
+    "input_text": "answer pellstone after looked yard dorran",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"pellstone\", \"value\": \"dorran\"}",
+    "reply_A": "Dorran looked after the pellstone yard.",
+    "reply_B": "Recorded: pellstone after looked yard is dorran.",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_45",
+    "situation": "SAYBACK",
+    "input_text": "sayback quarrybank after looked yard oswin",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"after\", \"looked\", \"yard\"], \"thing\": \"quarrybank\", \"value\": \"oswin\"}",
+    "reply_A": "Recorded: quarrybank after looked yard is oswin.",
+    "reply_B": "Oswin looked after the quarrybank yard, as you said.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_46",
+    "situation": "ASK",
+    "input_text": "ask stonewick honey market went yard vellmoor",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"honey\", \"market\", \"went\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"vellmoor\"}",
+    "reply_A": "Is it still true that stonewick yard went to vellmoor honey market?",
+    "reply_B": "Checking: is stonewick honey market went yard still vellmoor?",
+    "neural_slot": "A"
+  },
+  {
+    "pair_id": "pair_47",
+    "situation": "SAYBACK",
+    "input_text": "sayback pellstone honey market went yard saltwick",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"honey\", \"market\", \"went\", \"yard\"], \"thing\": \"pellstone\", \"value\": \"saltwick\"}",
+    "reply_A": "Recorded: pellstone honey market went yard is saltwick.",
+    "reply_B": "Pellstone honey market went yard: saltwick.",
+    "neural_slot": "B"
+  },
+  {
+    "pair_id": "pair_48",
+    "situation": "ASK",
+    "input_text": "ask stonewick moved november yard hazelby",
+    "fact_summary": "{\"replaces\": null, \"slot\": [\"moved\", \"november\", \"yard\"], \"thing\": \"stonewick\", \"value\": \"hazelby\"}",
+    "reply_A": "Checking: is stonewick moved november yard still hazelby?",
+    "reply_B": "Is it still true that stonewick yard moved to hazelby in november?",
+    "neural_slot": "B"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "schema": "helm-s3-large-selfteach-python/1",
+  "base_checkpoint": "S3_Large_6000_40e",
+  "base_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+  "final_sha256": "bbe3284cdd8266743b23b3883d409f79244f4642ce260036c915b7236e98f61e",
+  "parameters": 63400095,
+  "config": {
+    "d_model": 512,
+    "enc_layers": 8,
+    "dec_layers": 8,
+    "heads": 8,
+    "ff": 2048
+  },
+  "disk_bytes": 253674502
+}

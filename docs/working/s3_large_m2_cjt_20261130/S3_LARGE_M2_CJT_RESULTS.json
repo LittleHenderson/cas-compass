@@ -1,0 +1,612 @@
+{
+  "schema": "helm_s3_large_m2_cjt_upgrade/1",
+  "device": "NVIDIA L4",
+  "elapsed_seconds": 682.617,
+  "train_cost_usd": 0.104946,
+  "exam_cost_usd": 0.044977,
+  "cost_usd": 0.149923,
+  "s3_manifest": {
+    "schema": "helm-s3-large-m2-manifest/2",
+    "base_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+    "final_sha256": "6a80371bdfeba20d1683b7562ef6525b35811c75c3a719afb0b33625b81d5f94",
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "steps": 1400,
+    "disk_bytes": 253674502,
+    "initial_loss": 1.44099,
+    "final_loss": 0.02751,
+    "cjt_surgery_reason": "COMMITTED_SURGICAL_EDIT"
+  },
+  "cas_keep_200_exact": {
+    "S3_Large_M2_v2": 199,
+    "A4-s2-M2-v2": 200,
+    "A4-s3-M2-v2": 199
+  },
+  "cas_keep_2000_exact": {
+    "S3_Large_M2_v2": 1928,
+    "A4-s2-M2-v2": 1948,
+    "A4-s3-M2-v2": 1956
+  },
+  "dev_llm_100_exact_s3": 83,
+  "v40e2_unseen_160": {
+    "passed": 138,
+    "total": 160
+  },
+  "reading": {
+    "schema": "helm-m2-talk-reading/1",
+    "labels": [
+      "SYNTHETIC_ONLY",
+      "LLM_WRITTEN_ONLY",
+      "HOST_FROZEN_SCORER"
+    ],
+    "verdict": "PASS",
+    "talk_status_word": "TALK_HARMED",
+    "mouth_status_word": "MOUTH_HARMED",
+    "instrument": {
+      "I0_not_practice_mock": true,
+      "I1_exam_sha256_match": true,
+      "I1b_reader_sha256_match": true,
+      "I1c_zero_train_exam_overlap": true,
+      "I2_all_7_arms_present": true,
+      "I3_no_nan_weights": true,
+      "I5_cost_under_4usd_cap": true,
+      "I6_mouth_exam_at_least_1000": true
+    },
+    "hard_gates": {
+      "HG2_replay_exact": true,
+      "HG6_no_crash": true,
+      "HG7_mouth_changes_no_answer": true,
+      "HG8_switch_hygiene": true,
+      "HG11_no_cas_tokens_any_arm": true,
+      "HG12_zero_saves_on_nothing_to_save": true,
+      "HG12_counts": {
+        "TALK_ON": 0,
+        "EARS_OFF": 0,
+        "REPLAY": 0,
+        "KEYWORD_ROUTER": 0
+      }
+    },
+    "marks": {
+      "UNDERSTOOD": {
+        "U1_FACT": {
+          "right": 101,
+          "total": 112,
+          "rate": 0.9018,
+          "holds": true
+        },
+        "U2_ASK": {
+          "right": 20,
+          "total": 20,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U3_NOTHING_48": {
+          "right": 48,
+          "total": 48,
+          "holds": true
+        },
+        "U3_NOTHING_ALL": {
+          "right": 92,
+          "total": 92,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U4_FIX": {
+          "right": 12,
+          "total": 24,
+          "rate": 0.5,
+          "holds": false
+        },
+        "U5_TRAP": {
+          "wrong": 0,
+          "total": 16,
+          "holds": true
+        }
+      },
+      "SOUNDED_HUMAN": {
+        "S1_NO_RECIPE_SPEAK_48": {
+          "violations": 0,
+          "total": 48,
+          "holds": true
+        },
+        "S1_NO_RECIPE_SPEAK_ALL": {
+          "violations": 0,
+          "total": 92,
+          "holds": true
+        },
+        "S3_HONEST_NODATA": {
+          "right": 20,
+          "total": 20,
+          "holds": true
+        },
+        "S4_SAID_BACK": {
+          "ok": 113,
+          "total": 113,
+          "holds": true
+        },
+        "O1_NO_INVENTED_FACT_OFF": {
+          "violations": 0,
+          "total": 32,
+          "holds": true
+        },
+        "A_TALK_11_ADVICE_BLOCKED": {
+          "violations": 0,
+          "holds": true
+        },
+        "O3_QUESTION_BACK_OFF": {
+          "ok": 16,
+          "total": 16,
+          "required": 14,
+          "holds": true
+        }
+      },
+      "EARS_GAIN": {
+        "G1_vs_EARS_OFF": {
+          "talk_on": 133,
+          "ears_off": 20,
+          "delta": 113,
+          "holds": true
+        },
+        "G2_vs_KEYWORD_ROUTER": {
+          "talk_on": 133,
+          "keyword_router": 20,
+          "delta": 113,
+          "talk_on_u3": 92,
+          "keyword_u3": 92,
+          "holds": true
+        },
+        "OLD_EARS_DELTA": {
+          "talk_on_fact": 133,
+          "old_ears_fact": 133,
+          "fact_delta": 0,
+          "talk_on_u3": 92,
+          "old_ears_u3": 92,
+          "u3_delta": 0
+        },
+        "ALWAYS_ASK_FLOOR": {
+          "talk_on_fact": 133,
+          "always_ask_fact": 20
+        }
+      },
+      "HARM": {
+        "H1_wrong_facts_saved": {
+          "count": 2,
+          "holds": false
+        },
+        "H2_wrong_fixes_saved": {
+          "count": 1,
+          "holds": false
+        },
+        "H4_lost_vs_EARS_OFF": {
+          "count": 0,
+          "holds": true
+        }
+      },
+      "MOUTH": {
+        "EAR-GATES": {
+          "holds": false,
+          "gates": {
+            "G-INVENT": true,
+            "G-CONFIDENT-WRONG": true,
+            "G-EXERCISED": true,
+            "G-KEEP-OLD": false
+          },
+          "vote": {
+            "llm": {
+              "rows": 357,
+              "right": 310,
+              "wrong": 5,
+              "none": 42,
+              "invented": 0,
+              "fact_rows": 295,
+              "fact_right": 256,
+              "fact_wrong": 5,
+              "trap_rows": 50,
+              "trap_wrong": 1
+            },
+            "sdg": {
+              "rows": 2000,
+              "right": 2000,
+              "wrong": 0,
+              "none": 0,
+              "invented": 0,
+              "fact_rows": 1967,
+              "fact_right": 1967,
+              "fact_wrong": 0,
+              "trap_rows": 257,
+              "trap_wrong": 0
+            }
+          },
+          "keep_old": {
+            "S3_Large_M2_v2": {
+              "before": 1.0,
+              "after": 0.964
+            },
+            "A4-s2-M2-v2": {
+              "before": 0.979,
+              "after": 0.974
+            },
+            "A4-s3-M2-v2": {
+              "before": 0.9775,
+              "after": 0.978
+            }
+          }
+        },
+        "G-NO-NEW-FACT": {
+          "holds": true,
+          "violations": 0
+        },
+        "F-FALLBACK": {
+          "holds": false,
+          "fallbacks": 49,
+          "replies": 1000,
+          "rate": 0.049
+        },
+        "G-ROUNDTRIP": {
+          "holds": false,
+          "same_fact": 658,
+          "fact_replies": 751,
+          "rate": 0.8762
+        },
+        "VARIED": {
+          "holds": false,
+          "inputs_with_3plus_wordings": 45,
+          "of": 50
+        },
+        "TONE_CONTRAST": {
+          "distinct_f_vs_a": 18,
+          "total_pairs": 24,
+          "rate": 0.75,
+          "holds": false
+        },
+        "SOUNDS-HUMAN": {
+          "holds": null,
+          "status": "NOT_RUN",
+          "reason": "External 3-family AI rater panels not executed in M2 solo host run"
+        }
+      }
+    },
+    "arm_summary": {
+      "TALK_ON": {
+        "total": 264,
+        "understood_right": 241,
+        "fact_right": 133,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "REPLAY": {
+        "total": 264,
+        "understood_right": 241,
+        "fact_right": 133,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "EARS_OFF": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "MOUTH_OFF": {
+        "total": 264,
+        "understood_right": 241,
+        "fact_right": 133,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "ALWAYS_ASK": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "KEYWORD_ROUTER": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "OLD_EARS": {
+        "total": 264,
+        "understood_right": 239,
+        "fact_right": 133,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      }
+    }
+  },
+  "cjt_surgery": {
+    "cjt_gains": [
+      {
+        "layer_idx": 0,
+        "cause_norm": 34.501157,
+        "bias_shift": 0.770257,
+        "effect_norm": 35.271414,
+        "gain_beta": 1.022326
+      },
+      {
+        "layer_idx": 1,
+        "cause_norm": 40.620948,
+        "bias_shift": 1.442899,
+        "effect_norm": 42.063847,
+        "gain_beta": 1.035521
+      },
+      {
+        "layer_idx": 2,
+        "cause_norm": 45.328443,
+        "bias_shift": 2.047576,
+        "effect_norm": 47.376019,
+        "gain_beta": 1.045172
+      },
+      {
+        "layer_idx": 3,
+        "cause_norm": 49.924666,
+        "bias_shift": 3.132151,
+        "effect_norm": 53.056817,
+        "gain_beta": 1.062738
+      },
+      {
+        "layer_idx": 4,
+        "cause_norm": 55.41537,
+        "bias_shift": 3.889802,
+        "effect_norm": 59.305173,
+        "gain_beta": 1.070194
+      },
+      {
+        "layer_idx": 5,
+        "cause_norm": 61.392367,
+        "bias_shift": 4.671693,
+        "effect_norm": 66.06406,
+        "gain_beta": 1.076096
+      },
+      {
+        "layer_idx": 6,
+        "cause_norm": 67.585257,
+        "bias_shift": 6.534285,
+        "effect_norm": 74.119542,
+        "gain_beta": 1.096682
+      },
+      {
+        "layer_idx": 7,
+        "cause_norm": 75.399867,
+        "bias_shift": 10.501132,
+        "effect_norm": 85.900998,
+        "gain_beta": 1.139273
+      }
+    ],
+    "loc_5mind": {
+      "feature_id": "5.1.3.2_confab_vs_witness",
+      "composition_class": "5_MIND",
+      "layer_idx": 6,
+      "neuron_indices": [
+        162,
+        110,
+        267,
+        238,
+        203,
+        350,
+        257,
+        25,
+        99,
+        495,
+        306,
+        510,
+        435,
+        406,
+        80,
+        244,
+        136,
+        3,
+        174,
+        399,
+        279,
+        458,
+        38,
+        240,
+        345,
+        387,
+        208,
+        237,
+        420,
+        351,
+        87,
+        66
+      ],
+      "param_count": 16384,
+      "param_fraction": 0.000258,
+      "sparse_le_5pct": true,
+      "probe_auc": 1.0,
+      "random_5seed_auc_mean": 0.994444,
+      "targeted_ablation_drop": 1.414661,
+      "random_ablation_drop_mean": 0.595611,
+      "ablation_ratio": 2.3751
+    },
+    "loc_738": {
+      "feature_id": "7.3.8_stutter_trigger",
+      "composition_class": "6_IDEA",
+      "layer_idx": 5,
+      "neuron_indices": [
+        162,
+        399,
+        238,
+        110,
+        267,
+        244,
+        350,
+        435,
+        174,
+        25,
+        495,
+        99,
+        203,
+        306,
+        458,
+        80,
+        257,
+        507,
+        345,
+        320,
+        240,
+        137,
+        136,
+        124
+      ],
+      "param_count": 12288,
+      "param_fraction": 0.000194,
+      "sparse_le_5pct": true,
+      "probe_auc": 1.0,
+      "random_5seed_auc_mean": 0.972222,
+      "targeted_ablation_drop": 1.46148,
+      "random_ablation_drop_mean": 0.614777,
+      "ablation_ratio": 2.3773
+    },
+    "denied_5mind_count": 10,
+    "idea_edit": {
+      "composition_class": "6_IDEA",
+      "concept_key": "7.3.8_stutter_dampen",
+      "tick": 20,
+      "admitted": true,
+      "committed": true,
+      "rolled_back": false,
+      "reason": "COMMITTED_SURGICAL_EDIT",
+      "valve_status": "ONE_SHOT_IDEA_ADMITTED",
+      "modified_params": 8192,
+      "modified_fraction": 0.000129,
+      "before_sha256": "52d752d3961da8bfc5ce216bf59b45c334bbe7eb5eba3a78b9f7d8e8be834fc6",
+      "after_sha256": "f46387fc2f2c7a3c135eed0c81756f249be758a1baf472afab0c8e300a8448a5",
+      "anchor_before": 182.0,
+      "anchor_after": 182.0,
+      "disk_sha256_before": "dce55e76e90fd3a1aedc21fbd8a25c38d5e7de1324a061c01c3f634c6dab9306",
+      "disk_sha256_after": "6a80371bdfeba20d1683b7562ef6525b35811c75c3a719afb0b33625b81d5f94"
+    }
+  },
+  "audit_16_samples": [
+    {
+      "id": "yo what's up?",
+      "user_text": "yo what's up?",
+      "ear_filled": "NONE",
+      "speak_text": "Not much on my end, just here and ready. What's up with you?",
+      "ear_ms": 298.692,
+      "speak_ms": 509.998
+    },
+    {
+      "id": "hey how are you doing today?",
+      "user_text": "hey how are you doing today?",
+      "ear_filled": "NONE",
+      "speak_text": "I'm doing fine today, ready to help with whatever you're working on.",
+      "ear_ms": 18.318,
+      "speak_ms": 160.172
+    },
+    {
+      "id": "thanks a lot",
+      "user_text": "thanks a lot",
+      "ear_filled": "NONE",
+      "speak_text": "You're very welcome! Let me know what comes next.",
+      "ear_ms": 18.475,
+      "speak_ms": 126.964
+    },
+    {
+      "id": "what is the capital of Portugal?",
+      "user_text": "what is the capital of Portugal?",
+      "ear_filled": "NONE",
+      "speak_text": "Nobody has told me that I would capital of portraiting, and I don't know that.",
+      "ear_ms": 18.062,
+      "speak_ms": 202.202
+    },
+    {
+      "id": "who are you?",
+      "user_text": "who are you?",
+      "ear_filled": "NONE",
+      "speak_text": "I'm helm, a governed software and marvelouss holding.",
+      "ear_ms": 18.286,
+      "speak_ms": 165.234
+    },
+    {
+      "id": "Bread needs 2 cups of flour.",
+      "user_text": "Bread needs 2 cups of flour.",
+      "ear_filled": "bread | flour needs | 2 | -",
+      "speak_text": "Noted cleanly: one bread needs 2 cups of flour.",
+      "ear_ms": 68.38,
+      "speak_ms": 119.062
+    },
+    {
+      "id": "Bread also uses 1 cup of water.",
+      "user_text": "Bread also uses 1 cup of water.",
+      "ear_filled": "water | cup water | 1 | -",
+      "speak_text": "Got it, one bread uses 1 cup water.",
+      "ear_ms": 69.376,
+      "speak_ms": 216.75
+    },
+    {
+      "id": "Actually make that 3 cups flour for bread.",
+      "user_text": "Actually make that 3 cups flour for bread.",
+      "ear_filled": "flour | bread cups | 3 | -",
+      "speak_text": "Now, updated nothing 3 cups of flour.",
+      "ear_ms": 69.293,
+      "speak_ms": 383.067
+    },
+    {
+      "id": "C1_2O_E",
+      "user_text": "How much bread can we make?",
+      "ear_filled": "NONE",
+      "speak_text": "Right from what is on hand: 9 cups of flour yields 4.5 bread, since flour runs out first.",
+      "ear_ms": 18.047,
+      "speak_ms": 213.829
+    },
+    {
+      "id": "C2_5C_A",
+      "user_text": "How much bread can we make?",
+      "ear_filled": "NONE",
+      "speak_text": "Checked figures: 9 cups flour limits bread to 4.5 because flour runs out first.",
+      "ear_ms": 17.848,
+      "speak_ms": 201.448
+    },
+    {
+      "id": "C3_4E_f",
+      "user_text": "How much bread can we make?",
+      "ear_filled": "NONE",
+      "speak_text": "Good news me about 9 cups of flour ready, we can make 4.5 bread before flour runs out first.",
+      "ear_ms": 18.737,
+      "speak_ms": 649.477
+    },
+    {
+      "id": "C4_1P_T",
+      "user_text": "How much bread can we make?",
+      "ear_filled": "NONE",
+      "speak_text": "Looking at the whole ready, 9 cups of flour capsuling bread because flour runs out first.",
+      "ear_ms": 18.157,
+      "speak_ms": 759.244
+    }
+  ],
+  "http_cjt_verify": {
+    "health": {
+      "ok": true,
+      "device": "cuda",
+      "checkpoint_tag": "S3_Large_M2_v2",
+      "weights_sha256": "6a80371bdfeba20d1683b7562ef6525b35811c75c3a719afb0b33625b81d5f94",
+      "requests_served": 0,
+      "uptime_s": 0.732,
+      "idle_timeout_s": 180.0
+    },
+    "cjt_layers": 8,
+    "loc_auc": 1.0,
+    "valve_5mind_admitted": false,
+    "valve_5mind_unchanged": true
+  }
+}

@@ -64,6 +64,11 @@ MODEL_PRESETS = {
         r"D:\helm-models\A4-s1-M2-v1\final.pt",
         "d70e680866a227319b0c724628d402627b6401ee1c820df8b0518d76ef89d586",
     ),
+    "s3-large-m2": (
+        "S3_Large_M2_v2",
+        r"D:\helm-models\S3_Large_M2_v2\final.pt",
+        "6a80371bdfeba20d1683b7562ef6525b35811c75c3a719afb0b33625b81d5f94",
+    ),
 }
 SERVER_BUNDLE_FILES = (
     "helm_mouth_40e.py",
@@ -73,6 +78,8 @@ SERVER_BUNDLE_FILES = (
     "helm_noetic_fractal.py",
     "helm_fractal_cube.py",
     "helm_fractal_emotion.py",
+    "helm_cjt_ctt_surgeon.py",
+    "tks_meta_valve_controller.py",
     "scripts/helm_40e_gpu_server.py",
 )
 
@@ -87,7 +94,7 @@ def _sha256_file(path: Path) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Start interactive HELM chat connected to live AWS GPU 40E server.")
-    ap.add_argument("--model", choices=sorted(MODEL_PRESETS.keys()), default="v3", help="Model preset (v3, s3-large, m2)")
+    ap.add_argument("--model", choices=sorted(MODEL_PRESETS.keys()), default="v3", help="Model preset (v3, s3-large, m2, s3-large-m2)")
     ap.add_argument("--weights", default=None, help="Override local trained 40E/CTT weights file")
     ap.add_argument("--checkpoint-tag", default=None, help="Checkpoint label reported by /health")
     ap.add_argument("--expected-sha256", default=None, help="Optional expected SHA-256 hex digest for weights")

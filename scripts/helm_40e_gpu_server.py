@@ -25,6 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from helm_mouth_40e import Element40Coord  # noqa: E402
 from helm_mouth_40e_neural import CTTNeuralMouthBackend  # noqa: E402
+from helm_cjt_ctt_surgeon import CJTCTTSurgeon  # noqa: E402
 
 
 def _sha256_file(path: Path) -> str:
@@ -53,6 +54,8 @@ class Mouth40EServerState:
         self.last_activity = self.started_at
         self.requests_served = 0
         self.infer_lock = threading.Lock()
+        self.surgeon = CJTCTTSurgeon()
+        self.surgery_tick = 0
 
 
 def make_handler(state: Mouth40EServerState):
@@ -100,6 +103,63 @@ def make_handler(state: Mouth40EServerState):
                 self._send_json(401, {"ok": False, "error": "Unauthorized"})
                 return
             path = self.path.split("?", 1)[0]
+            if path == "/cjt_probe":
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if length <= 0 or length > 262144:
+                        self._send_json(400, {"ok": False, "error": f"Invalid body length: {length}"})
+                        return
+                    body = json.loads(self.rfile.read(length).decode("utf-8"))
+                    t0 = time.perf_counter()
+                    cause_t = body.get("cause_texts") or ["Bread needs 2 cups of flour."]
+                    bias_t = body.get("biased_texts") or ["Wait why did you invent extra sugar?"]
+                    with state.infer_lock:
+                        gains = state.surgeon.measure_cjt_gains(state.backend.net, state.backend.vm, state.backend.device, cause_t, bias_t)
+                        loc = state.surgeon.localize_intersected_neurons(
+                            state.backend.net,
+                            state.backend.vm,
+                            state.backend.device,
+                            pos_t := (body.get("pos_texts") or cause_t),
+                            neg_t := (body.get("neg_texts") or bias_t),
+                            feature_id=str(body.get("feature_id") or "live_probe"),
+                            composition_class=str(body.get("composition_class") or "6_IDEA"),
+                            top_k=int(body.get("top_k") or 16),
+                            layer_idx=body.get("layer_idx"),
+                        )
+                        del pos_t, neg_t
+                        state.requests_served += 1
+                        state.last_activity = time.time()
+                    self._send_json(200, {"ok": True, "gains": [g.as_dict() for g in gains], "localization": loc.as_dict(), "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3)})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                return
+            if path == "/valve_edit":
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if length <= 0 or length > 262144:
+                        self._send_json(400, {"ok": False, "error": f"Invalid body length: {length}"})
+                        return
+                    body = json.loads(self.rfile.read(length).decode("utf-8"))
+                    t0 = time.perf_counter()
+                    with state.infer_lock:
+                        state.surgery_tick += 1
+                        rec = state.surgeon.propose_and_apply_valve_edit(
+                            state.backend.net,
+                            layer_idx=int(body.get("layer_idx", 0)),
+                            neuron_indices=[int(x) for x in (body.get("neuron_indices") or [])],
+                            scale_factor=float(body.get("scale_factor", 0.9)),
+                            composition_class=str(body.get("composition_class") or "5_MIND"),
+                            concept_key=str(body.get("concept_key") or "live_edit"),
+                            tick=int(body.get("tick") or state.surgery_tick),
+                            adversarial_flag=bool(body.get("adversarial_flag", False)),
+                            contradicted=bool(body.get("contradicted", False)),
+                        )
+                        state.requests_served += 1
+                        state.last_activity = time.time()
+                    self._send_json(200, {"ok": True, "receipt": rec.as_dict(), "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3)})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                return
             if path == "/ear":
                 try:
                     length = int(self.headers.get("Content-Length") or 0)

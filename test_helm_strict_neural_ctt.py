@@ -113,5 +113,11 @@ def test_launcher_s3_large_preset_sha256():
     args = ap.parse_args(["--model", "s3-large", "--ui"])
     wpath, tag, sha = launcher.resolve_launch_weights_spec(args)
     assert tag == "S3_Large_6000_40e"
-    assert Path(wpath).as_posix().endswith("S3_Large_6000_40e/final.pt")
+    assert str(wpath).replace("\\", "/").endswith("S3_Large_6000_40e/final.pt")
     assert sha == "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46"
+
+    args2 = ap.parse_args(["--model", "s3-large-m2"])
+    wpath2, tag2, sha2 = launcher.resolve_launch_weights_spec(args2)
+    assert tag2 == "S3_Large_M2_v2"
+    assert str(wpath2).replace("\\", "/").endswith("S3_Large_M2_v2/final.pt")
+    assert sha2 == "6a80371bdfeba20d1683b7562ef6525b35811c75c3a719afb0b33625b81d5f94"

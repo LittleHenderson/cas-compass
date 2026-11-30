@@ -1,0 +1,13 @@
+{
+  "run_id": "helm-s3m2cjt-gpu-20261130T192459Z",
+  "region": "us-west-2",
+  "instance_id": "i-03bc3ac392edd9580",
+  "instance_type": "g6.xlarge",
+  "remote_rc": 0,
+  "wall_seconds": 1344.225,
+  "modeled_cost_usd": 0.300509,
+  "hard_cap_usd": 2.5,
+  "within_cap": true,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}
