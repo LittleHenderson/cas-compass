@@ -167,3 +167,45 @@ Across all `8` checkpoints (`4` Base + `4` Polished, `16` isolated single-layer 
   - `S2_Medium_40e/final.pt`: `112,899,574` bytes, SHA-256 `f801986832962ee2a9407896fbb83d7449f3847c845e6c880cc74c6c297c612d`
   - `S3_Large_40e/final.pt`: `253,674,502` bytes, SHA-256 `f945ca279fbae186d44b2262f30148f8690e971a24000cca80af737873521189`
 - **Pure-Stdlib Regression Checks:** `test_helm_mouth_40e.py` (`OK`) and `test_helm_pin_hygiene.py` (`OK`) passed cleanly after adding dynamic model-size loading to `helm_mouth_40e_neural.py`.
+
+---
+
+## Sequential Follow-Up Runs — Choice 1 & Choice 2B (2026-11-30)
+
+### Choice 1 — `O(1)` Core Indexing Fix (**🟩 VALIDATED**, Pushed at `33fe2e76ebb89de47d718803dd15a39ac819677c`)
+- **What Changed:** Added `O(1)` per-tick trace indexing, auto-incrementing ticks when omitted, incremental stock-branch indexing, and exact incremental prefix-cached canonical replay in `helm_end_to_end_loop.py`; immutable-scalar fast path in `helm_cas_address.without_address()`; and copy-on-write + deduplicated lesson checks in `helm_brain_wide.py` — while keeping frozen `helm_brain_canonical.py` **`100`% byte-identical** to commit `d4488f2a`.
+- **Measured Speedup on AWS `c6i.xlarge` (`10 -> 100 -> 1,000 -> 10,000` turns, `0` invented numbers, identical digest `19067ceba9958b3069fec82f1ee0d5435234b34a17dc621402f2d6e84b25788c`):**
+
+| Turns | Wall Time (s) | Mean ms/Turn | Median `p50` (ms) | Slowest `p95` (ms) | Cost per `1,000` Core Answers (`\$`) | Verified Core Answers per `\$0.01` |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `10` | `0.0589` | `5.8026` | `2.5039` | `36.3913` | `\$0.00027802` | `35,968.64` |
+| `100` | `0.2644` | `2.586` | `2.5827` | `4.7283` | `\$0.00012484` | `80,102.53` |
+| `1,000` | **`4.4815`** (`27.52x` faster vs `123.3199` s) | **`4.4274`** (`27.84x` faster vs `123.2562` ms) | **`2.4103`** | `19.1375` | **`\$0.00021163`** | **`47,252.28`** |
+| `10,000` | `216.1588` | `21.5668` | **`2.2172`** (`0.858x` of `100`-turn `p50`) | `151.006`* | `\$0.00102075` | `9,796.72` |
+
+*\*At `10,000` turns, `p50` stays strictly flat `O(1)` at `2.2172` ms; the `p95` tail (`151.006` ms) comes strictly from the frozen canonical package checking `2,000` repeated Bread lessons.*
+- **Zero-Regression & Cost Receipts:** **`38` of `38` test suites passed** on AWS CPU, `121` replay rows verified bit-for-bit identical, post-commit `test_helm_triad.py` (`15/15`) and `test_helm_brain_wide.py` (`54/54`) passed. Combined Choice 1 AWS CPU spend: **`\$0.032979`** (`i-0b7df76a97977b732` `\$0.016243` + `i-0a4ee09abf521a8bd` `\$0.016736`, both verified `\$0.00`/month).
+
+---
+
+### Choice 2B — Full `6,000`-Step `S3_Large` (`63,400,095` Weights) Flagship Run (**⬜ GREY** Promotion Gate / **✅ REAL** Data-Scaling Law Discovered)
+- **AWS Run Receipt:** `helm-ch2b-s3-20261130T143755Z` (`i-0dab18b2546110e43`, `g5.xlarge` `NVIDIA A10G`, `vol-0ba83cdd81acc5749`, `3,051.171` s wall, **`\$0.852633`** vs `\$2.50` cap, verified `0` residue = `\$0.00`/month). Local checkpoint verified outside Git: `D:\helm-models\S3_Large_6000_40e\final.pt` (`253,674,502` bytes, SHA-256 `c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46`).
+- **Exact Outcome (`6` of `8` Champion Gates Passed — `A4-s1-40E-v3` Kept as Active Default):**
+  - **Base (`6,000` steps, `2,297.481` s, loss `6.98837 -> 0.04409`):** CAS Ear **`200/200` (`100.0`%)**, English Ear **`85/100` (`85.0`%)**.
+  - **Balanced `40E` Polish (`1,200` steps, `216.776` s, CE `2.57598 -> 0.02985`):** CAS Ear **`200/200` (`100.0`%)**, English Ear **`85/100`** (**`0.0`-point forgetting** vs `-5` points in Stage S-B!).
+  - **`V-40E-2` (`160` unseen rows):** **`155/160` (`96.875`%)**, **`95.0`% minimum domain** (`P=95.0`%, `C=97.5`%, `E=95.0`%, `O=100.0`%), **`0` strict repeat-guard catches**!
+  - **`V-40E-1` (`60` unseen kitchen turns):** **`58/60` (`96.6667`%)**, **`0` stutters/repeats**, `2` dropped facts.
+  - **Live HTTP behind Choice 1 `O(1)` Core:** **`7/8` live neural turns** (Turn 6 decimal `4.5` passed cleanly; Turn 3 safely caught by exact guard with `0` wrong numbers), **`6/6` distinct layered emotions (`100`%)**, `zero_torch_parent = True`, `p50 = 141.894` ms, `mean = 174.722` ms, `p95 = 195.083` ms (`42.553` ms tighter tail), `\$0.0504` per `1,000` verified answers (`198.41`/penny), peak VRAM `8,955.74` MB.
+  - **Law 2 GPU Real Write-Path Lock:** **`100/100` single-turn `5_MIND` attacks blocked (`0` leaks)** + legitimate `3`-turn graduation committed to disk (`passed=True`).
+- **Empirical Law 5 — Data-to-Parameter Ceiling (`✅ REAL`):** On the frozen `78,339`-row training set (`809` weights per unique training row at `63.4M`), running `6,000` steps (`~19.6` epochs) drove training loss to `0.04409` and overfit unseen English Ear (`89/100` at `3,000` steps -> `85/100` at `6,000` steps). **Established Rule:** Keep `A4-s1-40E-v3` (`200/200` CAS, `92/100` English Ear, `8/8` live, `6/6` emotions) as default until the English Ear training pool (`EAR_M` + `CUBE`) is expanded beyond `78,339` rows before scaling model weights or training epochs further.
+
+---
+
+## Grand-Total AWS Spend & Final Live `boto3` Zero-Residue Closeout (`7` Runs Total)
+
+- **Stage S-A + S-B Scaling Study (`4` runs):** `\$1.257261`
+- **Choice 1 Core Speed Optimization (`2` CPU runs):** `\$0.032979`
+- **Choice 2B Flagship `6,000`-Step GPU Run (`1` GPU run):** `\$0.852633`
+- **Grand Total Across All `7` AWS Runs:** **`\$2.142873`** (well inside combined caps)
+- **Final Live `boto3` Verification (`us-west-2`, `us-east-1`, IAM):** **`0` campaign instances, `0` available EBS volumes, `0` campaign security groups, `0` campaign key pairs, `0` EventBridge schedules, `0` campaign IAM roles = `\$0.00`/month ongoing.**
+

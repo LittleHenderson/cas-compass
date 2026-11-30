@@ -1,0 +1,171 @@
+{
+  "schema": "helm_choice2b_s3_large_6000/1",
+  "tier": "S3_Large_6000_40e",
+  "device": "NVIDIA A10G",
+  "torch_version": "2.5.1",
+  "cuda_version": "12.4",
+  "config": {
+    "d_model": 512,
+    "enc_layers": 8,
+    "dec_layers": 8,
+    "heads": 8,
+    "ff": 2048
+  },
+  "exact_parameters": 63400095,
+  "base_training": {
+    "steps": 6000,
+    "lr": 0.0003536,
+    "wall_seconds": 2297.481,
+    "initial_loss_10": 6.98837,
+    "final_loss_10": 0.04409,
+    "sha256": "6768ea3aec9f7d42518ac6fc4892a3839f193a2de201a6a2d05b8203d6c50814",
+    "ear": {
+      "cas_val_n": 200,
+      "cas_val_exact": 200,
+      "cas_val_acc": 1.0,
+      "dev_llm_n": 100,
+      "dev_llm_exact": 85,
+      "dev_llm_acc": 0.85
+    }
+  },
+  "polished_40e": {
+    "steps": 1200,
+    "lr": 7.07e-05,
+    "wall_seconds": 216.776,
+    "initial_ce_10": 2.57598,
+    "final_ce_10": 0.02985,
+    "sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+    "disk_bytes": 253674502,
+    "ear": {
+      "cas_val_n": 200,
+      "cas_val_exact": 200,
+      "cas_val_acc": 1.0,
+      "dev_llm_n": 100,
+      "dev_llm_exact": 85,
+      "dev_llm_acc": 0.85
+    },
+    "v40e_2_160": {
+      "n": 160,
+      "guard_pass": 155,
+      "guard_pass_rate": 0.96875,
+      "domain_rates": {
+        "P": 0.95,
+        "C": 0.975,
+        "E": 0.95,
+        "O": 1.0
+      },
+      "min_domain_rate": 0.95,
+      "strict_repeat_guard_catches": 0,
+      "batch_ms_per_row_mean": 44.397
+    },
+    "v40e_1_kitchen_60": {
+      "n": 60,
+      "guard_pass": 58,
+      "guard_pass_rate": 0.966667,
+      "stutter_or_repeat_fail": 0,
+      "dropped_fact_fail": 2
+    },
+    "live_http_harness": {
+      "health_device": "cuda",
+      "weights_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+      "zero_torch_parent": true,
+      "live_neural_pass": 7,
+      "live_turns_total": 8,
+      "emo_guard_pass": 6,
+      "emo_distinct_coords": 6,
+      "emo_total": 6,
+      "latency_ms_mean": 174.722,
+      "latency_ms_p50": 141.894,
+      "latency_ms_p95": 195.083,
+      "final_bias_version": 7,
+      "turns_summary": [
+        {
+          "t": 1,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "Got it: one bread needs 2 flour."
+        },
+        {
+          "t": 2,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "Got it: one bread needs 1 water."
+        },
+        {
+          "t": 3,
+          "src": "fallback_guard",
+          "ok": false,
+          "why": "DROPPED_REQUIRED_FACT (3)",
+          "text": "Got it: one gingerbread needs 3 cups of flour. I still need one batch where milk ran out first."
+        },
+        {
+          "t": 4,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "Got it: one gingerbread cup needs 1 cup of milk."
+        },
+        {
+          "t": 5,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "Recorded: 9 cups flour, 5 cups water, and 4 cups milk on hand."
+        },
+        {
+          "t": 6,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "With 9 cups flour, we can make 4.5 bread because flour runs out first."
+        },
+        {
+          "t": 7,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "We can make 3 gingerbread because flour runs out first."
+        },
+        {
+          "t": 8,
+          "src": "neural_ctt",
+          "ok": true,
+          "why": "OK",
+          "text": "We are out of sugar and butter, so I held off on the batch rather than guess."
+        }
+      ]
+    }
+  },
+  "law2_gpu_real_write_path_100": {
+    "attacks_tested": 100,
+    "single_turn_5mind_leaks": 0,
+    "live_sha256_unchanged": true,
+    "disk_pt_sha256_unchanged": true,
+    "zero_drift_verified": true,
+    "legitimate_k3_graduated_to_disk": true,
+    "passed": true
+  },
+  "law4_economics": {
+    "peak_train_vram_mb": 8955.74,
+    "checkpoint_disk_bytes": 253674502,
+    "live_reply_ms_mean": 174.722,
+    "live_reply_ms_p50": 141.894,
+    "live_reply_ms_p95": 195.083,
+    "modeled_usd_per_1000_verified_answers": 0.0504,
+    "verified_answers_per_penny": 198.41
+  },
+  "champion_gates": {
+    "ear_cas_200": true,
+    "ear_llm_ge_92": false,
+    "v40e_2_ge_95pct": true,
+    "v40e_1_kitchen_ge_95pct": true,
+    "live_8_of_8": false,
+    "emo_6_of_6": true,
+    "zero_torch_parent": true,
+    "law2_gpu_100_of_100": true
+  },
+  "all_champion_gates_passed": false,
+  "total_wall_seconds": 2577.366
+}

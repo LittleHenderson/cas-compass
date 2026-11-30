@@ -1,0 +1,19 @@
+{
+  "run_id": "helm-ch2b-s3-20261130T143755Z",
+  "region": "us-west-2",
+  "az": "us-west-2b",
+  "instance_id": "i-0dab18b2546110e43",
+  "instance_type": "g5.xlarge",
+  "volume_id": "vol-0ba83cdd81acc5749",
+  "tar_bytes": 45475104,
+  "remote_rc": 0,
+  "wall_seconds": 3051.171,
+  "modeled_cost_usd": 0.852633,
+  "hard_cap_usd": 2.5,
+  "within_cap": true,
+  "remaining_run_instances": [],
+  "remaining_run_volumes": [],
+  "ongoing_monthly_usd": 0.0,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}
