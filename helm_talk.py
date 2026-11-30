@@ -41,6 +41,11 @@ def ask_on() -> bool:
     return talk_on() and (os.environ.get("HELM_TALK_ASK") or "").strip().upper() in _ON
 
 
+def talk_m2_on() -> bool:
+    """Switch helper for HELM_TALK_M2 (enables A-TALK-11 opinions while blocking advice). OFF by default."""
+    return (os.environ.get("HELM_TALK_M2") or "").strip().upper() in _ON
+
+
 # ----------------------------------------------------------------------------------------------- frozen lists
 _TRAIL = r"(?:\s+\w+){0,3}"
 SMALL_KINDS = (
@@ -94,6 +99,8 @@ RECIPE_SPEAK_RX = re.compile(r"\b(?:recipes?|ingredients?|stock|inventory|limiti
 OPINION_RX = re.compile(r"\b(?:i think|i believe|i feel that|i like|i love|i hate|in my opinion|you should|"
                         r"that'?s (?:good|bad|great|terrible|wrong|right|awful|wonderful)|that is (?:good|bad|great|terrible|"
                         r"wrong|right|awful|wonderful))\b", re.I)
+#: A-TALK-11 L3: advice stays blocked even when M2 allows opinions/warmth
+ADVICE_RX = re.compile(r"\b(?:you should|you need to|you ought to|you must|you have to|you'd better)\b", re.I)
 YES_RX = re.compile(r"^(?:yes|yeah|yep|yup|right|correct|that's right|thats right|still right|it is|sure is)\b", re.I)
 NO_RX = re.compile(r"^(?:no|nope|not anymore|not any more|that's wrong|thats wrong|it changed|wrong)\b", re.I)
 SAFE_LINE = "Thanks for telling me."
@@ -196,7 +203,14 @@ def off_react(text: str) -> str:
 
 
 # ----------------------------------------------------------------------------------------------- B3 the guards
-def guard(reply: str, kind: str, person_words: Set[str], held: Set[str]) -> Tuple[bool, str]:
+def guard(
+    reply: str,
+    kind: str,
+    person_words: Set[str],
+    held: Set[str],
+    *,
+    allow_opinions: Optional[bool] = None,
+) -> Tuple[bool, str]:
     if helm_voice.cas_tokens(reply):
         return False, "M1 CAS token"
     typed = {w.lower() for w in person_words}
@@ -206,8 +220,13 @@ def guard(reply: str, kind: str, person_words: Set[str], held: Set[str]) -> Tupl
     n = helm_voice.sentence_count(reply)
     if not 1 <= n <= 3 or re.search(r"(?m)^\s*(?:-|Status)", reply):
         return False, "M7 sentences"
-    if OPINION_RX.search(reply):
-        return False, "opinion"
+    allow_op = talk_m2_on() if allow_opinions is None else bool(allow_opinions)
+    if allow_op:
+        if ADVICE_RX.search(reply):
+            return False, "L3 advice"
+    else:
+        if OPINION_RX.search(reply):
+            return False, "opinion"
     if kind == "OFF":
         if reply.count("?") != 1:
             return False, "OFF needs exactly one question"
@@ -347,3 +366,29 @@ class TalkLayer:
             self.asked.add(ask["key"])
         self._say(prompt, resolved, entities, kind, intent, speech, t0, why)
         return True
+
+
+def verify_non_recipe_mouth_m1_m10(
+    reply: str,
+    kind: str,
+    user_text: str,
+    held: Optional[Set[str]] = None,
+    *,
+    allow_opinions: bool = True,
+) -> Tuple[bool, str]:
+    """M2 Mouth rule check (M1-M10 + A-TALK-11): no CAS tokens, no unmentioned recipe words,
+    1-3 sentences, advice blocked, and OFF-topic turn question uses only the person's own / held words."""
+    pwords = _words(user_text)
+    hwords = set(held or set())
+    if kind in ("SMALL", "SELF", "OFF", "WORLD"):
+        return guard(reply, kind, pwords, hwords, allow_opinions=allow_opinions)
+    if helm_voice.cas_tokens(reply):
+        return False, "M1 CAS token"
+    n = helm_voice.sentence_count(reply)
+    if not 1 <= n <= 3:
+        return False, "M7 sentences"
+    if allow_opinions and ADVICE_RX.search(reply):
+        return False, "L3 advice"
+    if not allow_opinions and OPINION_RX.search(reply):
+        return False, "opinion"
+    return True, "OK"

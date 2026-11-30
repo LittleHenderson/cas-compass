@@ -33,6 +33,12 @@ SUBNET_ID = "subnet-0bb8fa82c2a7177b3"
 AMI_ID = "ami-01a62029cc6cc64ae"
 INSTANCE_TYPE = "g5.xlarge"
 HOURLY_USD = 1.006
+GPU_FALLBACK_CANDIDATES = (
+    ("g6.xlarge", 0.8048, ("subnet-0bb8fa82c2a7177b3", "subnet-02deacfa16bdaa4f4", "subnet-0eb3ca4bf5ca98f24", "subnet-0567d22d8a5fb9b72")),
+    ("g4dn.xlarge", 0.526, ("subnet-0bb8fa82c2a7177b3", "subnet-02deacfa16bdaa4f4", "subnet-0eb3ca4bf5ca98f24")),
+    ("g5.xlarge", 1.006, ("subnet-0bb8fa82c2a7177b3", "subnet-02deacfa16bdaa4f4", "subnet-0eb3ca4bf5ca98f24")),
+    ("g5.2xlarge", 1.212, ("subnet-0bb8fa82c2a7177b3", "subnet-02deacfa16bdaa4f4", "subnet-0eb3ca4bf5ca98f24")),
+)
 SSH_USER = "ubuntu"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -157,6 +163,8 @@ def main(argv: list[str] | None = None) -> int:
     key_created = False
     t_launch = None
     ssh_proc = None
+    allocated_instance_type = INSTANCE_TYPE
+    allocated_hourly_usd = HOURLY_USD
 
     def ssh_args():
         return ["-i", str(key_path), "-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={known_hosts}", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes"]
@@ -187,18 +195,37 @@ def main(argv: list[str] | None = None) -> int:
         root_dev = ami_info["RootDeviceName"]
         ami_vol_sz = max(75, int(ami_info["BlockDeviceMappings"][0]["Ebs"]["VolumeSize"]))
 
-        run_resp = ec2.run_instances(
-            ImageId=AMI_ID,
-            InstanceType=INSTANCE_TYPE,
-            MinCount=1, MaxCount=1,
-            KeyName=key_name,
-            InstanceInitiatedShutdownBehavior="terminate",
-            MetadataOptions={"HttpTokens": "required", "HttpPutResponseHopLimit": 1},
-            NetworkInterfaces=[{"DeviceIndex": 0, "SubnetId": SUBNET_ID, "Groups": [sg_id], "AssociatePublicIpAddress": True}],
-            BlockDeviceMappings=[{"DeviceName": root_dev, "Ebs": {"VolumeSize": ami_vol_sz, "VolumeType": "gp3", "DeleteOnTermination": True}}],
-            UserData=base64.b64encode(f"#!/bin/bash\nshutdown -h +{args.minutes}\n".encode("ascii")).decode("ascii"),
-            TagSpecifications=[{"ResourceType": "instance", "Tags": [{"Key": "Name", "Value": run_id}, {"Key": "HelmRunId", "Value": run_id}]}],
-        )
+        run_resp = None
+        last_cap_exc = None
+        for itype, ihourly, subnets in GPU_FALLBACK_CANDIDATES:
+            for subnet_id in subnets:
+                try:
+                    run_resp = ec2.run_instances(
+                        ImageId=AMI_ID,
+                        InstanceType=itype,
+                        MinCount=1, MaxCount=1,
+                        KeyName=key_name,
+                        InstanceInitiatedShutdownBehavior="terminate",
+                        MetadataOptions={"HttpTokens": "required", "HttpPutResponseHopLimit": 1},
+                        NetworkInterfaces=[{"DeviceIndex": 0, "SubnetId": subnet_id, "Groups": [sg_id], "AssociatePublicIpAddress": True}],
+                        BlockDeviceMappings=[{"DeviceName": root_dev, "Ebs": {"VolumeSize": ami_vol_sz, "VolumeType": "gp3", "DeleteOnTermination": True}}],
+                        UserData=base64.b64encode(f"#!/bin/bash\nshutdown -h +{args.minutes}\n".encode("ascii")).decode("ascii"),
+                        TagSpecifications=[{"ResourceType": "instance", "Tags": [{"Key": "Name", "Value": run_id}, {"Key": "HelmRunId", "Value": run_id}]}],
+                    )
+                    allocated_instance_type = itype
+                    allocated_hourly_usd = ihourly
+                    print(f"[{run_id}] Allocated {allocated_instance_type} (${allocated_hourly_usd}/hr) in subnet {subnet_id}", flush=True)
+                    break
+                except Exception as exc:
+                    if any(code in str(exc) for code in ("InsufficientInstanceCapacity", "Unsupported")):
+                        print(f"[{run_id}] {itype} unavailable in {subnet_id} ({type(exc).__name__}); trying next...", flush=True)
+                        last_cap_exc = exc
+                        continue
+                    raise
+            if run_resp is not None:
+                break
+        if run_resp is None:
+            raise last_cap_exc
         t_launch = time.time()
         instance_id = run_resp["Instances"][0]["InstanceId"]
 
@@ -217,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
                     raise
                 time.sleep(5)
 
-        print(f"[{run_id}] Booting {INSTANCE_TYPE} {instance_id} (failsafe {args.minutes}m -> at({fire_at}))...")
+        print(f"[{run_id}] Booting {allocated_instance_type} {instance_id} (failsafe {args.minutes}m -> at({fire_at}))...")
         ec2.get_waiter("instance_running").wait(InstanceIds=[instance_id])
         desc = ec2.describe_instances(InstanceIds=[instance_id])["Reservations"][0]["Instances"][0]
         pub_ip = desc["PublicIpAddress"]
@@ -325,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
                 pass
         if t_launch:
             ws = time.time() - t_launch
-            print(f"[{run_id}] Session closed in {ws:.1f}s (~${(ws/3600)*HOURLY_USD:.4f}). AWS residue cleaned ($0.00/mo).")
+            print(f"[{run_id}] Session closed in {ws:.1f}s (~${(ws/3600)*allocated_hourly_usd:.4f}). AWS residue cleaned ($0.00/mo).")
         for pem in stage.rglob("*.pem"):
             subprocess.run(["icacls", str(pem), "/grant", f"{os.environ.get('USERNAME', 'wakil')}:F"], check=False, capture_output=True)
         shutil.rmtree(stage, ignore_errors=True)

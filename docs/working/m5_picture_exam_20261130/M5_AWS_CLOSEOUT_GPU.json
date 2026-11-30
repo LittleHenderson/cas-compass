@@ -1,0 +1,12 @@
+{
+  "schema": "helm-m5-aws-closeout/1",
+  "run_id": "helm-m5-gpu-20261130T163926Z",
+  "region": "us-west-2",
+  "instance_id": "i-0b738ea8f74787e10",
+  "instance_type": "g4dn.xlarge",
+  "hourly_usd": 0.526,
+  "wall_seconds": 551.48,
+  "modeled_usd": 0.080577,
+  "exit_code": 0,
+  "zero_residue_verified": true
+}

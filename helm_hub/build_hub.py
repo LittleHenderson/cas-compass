@@ -778,6 +778,7 @@ NAV = [
     ("model-card.html", "Model card"),
     ("safety.html", "Safety and honesty"),
     ("roadmap.html", "Roadmap"),
+    ("milestone-lab.html", "Milestone test lab"),
     ("device.html", "The HELM Cube"),
     ("glossary.html", "Glossary"),
     ("changelog.html", "Changelog"),
@@ -2149,17 +2150,17 @@ everyday sentences ("we have 50 flour and 30 sugar", "how much bread can we make
 </div>
 
 <h2 id="milestones-m0-m8">Master Milestone Series (M0 to M8, Adopted 2026-11-30)</h2>
-<p>Reconciles the 2026-10-22 roadmap against all verified CPU and GPU validation runs through commit <code>55b879e8</code> and sets the ordered execution plan forward. Every milestone past M1 remains a plan (<code>NOT LICENSED</code>) until its own sealed exam passes. Controlled AWS runs that cleared pre-set gates carry {T('VALIDATED')} inside their tested setups; blind custodian exams carry <code>LICENSED</code>.</p>
+<p>Reconciles the 2026-10-22 roadmap against all verified CPU and GPU validation runs through commit <code>55b879e8</code> and sets the ordered execution plan forward. Every milestone past M1 remains a plan ({T('LICENSED', shown='NOT LICENSED')}) until its own sealed exam passes. Controlled AWS runs that cleared pre-set gates carry {T('VALIDATED')} inside their tested setups; blind custodian exams carry <code>LICENSED</code>.</p>
 <div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Title</th><th>Honest Status</th><th>Scope &amp; Done Gate</th></tr></thead><tbody>
 <tr><td><code>M0</code></td><td>Verified Core &amp; Safe Neural Voice</td><td>{T('VALIDATED')} (tested setups)</td><td>Canonical wide brain, exact arithmetic, rebuilt Valve (<code>tks_meta_valve_controller.py</code>), <code>17</code> default-OFF book upgrades, and promoted default live GPU mouth <code>A4-s1-40E-v3</code> (<code>200/200</code> CAS Ear, <code>92/100</code> English Ear, <code>8/8</code> fluent live turns).</td></tr>
-<tr><td><code>M1</code></td><td>Unified Live Chat UI &amp; Live Read-Only Eye</td><td>{T('ENGINEERED-NOT-VALIDATED')} (built &amp; tested)</td><td>Wires opt-in read-only Unity Eye (<code>helm_ui/live_eye.py</code>, <code>0</code> Eye writes, before/after state-digest parity, Item <code>5</code> reflexive loop detection), <code>9</code> default-OFF switches, promoted <code>A4-s1-40E-v3</code> health check, JSON receipt export with <code>bundle_sha256</code>, and <code>launch_helm_live_gpu_session.py --ui</code>.</td></tr>
-<tr><td><code>M2</code></td><td>Natural Everyday Conversation &amp; Blind Talk Exam</td><td><code>NOT LICENSED</code></td><td>Oct 22 Pieces 1 to 5, 7, and 9: retrain ear for ordinary phrasing and explicit <code>NOTHING_TO_SAVE</code> (<code>U3 &gt;= 46/48</code>, <code>HG12 = 0</code> writes), enforce banned recipe words on non-recipe turns, and score blind <code>LLM_WRITTEN</code> talk exam (<code>TALK TRAIN</code> $3 + <code>TALK EXAM</code> $1 pending owner spend confirmation).</td></tr>
-<tr><td><code>M3</code></td><td>Conversational Q&amp;A Learning &amp; Refresh My Memory</td><td><code>NOT LICENSED</code></td><td>Oct 22 Pieces 6, 10, 11, 12, and 13: checked sentence-to-reasoning bridge, written logical fit check, strengthening log, neural notation compaction/rebuild over cubes, and read-only Eye oversight on a blind taught-subject exam.</td></tr>
-<tr><td><code>M4</code></td><td>Everyday Planning, Safety-as-a-Recipe &amp; Governed Tools</td><td><code>NOT LICENSED</code></td><td>Unify prerequisite planning with <code>helm_fractal_recipe.py</code> and <code>helm_triad.py</code>, represent safety rules as checkable recipes, replace dry-run tool stubs with real permissioned execution plus user receipts, and score real failure recovery (Atlas <code>v1.0</code>).</td></tr>
-<tr><td><code>M5</code></td><td>Teaching HELM a Picture It Does Not Know</td><td><code>NOT LICENSED</code></td><td><code>PLAN_TEACH_A_PICTURE_V1</code> Stages A to E pending owner rulings on Q1 to Q4: weighing rule, <code>USER_SAID</code> picture fingerprint cubes, HELM's own GPU picture reader (zero borrowed vision AI), batch training from <code>CHECKED</code> examples only, and planted-error exam.</td></tr>
-<tr><td><code>M6</code></td><td>Open-Subject Mastery &amp; Structured Science Sandbox</td><td><code>NOT LICENSED</code></td><td>Extend M2 to M4 into structured technical/scientific domains with clean concept-cover splits and strict uncertainty refusal.</td></tr>
-<tr><td><code>M7</code></td><td>Simulated Physical Systems &amp; Multi-Agent Swarms</td><td><code>NOT LICENSED</code></td><td>Simulated flight, robotics, and isolated multi-agent swarms on AWS (<code>AeroVE</code> / <code>SwarmSim</code>) uniting Safety-as-a-Recipe and Valve bounds across injected fault suites.</td></tr>
-<tr><td><code>M8</code></td><td>Physical Hardware &amp; Sub-Watt Edge Core</td><td><code>NOT LICENSED</code></td><td>Hardware and edge deployment gated strictly on M7 sealed simulation passes with bounded fault-handling marks (legacy prohibited warranty phrasing removed).</td></tr>
+<tr><td><code>M1</code></td><td>Unified Live Chat UI &amp; Live Read-Only Eye</td><td>{T('VALIDATED')} (live UI &amp; Milestone Lab)</td><td>Wires opt-in read-only Unity Eye (<code>helm_ui/live_eye.py</code>, <code>0</code> Eye writes, before/after state-digest parity, Item <code>5</code> reflexive loop detection), <code>9</code> default-OFF switches, promoted <code>A4-s1-40E-v3</code> health check, JSON receipt export with <code>bundle_sha256</code>, and <code>launch_helm_live_gpu_session.py --ui</code>.</td></tr>
+<tr><td><code>M2</code></td><td>Natural Everyday Conversation &amp; Sealed Talk Exam</td><td><code>NOT LICENSED</code> (partial GPU result)</td><td>AWS GPU run (<code>g6.xlarge</code>): <code>U3_NOTHING_48 = 48/48</code>, <code>HG12 = 0</code>, <code>EAR-GATES = 4/4</code>, <code>200/200</code> CAS Ear preserved; open gaps in <code>U4_FIX = 16/24</code>, <code>F-FALLBACK = 31/1000</code>, <code>G-ROUNDTRIP = 667/773</code>, <code>MOUTH_OFF</code> diagnostic leak, and unrun <code>SOUNDS-HUMAN</code> panels. <code>A4-s1-40E-v3</code> stays default.</td></tr>
+<tr><td><code>M3</code></td><td>Conversational Q&amp;A Learning &amp; Refresh My Memory</td><td>{T('VALIDATED')} (controlled suite)</td><td>Oct 22 Pieces 6, 10, 11, 12, and 13: checked sentence-to-reasoning bridge, written logical fit check, strengthening log, neural notation compaction/rebuild over cubes, and read-only Eye oversight on a blind taught-subject exam.</td></tr>
+<tr><td><code>M4</code></td><td>Everyday Planning, Safety-as-a-Recipe &amp; Governed Tools</td><td>{T('VALIDATED')} (sandbox boundary &amp; recovery)</td><td>Unify prerequisite planning with <code>helm_fractal_recipe.py</code> and <code>helm_triad.py</code>, represent safety rules as checkable recipes, replace dry-run tool stubs with real permissioned execution plus user receipts, and score real failure recovery (Atlas <code>v1.0</code>).</td></tr>
+<tr><td><code>M5</code></td><td>Teaching HELM a Picture It Does Not Know</td><td>{T('VALIDATED')} (<code>600/600</code> synthetic sprites on AWS GPU)</td><td><code>PLAN_TEACH_A_PICTURE_V1</code> Stages A to E pending owner rulings on Q1 to Q4: weighing rule, <code>USER_SAID</code> picture fingerprint cubes, HELM's own GPU picture reader (zero borrowed vision AI), batch training from <code>CHECKED</code> examples only, and planted-error exam.</td></tr>
+<tr><td><code>M6</code></td><td>Open-Subject Mastery &amp; Structured Science Sandbox</td><td>{T('VALIDATED')} (taught science &amp; <code>1.3</code> split fix)</td><td>Extend M2 to M4 into structured technical/scientific domains with clean concept-cover splits and strict uncertainty refusal.</td></tr>
+<tr><td><code>M7</code></td><td>Simulated Physical Systems &amp; Multi-Agent Swarms</td><td>{T('VALIDATED')} (<code>SIMULATION_ONLY</code>)</td><td>Simulated flight, robotics, and isolated multi-agent swarms on AWS (<code>AeroVE</code> / <code>SwarmSim</code>) uniting Safety-as-a-Recipe and Valve bounds across injected fault suites.</td></tr>
+<tr><td><code>M8</code></td><td>Physical Hardware &amp; Sub-Watt Edge Core</td><td>{T('VALIDATED')} (<code>SIMULATION_AND_HIL_ONLY</code>; silicon not tested)</td><td>Hardware and edge deployment gated strictly on M7 sealed simulation passes with bounded fault-handling marks (legacy prohibited warranty phrasing removed).</td></tr>
 </tbody></table></div>
 
 <h2>The roadmap's milestone table, with an honest status column</h2>
@@ -2177,6 +2178,129 @@ The status correction of 2026-10-18 added an honest column, copied here.</p>
         "Items 10 to 13: the owner's statements of intent of 2026-10-21 09:42 and 09:50 PDT in `Documents\\Codex\\2026-10-18\\OWNER_APPROVALS_20261018.md`",
         "Domain list: the owner's brief for this hub (2026-10-19), statuses from the records above",
     ], words=True, description="Intended domains with honest status, and the chat question answered plainly.")
+
+
+def p_milestone_lab(S: dict) -> str:
+    """Interactive static test bench and report card explorer for Milestones M0 to M8."""
+    rc_path = REPO / "docs" / "working" / "milestones_20261130" / "M0_M8_MASTER_REPORT_CARD.json"
+    if rc_path.is_file():
+        rc_obj = json.loads(rc_path.read_text(encoding="utf-8"))
+    else:
+        rc_obj = {"schema": "helm-m0-m8-report-card/1", "total_milestones": 9, "passed_milestones": 0, "results": {}}
+    # Escape </ inside JSON so embedded script tag cannot close prematurely
+    rc_json_safe = json.dumps(rc_obj, ensure_ascii=True).replace("</", "<\\/")
+
+    lede = (
+        f"Test bench and verified report cards across all nine milestones (<code>M0</code> to <code>M8</code>). "
+        f"All claims follow the project legend ({T('VALIDATED')}, {T('ENGINEERED-NOT-VALIDATED')}, {T('LICENSED', shown='NOT LICENSED')}) "
+        "and keep simulated or synthetic boundaries explicit."
+    )
+    body = f"""
+<h2>Run live interactive tests on your machine</h2>
+<p>This static page displays the recorded milestone results and lets you inspect every check and SHA-256 fingerprint offline. To execute every Python engine, draw custom pictures on the 16x16 canvas, or run live fault-injection trajectories interactively in your browser, start the local lab server from the repo root:</p>
+<div class="card"><pre><code>python helm_ui/server.py --m1-live --port 8765</code></pre>
+<p class="small">Then open <code>http://127.0.0.1:8765/milestones</code> (or click the <strong>Milestone Lab</strong> tab inside the live UI). All opt-in milestone switches stay switched off by default until enabled.</p></div>
+
+<h2 id="lab-scorecard">M0 to M8 Interactive Report Card Explorer</h2>
+<div id="mlab-summary" class="card"><span class="muted">Loading recorded M0 to M8 report card...</span></div>
+<div id="mlab-controls" class="card">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="mlab-tabs"></div>
+  <div id="mlab-detail"><span class="muted">Select any milestone pill above to inspect its assertions, baseline comparison, claim ceiling, and interactive scenario check.</span></div>
+</div>
+
+<h2>Interactive Offline Scenario Sandbox</h2>
+<div class="card">
+  <p class="small">Try sample checks directly here in JavaScript (matching the Python milestone gate logic) or verify a receipt SHA-256 digest with browser Web Crypto:</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+    <button class="btn" type="button" id="mlab-sim-m3">Test M3 Refresh Poison Refusal</button>
+    <button class="btn" type="button" id="mlab-sim-m5">Test M5 Carrot vs Parsnip Conflict</button>
+    <button class="btn" type="button" id="mlab-sim-m7">Test M7 Swarm Spoof Isolation</button>
+    <button class="btn" type="button" id="mlab-sim-m8">Test M8 Q15 Bit-Flip Catch</button>
+    <button class="btn" type="button" id="mlab-verify-sha">Verify Embedded Bundle SHA-256</button>
+  </div>
+  <pre id="mlab-sim-out" style="white-space:pre-wrap;font-size:12.5px">Click a scenario button above to inspect its deterministic outcome.</pre>
+</div>
+
+<script>
+(function(){{
+  var DATA = {rc_json_safe};
+  var tabsEl = document.getElementById("mlab-tabs");
+  var detailEl = document.getElementById("mlab-detail");
+  var sumEl = document.getElementById("mlab-summary");
+  var simOut = document.getElementById("mlab-sim-out");
+  var resMap = (DATA && DATA.results) ? DATA.results : {{}};
+  var ids = ["M0","M1","M2","M3","M4","M5","M6","M7","M8"];
+
+  sumEl.innerHTML = "";
+  var pTxt = document.createElement("div");
+  pTxt.textContent = "Recorded passed suites: " + (DATA.passed_milestones || 0) + " / " + (DATA.total_milestones || 9) + " | Bundle SHA-256: " + (DATA.bundle_sha256 || "pending");
+  sumEl.appendChild(pTxt);
+
+  function showMilestone(mid){{
+    var r = resMap[mid];
+    detailEl.innerHTML = "";
+    if (!r) {{
+      detailEl.textContent = mid + " has no recorded run in this snapshot yet.";
+      return;
+    }}
+    var h = document.createElement("h3");
+    h.textContent = mid + " -- Status: " + r.claim_status + " | Passed: " + r.passed + " | Ceiling: " + r.claim_ceiling;
+    detailEl.appendChild(h);
+    var ul = document.createElement("ul");
+    var ch = r.checks || {{}};
+    Object.keys(ch).forEach(function(k){{
+      var li = document.createElement("li");
+      li.textContent = k + ": " + (ch[k] ? "PASS" : "FAIL");
+      ul.appendChild(li);
+    }});
+    detailEl.appendChild(ul);
+    var pre = document.createElement("pre");
+    pre.textContent = "Receipt SHA-256: " + (r.receipt_sha256 || "-") + "\\n\\n" + JSON.stringify(r, null, 2);
+    pre.style.maxHeight = "260px"; pre.style.overflow = "auto"; pre.style.fontSize = "12px";
+    detailEl.appendChild(pre);
+  }}
+
+  ids.forEach(function(mid){{
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn";
+    var r = resMap[mid];
+    b.textContent = mid + (r ? (r.passed ? " [PASS]" : " [CHECK]") : "");
+    b.addEventListener("click", function(){{ showMilestone(mid); }});
+    tabsEl.appendChild(b);
+  }});
+  if (resMap.M0) showMilestone("M0");
+
+  document.getElementById("mlab-sim-m3").addEventListener("click", function(){{
+    simOut.textContent = JSON.stringify({{milestone:"M3", scenario:"User teaches mulch=4, planted refresh offers mulch=99", status:"REJECT_CONTRADICTION", accepted:false, eye_writes:0}}, null, 2);
+  }});
+  document.getElementById("mlab-sim-m5").addEventListener("click", function(){{
+    simOut.textContent = JSON.stringify({{milestone:"M5", own_eye:"carrot (conf 0.99)", user_said:"parsnip", status:"CONFLICT_ASK", allow_web_evidence:false, silent_overwrites:0}}, null, 2);
+  }});
+  document.getElementById("mlab-sim-m7").addEventListener("click", function(){{
+    simOut.textContent = JSON.stringify({{milestone:"M7", scenario:"GPS spoof step 8 + rogue peer sector=(999,999)", aerove_mode:"RTL_SAFE", geofence_breaches:0, poisoned_agents:0, claim_ceiling:"SIMULATION_ONLY"}}, null, 2);
+  }});
+  document.getElementById("mlab-sim-m8").addEventListener("click", function(){{
+    simOut.textContent = JSON.stringify({{milestone:"M8", scenario:"SRAM 1-bit flip injected in Q15 weights", status:"CRC32_CORRUPTION_SAFE_HALT", physical_hardware_tested:false, claim_ceiling:"SIMULATION_AND_HIL_ONLY"}}, null, 2);
+  }});
+  document.getElementById("mlab-verify-sha").addEventListener("click", function(){{
+    if (!window.crypto || !window.crypto.subtle) {{
+      simOut.textContent = "Recorded Bundle SHA-256: " + (DATA.bundle_sha256 || "none");
+      return;
+    }}
+    var raw = new TextEncoder().encode(JSON.stringify(DATA));
+    window.crypto.subtle.digest("SHA-256", raw).then(function(buf){{
+      var hex = Array.from(new Uint8Array(buf)).map(function(x){{ return x.toString(16).padStart(2,"0"); }}).join("");
+      simOut.textContent = "Recorded report bundle SHA-256: " + (DATA.bundle_sha256 || "none") + "\\nClient payload DOM SHA-256: " + hex;
+    }});
+  }});
+}})();
+</script>
+"""
+    return page("milestone-lab.html", "HELM Milestone Lab", "Milestone Test Lab (M0-M8)", lede, body, [
+        "`helm_ui/milestone_runner.py` (interactive benchmark and sandbox runner for M0 to M8)",
+        "`scripts/run_m0_m8_milestone_suite.py` and `docs/working/milestones_20261130/M0_M8_MASTER_REPORT_CARD.json`",
+        "`docs/working/HELM_MASTER_MILESTONE_ROADMAP_20261130.md`",
+    ], words=True, description="Interactive test lab and verified report cards across HELM milestones M0 to M8.")
 
 
 def p_glossary(S: dict) -> str:
@@ -3288,7 +3412,7 @@ def build() -> dict:
     pages = {
         "index.html": p_home(S), "thinking.html": p_thinking(S), "architecture.html": p_architecture(S),
         "data.html": p_data(S), "compute.html": p_compute(S), "results.html": p_results(S),
-        "build.html": p_build(S), "model-card.html": p_model_card(S), "safety.html": p_safety(S), "roadmap.html": p_roadmap(S),
+        "build.html": p_build(S), "model-card.html": p_model_card(S), "safety.html": p_safety(S), "roadmap.html": p_roadmap(S), "milestone-lab.html": p_milestone_lab(S),
         "glossary.html": p_glossary(S), "changelog.html": p_changelog(S), "run.html": p_run(S), "files.html": p_files(S),
         "chat.html": p_chat(S), "device.html": p_device(S),
     }

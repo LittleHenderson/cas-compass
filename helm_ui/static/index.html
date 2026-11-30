@@ -35,6 +35,7 @@
       <div class="tabs" role="tablist" aria-label="View">
         <button type="button" role="tab" class="tab on" aria-selected="true" data-view="chat">Conversation</button>
         <button type="button" role="tab" class="tab" aria-selected="false" data-view="plan">Plan a task</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-view="milestones">Milestone Lab (M0&#x2013;M8)</button>
       </div>
       <div class="view" id="viewChat">
       <div class="log" id="log" aria-live="polite">
@@ -64,6 +65,24 @@
           </form>
           <div class="chips" id="planChips"></div>
           <div id="planOut" class="plan-out" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="view" id="viewMilestones" hidden>
+        <div class="log ms-wrap">
+          <div class="ms-header">
+            <div>
+              <h1>Milestone Test Suite &amp; Interactive Sandbox (M0&#x2013;M8)</h1>
+              <p class="ms-sub">Test HELM across every milestone live on this backend, compare against cheap baselines, inspect checkable SHA-256 receipts, or try custom inputs yourself.</p>
+            </div>
+            <div class="ms-actions">
+              <button type="button" class="send" id="msRunAllBtn">Run Full M0&#x2013;M8 Suite</button>
+              <button type="button" class="btn" id="msDownloadBtn" disabled>Export Receipt JSON</button>
+            </div>
+          </div>
+          <div class="ms-strip" id="msStrip" role="tablist" aria-label="Milestones M0 to M8"></div>
+          <div class="ms-bench" id="msBench">
+            <div class="muted">Loading Milestone Lab&#x2026;</div>
+          </div>
         </div>
       </div>
     </section>
@@ -115,5 +134,6 @@
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="/static/app.js"></script>
+<script src="/static/milestone_lab.js"></script>
 </body>
 </html>

@@ -330,3 +330,33 @@ def test_m1_live_mode_flag_updates_wiring_honestly(tmp_path):
     assert any(cl["word"] == "READ ONLY LIVE" for cl in st["claims"])
     assert any(cl["word"] == "NOT WIRED" for cl in st["claims"])
     assert "✅" not in {cl["mark"] for cl in st["claims"]}
+
+
+
+def test_m0_m8_milestone_lab_endpoints_and_page(rig):
+    bridge, c, _ = rig
+    before = snapshot(bridge)
+
+    pg = c.get("/milestones")
+    assert pg.status_code == 200 and "Milestone Lab" in pg.text
+
+    cat = c.get("/api/milestones").json()
+    assert cat["ok"] is True
+    ids = [m["id"] for m in cat["catalog"]]
+    assert ids == ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]
+
+    run_all = c.post("/api/milestones/run", json={"milestone": "ALL"}).json()
+    assert run_all["ok"] is True
+    rep = run_all["report"]
+    assert rep["total_milestones"] == 9
+    for mid in ("M0", "M1", "M3", "M4", "M5", "M6", "M7", "M8"):
+        assert rep["results"][mid]["passed"] is True
+
+    assert c.post("/api/milestones/run", json={"milestone": "M99"}).status_code == 422
+
+    for item in cat["catalog"]:
+        tr = c.post("/api/milestones/try", json={"milestone": item["id"], "payload": item["presets"][0]["payload"]}).json()
+        assert tr["ok"] is True
+        assert len(tr["result"]["receipt_sha256"]) == 64
+
+    assert snapshot(bridge) == before

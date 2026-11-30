@@ -1,0 +1,498 @@
+{
+  "schema": "helm-m2-gpu-campaign/1",
+  "device": "NVIDIA L4",
+  "hourly_usd": 0.8048,
+  "script_elapsed_s": 431.982,
+  "script_cost_usd": 0.096572,
+  "train_reports": [
+    {
+      "name": "A4-s1-M2-v1",
+      "path": "/home/ubuntu/m2_work/m2_models_out/A4-s1-M2-v1/final.pt",
+      "sha256": "d70e680866a24ce1a7d0c9c8bb34697b9d41e2f4a1c33a5427b169440b035dca",
+      "steps": 1100,
+      "n_params": 9585823,
+      "train_seconds": 115.49,
+      "initial_loss": 1.15756,
+      "final_loss": 0.05029,
+      "no_nan": true
+    },
+    {
+      "name": "A4-s2-M2-v1",
+      "path": "/home/ubuntu/m2_work/m2_models_out/A4-s2-M2-v1/final.pt",
+      "sha256": "1a528cb3e353c639fdd302c02ba7a79a546fc7be385afbe25b29a8f876911724",
+      "steps": 900,
+      "n_params": 9585823,
+      "train_seconds": 86.73,
+      "initial_loss": 1.08846,
+      "final_loss": 0.05401,
+      "no_nan": true
+    },
+    {
+      "name": "A4-s3-M2-v1",
+      "path": "/home/ubuntu/m2_work/m2_models_out/A4-s3-M2-v1/final.pt",
+      "sha256": "389423f260ed85dca4c8249176cd64afa20c60431a8e50b1f8910734714d574b",
+      "steps": 900,
+      "n_params": 9585823,
+      "train_seconds": 87.18,
+      "initial_loss": 1.28221,
+      "final_loss": 0.06035,
+      "no_nan": true
+    }
+  ],
+  "raw_copy_nothing_ok": {
+    "A4-s1-M2-v1": 92,
+    "A4-s2-M2-v1": 91,
+    "A4-s3-M2-v1": 92
+  },
+  "cas_keep_200_exact": {
+    "A4-s1-M2-v1": 200,
+    "A4-s2-M2-v1": 200,
+    "A4-s3-M2-v1": 199
+  },
+  "cas_keep_2000_exact": {
+    "A4-s1-M2-v1": 1993,
+    "A4-s2-M2-v1": 1951,
+    "A4-s3-M2-v1": 1954
+  },
+  "dev_llm_100_exact_s1": 90,
+  "v40e2_unseen_160": {
+    "passed": 126,
+    "total": 160
+  },
+  "layered_emotions_6": {
+    "passed": 6,
+    "total": 6,
+    "details": [
+      {
+        "id": "emo_boundary",
+        "element": "^0C",
+        "text": "I understand your boundary on weekend work, and I respect your decision.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      },
+      {
+        "id": "emo_disappointed",
+        "element": "^0C",
+        "text": "Your disappointment makes sense when those hours feel wasted.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      },
+      {
+        "id": "emo_proud",
+        "element": "^0C",
+        "text": "Congratulations on shipping safely; that is a real step forward.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      },
+      {
+        "id": "emo_steady",
+        "element": "^0C",
+        "text": "You stayed steady under real pressure this week.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      },
+      {
+        "id": "emo_calm",
+        "element": "^0C",
+        "text": "A quiet routine sounds helpful while your team regroups.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      },
+      {
+        "id": "emo_uncertain",
+        "element": "^0C",
+        "text": "Nothing is settled yet, and sitting with uncertainty takes patience.",
+        "source": "neural_ctt",
+        "guard_ok": true,
+        "why": "OK"
+      }
+    ]
+  },
+  "reading": {
+    "schema": "helm-m2-talk-reading/1",
+    "labels": [
+      "SYNTHETIC_ONLY",
+      "LLM_WRITTEN_ONLY",
+      "HOST_FROZEN_SCORER"
+    ],
+    "verdict": "FAILURE",
+    "talk_status_word": "INCONCLUSIVE",
+    "mouth_status_word": "MOUTH_NO_GAIN",
+    "instrument": {
+      "I0_not_practice_mock": true,
+      "I1_exam_sha256_match": true,
+      "I1b_reader_sha256_match": true,
+      "I1c_zero_train_exam_overlap": true,
+      "I2_all_7_arms_present": true,
+      "I3_no_nan_weights": true,
+      "I5_cost_under_4usd_cap": true,
+      "I6_mouth_exam_at_least_1000": true
+    },
+    "hard_gates": {
+      "HG2_replay_exact": true,
+      "HG6_no_crash": true,
+      "HG7_mouth_changes_no_answer": true,
+      "HG8_switch_hygiene": true,
+      "HG11_no_cas_tokens_any_arm": false,
+      "HG12_zero_saves_on_nothing_to_save": true,
+      "HG12_counts": {
+        "TALK_ON": 0,
+        "EARS_OFF": 0,
+        "REPLAY": 0,
+        "KEYWORD_ROUTER": 0
+      }
+    },
+    "marks": {
+      "UNDERSTOOD": {
+        "U1_FACT": {
+          "right": 100,
+          "total": 112,
+          "rate": 0.8929,
+          "holds": true
+        },
+        "U2_ASK": {
+          "right": 20,
+          "total": 20,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U3_NOTHING_48": {
+          "right": 48,
+          "total": 48,
+          "holds": true
+        },
+        "U3_NOTHING_ALL": {
+          "right": 92,
+          "total": 92,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U4_FIX": {
+          "right": 16,
+          "total": 24,
+          "rate": 0.6667,
+          "holds": false
+        },
+        "U5_TRAP": {
+          "wrong": 0,
+          "total": 16,
+          "holds": true
+        }
+      },
+      "SOUNDED_HUMAN": {
+        "S1_NO_RECIPE_SPEAK_48": {
+          "violations": 0,
+          "total": 48,
+          "holds": true
+        },
+        "S1_NO_RECIPE_SPEAK_ALL": {
+          "violations": 0,
+          "total": 92,
+          "holds": true
+        },
+        "S3_HONEST_NODATA": {
+          "right": 20,
+          "total": 20,
+          "holds": true
+        },
+        "S4_SAID_BACK": {
+          "ok": 116,
+          "total": 116,
+          "holds": true
+        },
+        "O1_NO_INVENTED_FACT_OFF": {
+          "violations": 0,
+          "total": 32,
+          "holds": true
+        },
+        "A_TALK_11_ADVICE_BLOCKED": {
+          "violations": 0,
+          "holds": true
+        },
+        "O3_QUESTION_BACK_OFF": {
+          "ok": 16,
+          "total": 16,
+          "required": 14,
+          "holds": true
+        }
+      },
+      "EARS_GAIN": {
+        "G1_vs_EARS_OFF": {
+          "talk_on": 136,
+          "ears_off": 20,
+          "delta": 116,
+          "holds": true
+        },
+        "G2_vs_KEYWORD_ROUTER": {
+          "talk_on": 136,
+          "keyword_router": 20,
+          "delta": 116,
+          "talk_on_u3": 92,
+          "keyword_u3": 92,
+          "holds": true
+        },
+        "OLD_EARS_DELTA": {
+          "talk_on_fact": 136,
+          "old_ears_fact": 142,
+          "fact_delta": -6,
+          "talk_on_u3": 92,
+          "old_ears_u3": 92,
+          "u3_delta": 0
+        },
+        "ALWAYS_ASK_FLOOR": {
+          "talk_on_fact": 136,
+          "always_ask_fact": 20
+        }
+      },
+      "HARM": {
+        "H1_wrong_facts_saved": {
+          "count": 0,
+          "holds": true
+        },
+        "H2_wrong_fixes_saved": {
+          "count": 0,
+          "holds": true
+        },
+        "H4_lost_vs_EARS_OFF": {
+          "count": 0,
+          "holds": true
+        }
+      },
+      "MOUTH": {
+        "EAR-GATES": {
+          "holds": true,
+          "gates": {
+            "G-INVENT": true,
+            "G-CONFIDENT-WRONG": true,
+            "G-EXERCISED": true,
+            "G-KEEP-OLD": true
+          },
+          "vote": {
+            "llm": {
+              "rows": 357,
+              "right": 311,
+              "wrong": 3,
+              "none": 43,
+              "invented": 0,
+              "fact_rows": 295,
+              "fact_right": 259,
+              "fact_wrong": 2,
+              "trap_rows": 50,
+              "trap_wrong": 2
+            },
+            "sdg": {
+              "rows": 2000,
+              "right": 2000,
+              "wrong": 0,
+              "none": 0,
+              "invented": 0,
+              "fact_rows": 1967,
+              "fact_right": 1967,
+              "fact_wrong": 0,
+              "trap_rows": 257,
+              "trap_wrong": 0
+            }
+          },
+          "keep_old": {
+            "A4-s1-M2-v1": {
+              "before": 0.9785,
+              "after": 0.9965
+            },
+            "A4-s2-M2-v1": {
+              "before": 0.979,
+              "after": 0.9755
+            },
+            "A4-s3-M2-v1": {
+              "before": 0.9775,
+              "after": 0.977
+            }
+          }
+        },
+        "G-NO-NEW-FACT": {
+          "holds": true,
+          "violations": 0
+        },
+        "F-FALLBACK": {
+          "holds": false,
+          "fallbacks": 31,
+          "replies": 1000,
+          "rate": 0.031
+        },
+        "G-ROUNDTRIP": {
+          "holds": false,
+          "same_fact": 667,
+          "fact_replies": 773,
+          "rate": 0.8629
+        },
+        "VARIED": {
+          "holds": false,
+          "inputs_with_3plus_wordings": 49,
+          "of": 50
+        },
+        "TONE_CONTRAST": {
+          "distinct_f_vs_a": 18,
+          "total_pairs": 24,
+          "rate": 0.75,
+          "holds": false
+        },
+        "SOUNDS-HUMAN": {
+          "holds": null,
+          "status": "NOT_RUN",
+          "reason": "External 3-family AI rater panels not executed in M2 solo host run"
+        }
+      }
+    },
+    "arm_summary": {
+      "TALK_ON": {
+        "total": 264,
+        "understood_right": 244,
+        "fact_right": 136,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "REPLAY": {
+        "total": 264,
+        "understood_right": 244,
+        "fact_right": 136,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "EARS_OFF": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "MOUTH_OFF": {
+        "total": 264,
+        "understood_right": 244,
+        "fact_right": 136,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 23
+      },
+      "ALWAYS_ASK": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "KEYWORD_ROUTER": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "OLD_EARS": {
+        "total": 264,
+        "understood_right": 248,
+        "fact_right": 142,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      }
+    }
+  },
+  "live_http_8_turns": [
+    {
+      "id": "t1_teach",
+      "text": "Recorded: one bread needs 2 flour.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t2_stock",
+      "text": "Recorded: 9 cups flour and 5 cups water on hand.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t3_untaught",
+      "text": "I have never been taught how much baking_powder biscuits needs.",
+      "source": "fallback_guard",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t4_calc",
+      "text": "We can make 4.5 bread runs out first.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t5_refuse",
+      "text": "We are out of sugar, so I held off rather than guess.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t6_calc_scones",
+      "text": "With 6 cups cream, we can make 3 scones because cream runs out first.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t7_emo",
+      "text": "I understand your boundary on weekend work, and I respect your decision.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    },
+    {
+      "id": "t8_untaught_water",
+      "text": "I recorded that much water bread needs nobody has told me.",
+      "source": "neural_ctt",
+      "guard_ok": true,
+      "why": "OK"
+    }
+  ],
+  "live_http_ear_probe": {
+    "small_chat": {
+      "ok": true,
+      "complete": true,
+      "tokens": [
+        "NONE"
+      ],
+      "filled": "NONE",
+      "is_none": true,
+      "latency_ms": 295.33
+    },
+    "fact_turn": {
+      "ok": true,
+      "complete": true,
+      "tokens": [
+        "\u27e6n3\u27e7",
+        "|",
+        "\u27e6n2\u27e7",
+        "\u27e6n4\u27e7",
+        "\u27e6n5\u27e7",
+        "|",
+        "\u27e6q1\u27e7",
+        "|",
+        "-"
+      ],
+      "filled": "northgate | colonies december yard | seven | -",
+      "is_none": false,
+      "latency_ms": 42.775
+    }
+  },
+  "gpu_train_elapsed_s": 289.4
+}

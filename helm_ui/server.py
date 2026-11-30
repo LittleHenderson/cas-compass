@@ -859,6 +859,39 @@ def create_app(bridge: Optional[HelmBridge] = None):
     def post_plan(payload: Dict[str, Any] = Body(...)):
         return JSONResponse(app.state.bridge.plan(str(payload.get("text", ""))))
 
+    @app.get("/api/milestones")
+    def get_milestones():
+        from helm_ui import milestone_runner
+        latest = _read_json(milestone_runner.ROOT / "docs" / "working" / "milestones_20261130" / "M0_M8_MASTER_REPORT_CARD.json")
+        return JSONResponse({"ok": True, "catalog": milestone_runner.MILESTONE_CATALOG, "latest_report": latest})
+
+    @app.post("/api/milestones/run")
+    def post_milestones_run(payload: Dict[str, Any] = Body(...)):
+        from helm_ui import milestone_runner
+        mid = str(payload.get("milestone", "ALL")).strip().upper()
+        try:
+            if mid == "ALL":
+                return JSONResponse({"ok": True, "report": milestone_runner.run_all_milestones()})
+            return JSONResponse({"ok": True, "result": milestone_runner.run_milestone(mid)})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/milestones/try")
+    def post_milestones_try(payload: Dict[str, Any] = Body(...)):
+        from helm_ui import milestone_runner
+        mid = str(payload.get("milestone", "")).strip().upper()
+        sub = payload.get("payload") or {}
+        if not isinstance(sub, dict):
+            return JSONResponse({"ok": False, "error": "payload must be a JSON object"}, status_code=422)
+        try:
+            return JSONResponse({"ok": True, "result": milestone_runner.try_milestone(mid, sub)})
+        except (ValueError, TypeError, ArithmeticError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.get("/milestones")
+    def milestones_page():
+        return FileResponse(STATIC / "index.html")
+
     @app.get("/")
     def index():
         return FileResponse(STATIC / "index.html")

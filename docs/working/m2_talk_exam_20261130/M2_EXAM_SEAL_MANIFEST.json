@@ -1,0 +1,27 @@
+{
+  "schema": "helm-m2-exam-seal/1",
+  "labels": [
+    "SYNTHETIC_ONLY",
+    "LLM_WRITTEN_ONLY",
+    "HOST_FROZEN_SCORER"
+  ],
+  "exam_file": "M2_SEALED_TALK_EXAM.jsonl",
+  "exam_sha256": "a4a4dc9fe4527d0f3cb29aa853a942da9a2fd82796b8374a7a8098b296954d77",
+  "reader_file": "m2_frozen_talk_reader.py",
+  "reader_sha256": "a9977f5a7a75ed8c89545a25378fab2ee85cb828f666e4eb46554c5abc8a5911",
+  "counts": {
+    "total_rows": 1338,
+    "ear_talk_total": 264,
+    "ear_fact": 112,
+    "ear_fix": 24,
+    "ear_trap": 16,
+    "ear_ask_unknown": 20,
+    "ear_nothing_total": 92,
+    "ear_nothing_48": 48,
+    "ear_off_16": 16,
+    "mouth_exam": 1000,
+    "varied_inputs": 50,
+    "tone_pairs": 24
+  },
+  "overlap_vs_train_verified": 0
+}

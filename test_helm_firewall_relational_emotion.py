@@ -296,5 +296,93 @@ class TestGroup4FirewallRelationalEmotion(unittest.TestCase):
         for bad in ("certified", "guaranteed", "world-first", "court-admissible"):
             self.assertNotIn(bad, low)
 
+    def test_m2_ctt_ear_talk_and_frozen_reader_stdlib_only(self):
+        import importlib.util
+        import json
+        import os
+        import sys
+        import helm_ctt_ear
+        import helm_talk
+
+        old_ear = os.environ.pop("HELM_CTT_EAR", None)
+        old_m2 = os.environ.pop("HELM_TALK_M2", None)
+        try:
+            self.assertFalse(helm_ctt_ear.ctt_ear_on())
+            self.assertFalse(helm_ctt_ear.talk_m2_on())
+            self.assertFalse(helm_talk.talk_m2_on())
+        finally:
+            if old_ear is not None:
+                os.environ["HELM_CTT_EAR"] = old_ear
+            if old_m2 is not None:
+                os.environ["HELM_TALK_M2"] = old_m2
+
+        self.assertEqual(helm_ctt_ear.keyword_router_baseline("Hello"), "SMALL")
+        self.assertEqual(helm_ctt_ear.keyword_router_baseline("Who are you?"), "SELF")
+        self.assertEqual(helm_ctt_ear.keyword_router_baseline("We have 9 cups flour"), "FACT")
+        self.assertEqual(helm_ctt_ear.keyword_router_baseline("How much bread can we make?"), "ASK")
+        self.assertEqual(helm_ctt_ear.always_ask_baseline("Anything"), "ASK")
+
+        r_none = helm_ctt_ear.propose_ear_reading(
+            "Hey there",
+            "CLARIFY",
+            ensemble_outputs=[
+                {"complete": True, "tokens": ["NONE"], "filled": "NONE"},
+                {"complete": True, "tokens": ["NONE"], "filled": "NONE"},
+                {"complete": True, "tokens": ["NONE"], "filled": "NONE"},
+            ],
+        )
+        self.assertTrue(r_none.nothing_to_save)
+        self.assertEqual(r_none.direct_writes, 0)
+        self.assertTrue(r_none.agreed)
+
+        r_dis = helm_ctt_ear.propose_ear_reading(
+            "Text",
+            "CLARIFY",
+            ensemble_outputs=[
+                {"complete": True, "tokens": ["x"], "filled": "a | b | 1 | -"},
+                {"complete": True, "tokens": ["x"], "filled": "a | b | 2 | -"},
+                {"complete": True, "tokens": ["NONE"], "filled": "NONE"},
+            ],
+        )
+        self.assertTrue(r_dis.nothing_to_save)
+        self.assertFalse(r_dis.agreed)
+        self.assertEqual(r_dis.direct_writes, 0)
+
+        r_ok = helm_ctt_ear.propose_ear_reading(
+            "Elmbrook yard got queens from Hazelby",
+            "CLARIFY",
+            ensemble_outputs=[
+                {"complete": True, "tokens": ["x"], "filled": "elmbrook | queens yard | hazelby | -"},
+                {"complete": True, "tokens": ["x"], "filled": "elmbrook | queens yard | hazelby | -"},
+                {"complete": True, "tokens": ["x"], "filled": "elmbrook | queens yard | hazelby | -"},
+            ],
+        )
+        self.assertFalse(r_ok.nothing_to_save)
+        self.assertTrue(r_ok.agreed)
+        self.assertEqual(r_ok.votes, 3)
+        self.assertEqual(r_ok.direct_writes, 0)
+
+        ok_op, why_op = helm_talk.guard("I like that idea. What happened with idea?", "OFF", {"idea"}, set(), allow_opinions=True)
+        self.assertTrue(ok_op, why_op)
+        ok_old_op, why_old_op = helm_talk.guard("I like that idea. What happened with idea?", "OFF", {"idea"}, set(), allow_opinions=False)
+        self.assertFalse(ok_old_op)
+        self.assertEqual(why_old_op, "opinion")
+        ok_adv, why_adv = helm_talk.guard("You should take a break. How are you?", "OFF", {"break"}, set(), allow_opinions=True)
+        self.assertFalse(ok_adv)
+        self.assertIn("advice", why_adv)
+        ok_v, _ = helm_talk.verify_non_recipe_mouth_m1_m10(
+            "Thanks for telling me. What happened with Clara?", "OFF", "My neighbor Clara painted benches.", set(), allow_opinions=True
+        )
+        self.assertTrue(ok_v)
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        seal_dir = os.path.join(here, "docs", "working", "m2_talk_exam_20261130")
+        man = json.loads(open(os.path.join(seal_dir, "M2_EXAM_SEAL_MANIFEST.json"), encoding="utf-8").read())
+        self.assertEqual(man["overlap_vs_train_verified"], 0)
+        rspec = importlib.util.spec_from_file_location("m2_frozen_talk_reader_test", os.path.join(seal_dir, "m2_frozen_talk_reader.py"))
+        rmod = importlib.util.module_from_spec(rspec)
+        rspec.loader.exec_module(rmod)
+        self.assertTrue("torch" not in sys.modules and "numpy" not in sys.modules)
+
 if __name__ == "__main__":
     unittest.main()

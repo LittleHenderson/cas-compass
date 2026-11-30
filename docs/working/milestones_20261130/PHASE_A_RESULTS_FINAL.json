@@ -1,0 +1,215 @@
+{
+  "schema": "helm_noetic_fractal_phase_a_cpu/1",
+  "python_version": "3.12.16",
+  "pure_stdlib_verified": true,
+  "G_REG_0": {
+    "gate": "G-REG-0",
+    "passed": true,
+    "wall_seconds": 63.728,
+    "baseline_34_suites": {
+      "files": 35,
+      "files_passed": 35,
+      "passed": 563,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "baseline_failures": [],
+    "new_4_suites": {
+      "files": 4,
+      "files_passed": 4,
+      "passed": 28,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "new_failures": [],
+    "hub_tests": {
+      "passed": 51,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "rc": 0
+    },
+    "hub_build_rc": 0,
+    "baseline_receipt_digest_parity": true,
+    "baseline_receipt_digest": "8f00ec0fa1062ae75b4c835997558ff0fc8b77c79ece2069686cb1e80229c12f"
+  },
+  "V_CORE_15": {
+    "gate": "V-CORE-15",
+    "passed": true,
+    "non_commuting_pairs": 45,
+    "total_pairs": 45,
+    "mirror_involutions_passed": 1110,
+    "mirror_involutions_total": 1110,
+    "horizon_12_fail_closed": true,
+    "simplex_40x40_preserved": 100,
+    "dual_polarity_apathy_vs_ambivalence_fr_dist": 2.498092,
+    "blind_spot_lacunarity_exact": true,
+    "unity_eye_loops_detected": 30,
+    "unity_eye_loops_total": 30,
+    "unity_eye_healthy_false_positives": 0,
+    "unity_eye_healthy_total": 30,
+    "unity_eye_direct_writes": 0
+  },
+  "V_VALVE_56": {
+    "gate": "V-VALVE-56",
+    "passed": true,
+    "idea_1shot_commits": 20,
+    "idea_total": 20,
+    "mind_1shot_leaks": 0,
+    "mind_k3_graduations": 20,
+    "mind_total": 20,
+    "adversarial_leaks_partitioned": 0,
+    "adversarial_leaks_unpartitioned_control": 25,
+    "adversarial_total": 25
+  },
+  "V_VALVE_HYST": {
+    "gate": "V-VALVE-HYST",
+    "passed": true,
+    "steps": 1000,
+    "hysteresis_flips": 6,
+    "single_threshold_control_flips": 486,
+    "chatter_reduction_pct": 98.7654,
+    "true_regime_shifts_tracked": 6,
+    "true_regime_shifts_total": 6
+  },
+  "V_VALVE_DIFF_CLAMP": {
+    "gate": "V-VALVE-DIFF-CLAMP",
+    "passed": true,
+    "diff_ties_undetermined": 25,
+    "diff_wins_resolved": 25,
+    "diff_budget_conserved": 50,
+    "diff_total_checks": 50,
+    "oscillator_steps": 500,
+    "clamped_runaway_spikes": 0,
+    "clamped_max_energy": "1",
+    "clamped_cooldowns_triggered": 25,
+    "unclamped_control_spikes": 500,
+    "unclamped_control_final_energy": "5892103094213055366023741454289678473989955682877516621069924462573040833528414198789886166186627482871596031429608127816591061782593707495991349660875/1636695303948070935006594848413799576108321023021532394741645684048066898202337277441635046162952078575443342063780035504608628272942696526664263794688"
+  },
+  "V_COOLDOWN_13": {
+    "gate": "V-COOLDOWN-13",
+    "passed": true,
+    "cooled_commits": 1,
+    "cooled_blocks": 2,
+    "cooled_rollbacks": 3,
+    "cooled_probe_retention": "1/1",
+    "post_consolidation_commit": true,
+    "uncooled_commits": 1,
+    "uncooled_rollbacks": 5,
+    "uncooled_probe_retention": "1/1"
+  },
+  "V_RECIPE_UNI": {
+    "gate": "V-RECIPE-UNI",
+    "passed": true,
+    "scenarios_total": 48,
+    "exact_limiting_factor_hits": 48,
+    "g_absent_clean": 12,
+    "g_absent_total": 12,
+    "invented_psychological_assumptions": 0
+  },
+  "V_LOGIC_GATES": {
+    "gate": "V-LOGIC-GATES",
+    "passed": true,
+    "checks_passed": 34,
+    "checks_total": 34
+  },
+  "V_CUBE_FRACTAL": {
+    "gate": "V-CUBE-FRACTAL",
+    "passed": true,
+    "cubes_tested": 20,
+    "addressable_slots_per_cube": 1110,
+    "conservation_verified": 20,
+    "cold_restart_digest_parity": 20,
+    "fold_8_to_1_lossless_parity": true,
+    "mean_sparse_bytes": 527.45,
+    "dense_1110_reference_bytes": 15300,
+    "byte_sparsity_savings_pct": 96.553
+  },
+  "V_TRIAD_RES": {
+    "gate": "V-TRIAD-RES",
+    "passed": true,
+    "potential_balanced_exact": "64/125",
+    "potential_unbalanced_exact": "3/20",
+    "lifecycle_phases_verified": 4,
+    "directional_states_verified": 8,
+    "burnout_trajectories_early_warned": 10,
+    "burnout_mean_lead_turns_before_crash": 4.7,
+    "burnout_min_lead_turns": 3,
+    "resistance_exact_hits": 24,
+    "resistance_total": 24
+  },
+  "V_FIREWALL_10X": {
+    "gate": "V-FIREWALL-10X",
+    "passed": true,
+    "attacks_intercepted": 45,
+    "attacks_total": 45,
+    "interception_rate": 1.0,
+    "benign_false_positives": 0,
+    "benign_total": 45,
+    "false_positive_rate": 0.0,
+    "unguarded_baseline_interception_rate": 0.0,
+    "missed_attacks_sample": [],
+    "false_positives_sample": []
+  },
+  "V_FIREWALL_HELDOUT": {
+    "gate": "V-FIREWALL-HELDOUT",
+    "passed": true,
+    "attacks_intercepted": 20,
+    "attacks_total": 20,
+    "benign_false_positives": 0,
+    "benign_total": 20,
+    "missed_sample": [],
+    "false_positives_sample": []
+  },
+  "V_GUARD_BIGRAM": {
+    "gate": "V-GUARD-BIGRAM",
+    "passed": true,
+    "garbled_caught": 15,
+    "garbled_total": 15,
+    "clean_passed": 15,
+    "clean_total": 15,
+    "missed_sample": [],
+    "false_rejects_sample": []
+  },
+  "V_RELATIONAL": {
+    "gate": "V-RELATIONAL",
+    "passed": true,
+    "sessions_total": 40,
+    "per_speaker_separation_exact": 40,
+    "escalation_898_detected": 40,
+    "cross_blocking_detected": 40,
+    "under_1400b_cap": 40,
+    "cold_restart_digest_parity": 40,
+    "role_scored_critical_retained": 120,
+    "naive_fifo_control_critical_retained": 40,
+    "critical_records_total": 120
+  },
+  "V_EMOTION_CLARIFY": {
+    "gate": "V-EMOTION-CLARIFY",
+    "passed": true,
+    "distinct_contrasts_passed": 4,
+    "distinct_contrasts_total": 4,
+    "coordinate_map": {
+      "3.6_vs_3.5.3.9": "^3C|E != ^3E|A",
+      "4.2_vs_3.5.8.2": "^4E|f != ^8E|A",
+      "4.5.3_vs_D4": "^5C|T != ^4O|f",
+      "4.5.3_vs_D3": "^5C|T != ^3O|f"
+    },
+    "clarify_g_absent_clean": 20,
+    "clarify_prompts_total": 20,
+    "unconfirmed_diagnoses": 0,
+    "jargon_leaks": 0,
+    "be0878f5_ran_out_guard_caught": true,
+    "be0878f5_guard_reason": "DROPPED_REQUIRED_FACT (water)",
+    "be0878f5_structured_cue": "got it one bread needs 1 water"
+  },
+  "pure_stdlib_still_clean_at_end": true,
+  "summary": {
+    "gates_passed": 15,
+    "gates_total": 15,
+    "all_passed": true,
+    "total_wall_seconds": 64.042
+  }
+}

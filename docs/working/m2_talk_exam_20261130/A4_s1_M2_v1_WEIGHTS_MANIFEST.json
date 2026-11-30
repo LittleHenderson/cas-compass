@@ -1,0 +1,23 @@
+{
+  "A4-s1-M2-v1": {
+    "local_path": "D:\\helm-models\\A4-s1-M2-v1\\final.pt",
+    "bytes": 38381606,
+    "sha256": "d70e680866a24ce1a7d0c9c8bb34697b9d41e2f4a1c33a5427b169440b035dca",
+    "steps": 1100,
+    "n_params": 9585823
+  },
+  "A4-s2-M2-v1": {
+    "local_path": "D:\\helm-models\\A4-s2-M2-v1\\final.pt",
+    "bytes": 38381606,
+    "sha256": "1a528cb3e353c639fdd302c02ba7a79a546fc7be385afbe25b29a8f876911724",
+    "steps": 900,
+    "n_params": 9585823
+  },
+  "A4-s3-M2-v1": {
+    "local_path": "D:\\helm-models\\A4-s3-M2-v1\\final.pt",
+    "bytes": 38381606,
+    "sha256": "389423f260ed85dca4c8249176cd64afa20c60431a8e50b1f8910734714d574b",
+    "steps": 900,
+    "n_params": 9585823
+  }
+}

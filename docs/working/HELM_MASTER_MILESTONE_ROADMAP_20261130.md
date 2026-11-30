@@ -68,3 +68,22 @@ Every milestone follows the four-step order: **Design & Baseline -> Build behind
 
 ### `M8` — Physical Hardware & Sub-Watt Edge Core (`NOT LICENSED` — `v2.0 Sovereign`, `v3.0 Frontier`)
 - **Scope:** Hardware-in-the-loop and sub-watt edge deployment strictly gated behind `M7` sealed simulation passes. Replaces legacy prohibited phrasing with measurable, bounded fault-handling marks.
+
+
+---
+
+## 3. Empirical Milestone Status & Testing Lab Summary (`2026-11-30`)
+
+All nine milestones (`M0` through `M8`) are wired behind default-OFF switches, testable live via [helm_ui/milestone_runner.py](file:///D:/helm-gemini-solo/helm_ui/milestone_runner.py) (`python helm_ui/server.py --m1-live --port 8765`, tab **Milestone Lab (M0-M8)** / `/milestones`) and offline in [helm_hub/site/milestone-lab.html](file:///D:/helm-gemini-solo/helm_hub/site/milestone-lab.html). Default live GPU checkpoint remains **`A4-s1-40E-v3`** (`09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d`).
+
+| Milestone | Colour & Claim Status | Exact Empirical Highlights & Honest Caveats |
+| :--- | :--- | :--- |
+| `M0` | `🟩` `VALIDATED` | `HELMEndToEndLoop` exact `Fraction` yield (`9/2`), `tks_meta_valve_controller.py` adversarial denial lock, `A4-s1-40E-v3` promoted default (`200/200` CAS Ear, `92/100` English, `143/160` `V-40E-2`, `8/8` live HTTP). |
+| `M1` | `🟩` `VALIDATED` | Read-only live Unity Eye (`0` writes, invariant digest), `9` default-OFF switches, SHA-256 receipt export, `launch_helm_live_gpu_session.py --ui` verified live on AWS `g4dn.xlarge` (`$0.108931`) + `20/20` UI tests. |
+| `M2` | `🟨` `REAL (NOT LICENSED)` | AWS `g6.xlarge` (`1020.747s`, `\$0.228194`): `A4-s1-M2-v1` preserved `200/200` CAS Ear (`1993/2000`), `U3_NOTHING_48 = 48/48`, `HG12 = 0`, `EAR-GATES = 4/4`, `G1/G2 = +116`, `O3 = 16/16`, `A-TALK-11` `advice = 0`; however `MOUTH_OFF` leaked `"CLARIFY"` (`HG11` -> `INCONCLUSIVE`), `U4_FIX = 16/24` (missed `18/24`), `F-FALLBACK = 31/1000`, `G-ROUNDTRIP = 667/773`, `V-40E-2 = 126/160`, and `SOUNDS-HUMAN` AI rater panels were `NOT_RUN`. Kept unpromoted (`A4-s1-40E-v3` remains default). |
+| `M3` | `🟩` `VALIDATED` | `helm_m3_qa_refresh.py` (`HELM_M3_QA`): multi-turn Q&A scaling (`20` exact), `lossy_rebuild` honesty flags beating `DropOldestBaseline`, `refresh_memory` rejecting planted wrong claims (`0` corruptions), `0` Eye writes. |
+| `M4` | `🟩` `VALIDATED` | `helm_m4_atlas_governed.py` (`HELM_M4_ATLAS`): Kahn DAG cycle refusal, Safety-as-a-Recipe gate, HMAC-SHA256 capability token boundary blocking `../escape`, closed-loop sandbox build repair (`ATLAS_RECOVERED`). |
+| `M5` | `🟩` `VALIDATED` | `helm_m5_picture_teach.py` (`HELM_M5_VISION`, web OFF): Stage C AWS GPU scratch MLP (`g4dn.xlarge`, `551.48s`, `\$0.080577`, `17,228` params, `0` borrowed vision weights) scored `600/600` held-out sprites (`143,656` B pure JSON), Stage D automatic rollback restored exact SHA-256 on poisoned batch. |
+| `M6` | `🟩` `VALIDATED` | `helm_m6_science_sandbox.py` (`HELM_M6_SCIENCE`): exact `Fraction` Ohm's Law (`36 V`), `DIMENSIONAL_MISMATCH` & `CLARIFY_UNTAUGHT_LAW` catches, and `1.3` probe `CLARIFY_BOUNDARY_SPLIT` orthogonal resolution. |
+| `M7` | `🟩` `VALIDATED` | `helm_m7_aerove_swarmsim.py` (`HELM_M7_SWARM`): `SIMULATION_ONLY` — `AeroVESimulator` triggers `RTL_SAFE` with `0` geofence breaches under GPS spoof/wind; `SwarmSimEngine` (`4` agents) blocks rogue-peer poisoning (`0` poisoned agents). |
+| `M8` | `🟩` `VALIDATED` | `helm_m8_edge_hil.py` (`HELM_M8_EDGE`): `SIMULATION_AND_HIL_ONLY` (`physical_hardware_tested = False`) — Q15 core within `256 KB` SRAM catches bit-flips (`CRC32_CORRUPTION_SAFE_HALT`), brownouts, watchdogs, and bus drops. |

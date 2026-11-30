@@ -286,7 +286,7 @@ class PublicationRedactionTests(unittest.TestCase):
                     stack.enter_context(patch.object(b, "p_" + name, return_value="<p>Other renderer control</p>"))
                 b.build()
             html = {p.name: p.read_text(encoding="utf-8") for p in site.glob("*.html")}
-            self.assertEqual(len(html), 17)
+            self.assertEqual(len(html), 18)
             self.assertEqual((site / b.CUBE_ASSET_NAME).read_bytes(), drawing)
             self.assertFalse((site / "unreviewed-fixture.txt").exists())
             for canary in ("Alpha", "shortened-canary", "dictionary-canary", "i-0123456789abcdef0", "ledger-canary", "run-title-canary", str(checkout), "data-path="):
@@ -563,7 +563,7 @@ class PublicationRedactionTests(unittest.TestCase):
             stack.enter_context(patch.object(b, "UI_DEMO", repo / "not-present.html"))
             stack.enter_context(patch.object(b, "read_cube_asset", return_value=None))
             for name in ("home", "thinking", "architecture", "data", "compute", "results", "build",
-                         "model_card", "safety", "roadmap", "glossary", "changelog", "run", "files", "chat", "device"):
+                         "model_card", "safety", "roadmap", "glossary", "changelog", "run", "files", "chat", "device", "milestone_lab"):
                 stack.enter_context(patch.object(b, "p_" + name, return_value="<p>synthetic page</p>"))
             def make_destination_nonempty():
                 (out / "protected.html").write_text("synthetic hold", encoding="utf-8")
@@ -581,7 +581,7 @@ class PublicationRedactionTests(unittest.TestCase):
             with patch.object(Path, "mkdir", side_effect=AssertionError("internal mkdir")), \
                     patch.object(Path, "unlink", side_effect=AssertionError("internal unlink")):
                 result = b.build()
-            self.assertEqual(len(result["sizes"]), 16)
+            self.assertEqual(len(result["sizes"]), 17)
             self.assertTrue(all(p.read_text(encoding="utf-8") == "<p>synthetic page</p>" for p in approved.iterdir()))
             for collision_name in ("index.html", b.CUBE_ASSET_NAME):
                 collision = root / ("collision-" + collision_name)

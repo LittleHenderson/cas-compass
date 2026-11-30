@@ -1,0 +1,39 @@
+{
+  "schema": "helm-m5-gpu-results/1",
+  "device": "Tesla T4",
+  "n_params": 17228,
+  "pretrained_weights_used": false,
+  "train_examples": 4800,
+  "heldout_examples": 600,
+  "base_heldout_acc": 1.0,
+  "after_clean_batch_acc": 1.0,
+  "committed_heldout_acc": 1.0,
+  "stdlib_heldout_correct": 600,
+  "stdlib_heldout_total": 600,
+  "stdlib_heldout_acc": 1.0,
+  "weights_sha256": "f84d573d3290863d36572efb2b64481bfffd27ae21ce9606fc2de47fa5684ba1",
+  "weights_bytes": 143656,
+  "poison_probe": {
+    "after_poison_acc": 0.3883,
+    "rollback_decision": {
+      "status": "BATCH_ROLLED_BACK_REGRESSION",
+      "committed": false,
+      "rolled_back": true,
+      "before_acc": 1.0,
+      "after_acc": 0.38833335041999817,
+      "active_sha256": "f84d573d3290863d36572efb2b64481bfffd27ae21ce9606fc2de47fa5684ba1",
+      "reason": "Held-out accuracy dropped (1.0000 -> 0.3883); rolled back automatically."
+    },
+    "unconfirmed_block": {
+      "status": "BATCH_REJECTED_UNCONFIRMED",
+      "committed": false,
+      "rolled_back": true,
+      "active_sha256": "f84d573d3290863d36572efb2b64481bfffd27ae21ce9606fc2de47fa5684ba1",
+      "reason": "Refused 10 non-CHECKED training examples."
+    },
+    "weights_restored_exact": true
+  },
+  "elapsed_s": 36.703,
+  "script_cost_usd": 0.005363,
+  "claim_ceiling": "SYNTHETIC_SPRITES_ONLY"
+}

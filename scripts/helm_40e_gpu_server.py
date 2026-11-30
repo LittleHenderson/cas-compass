@@ -99,7 +99,25 @@ def make_handler(state: Mouth40EServerState):
             if not self._authorized():
                 self._send_json(401, {"ok": False, "error": "Unauthorized"})
                 return
-            if self.path.split("?", 1)[0] != "/speak":
+            path = self.path.split("?", 1)[0]
+            if path == "/ear":
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if length <= 0 or length > 262144:
+                        self._send_json(400, {"ok": False, "error": f"Invalid body length: {length}"})
+                        return
+                    body = json.loads(self.rfile.read(length).decode("utf-8"))
+                    t0 = time.perf_counter()
+                    with state.infer_lock:
+                        out_ear = state.backend.read_ear(str(body.get("text") or ""))
+                        state.requests_served += 1
+                        state.last_activity = time.time()
+                    lat_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+                    self._send_json(200, {"ok": True, **out_ear, "latency_ms": lat_ms})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                return
+            if path != "/speak":
                 self._send_json(404, {"ok": False, "error": "Not found"})
                 return
             try:

@@ -4,6 +4,17 @@ Monorepo-level log. Subprojects keep their own changelogs
 (`cas-forex/CHANGELOG.md`, `noetic-compass-scaffold/noetic-compass/CHANGELOG.md`,
 `book/CAS_PCBA_Engineer/CHANGELOG.md`). This file records cross-cutting campaign milestones.
 
+## 2026-11-30 PST (M0-M8 completion & Milestone Lab) - M2-M8 Engines, M5 Scratch Picture GPU Reader, M2 GPU Exam, and Interactive M0-M8 User Test Site
+
+- **Milestone `M2` (`helm_ctt_ear.py`, `helm_talk.py`, `scripts/aws_gpu_m2_talk_train_and_exam.py`, `docs/working/m2_talk_exam_20261130/`):**
+  - Sealed `M2_SEALED_TALK_EXAM.jsonl` (`0` overlap vs all train sets) and ran AWS `g6.xlarge` (`1020.747s`, `\$0.228194`, `zero_residue_verified=true`).
+  - Results recorded unedited (`🟨 REAL / NOT LICENSED`): `A4-s1-M2-v1` kept `200/200` CAS Ear (`1993/2000`), `U3_NOTHING_48 = 48/48`, `HG12 = 0`, `EAR-GATES = 4/4`, `G1/G2 = +116`, `O3 = 16/16`, `A-TALK-11` `advice = 0`; `MOUTH_OFF` emitted diagnostic `"CLARIFY"` (`HG11`), `U4_FIX = 16/24`, `F-FALLBACK = 31/1000`, `G-ROUNDTRIP = 667/773`, `V-40E-2 = 126/160`, and `SOUNDS-HUMAN` `NOT_RUN`. **`A4-s1-40E-v3` stays default live GPU checkpoint.**
+- **Milestones `M3`–`M8` (`helm_m3_qa_refresh.py`, `helm_m4_atlas_governed.py`, `helm_m5_picture_teach.py`, `helm_m6_science_sandbox.py`, `helm_m7_aerove_swarmsim.py`, `helm_m8_edge_hil.py`, `scripts/aws_gpu_m5_picture_reader.py`):**
+  - All 6 engines implemented behind default-OFF switches in pure Python stdlib.
+  - `M5` AWS GPU scratch training (`g4dn.xlarge`, `551.48s`, `\$0.080577`, `zero_residue_verified=true`): `17,228`-parameter MLP (`0` borrowed vision weights) scored `600/600` held-out sprites (`143,656` B JSON) and proved automatic rollback on poisoned batches; quantized weights also validated in `M8` Q15 HIL emulation (`SIMULATION_AND_HIL_ONLY`).
+- **Unified Suite & Interactive User Testing Site (`helm_ui/milestone_runner.py`, `helm_ui/static/milestone_lab.js`, `helm_hub/build_hub.py` -> `milestone-lab.html`):**
+  - Added live `/milestones` UI tab + `/api/milestones`, `/api/milestones/run`, `/api/milestones/try` endpoints (with 16x16 `M5` drawing pad & `M7` swarm trajectory canvas) and static Hub `milestone-lab.html` explorer.
+
 ## 2026-11-30 PST (M0-M8 roadmap & M1 live UI) - Master Milestone Series M0-M8 Adopted and Milestone M1 Wired in HELM UI
 
 - **Master Milestone Series (`docs/working/HELM_MASTER_MILESTONE_ROADMAP_20261130.md`, `helm_hub/build_hub.py`):**

@@ -116,14 +116,71 @@
       "wall_seconds": 158.542,
       "modeled_cost_usd": 0.007487,
       "zero_residue_verified": true
+    },
+    {
+      "phase": "M1 Live UI + A4-s1-40E-v3 AWS GPU Session (helm-sess40e-20261130T155143Z)",
+      "instance_id": "i-06eb1a6a486ec0e3f",
+      "instance_type": "g4dn.xlarge",
+      "wall_seconds": 745.5,
+      "modeled_cost_usd": 0.108931,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M2 GPU Attempt 1 (helm-m2-gpu-20261130T161601Z, trained 3x M2, failed CAS Automaton bug)",
+      "instance_id": "i-08bf86e39d52c4d4b",
+      "instance_type": "g4dn.xlarge",
+      "wall_seconds": 1180.631,
+      "modeled_cost_usd": 0.172503,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M2 GPU Attempt 2 (helm-m2-gpu-20261130T163516Z, trained 3x M2 + CAS eval, failed vocab_m.detokenize)",
+      "instance_id": "i-03bb19c3e66e630e2",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 943.794,
+      "modeled_cost_usd": 0.21099,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M5 GPU Scratch Picture Reader Stage C/D (helm-m5-gpu-20261130T163926Z, 600/600 held-out)",
+      "instance_id": "i-0b738ea8f74787e10",
+      "instance_type": "g4dn.xlarge",
+      "wall_seconds": 551.48,
+      "modeled_cost_usd": 0.080577,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M2 GPU Run 3 (helm-m2-gpu-20261130T164948Z, 3x M2 trained + 7-arm frozen exam + 1000 mouth exam)",
+      "instance_id": "i-0608a31264ee6ad19",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 1020.747,
+      "modeled_cost_usd": 0.228194,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M0-M8 Full CPU Run 1 (helm-m0m8-cpu-20261130T170958Z, 35/35 baseline + 14/15 Phase A, failed test_build_hub page-count 2/51 before fix)",
+      "instance_id": "i-070223cc5fc41efd4",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 123.0,
+      "modeled_cost_usd": 0.005808,
+      "zero_residue_verified": true
+    },
+    {
+      "phase": "M0-M8 Full CPU Run 2 Final (helm-m0m8-cpu-20261130T172111Z, 15/15 Phase A + 35/35 baseline + 34/35 M0-M8/UI/Pin + 51/51 Hub + 7/7 Hub build)",
+      "instance_id": "i-05544fc7393a0c6d5",
+      "instance_type": "c6i.xlarge",
+      "wall_seconds": 163.543,
+      "modeled_cost_usd": 0.007723,
+      "zero_residue_verified": true
     }
   ],
-  "total_modeled_cost_usd": 1.170118,
+  "total_modeled_cost_usd": 1.984844,
   "remaining_instances_all_regions": 0,
   "remaining_volumes_all_regions": 0,
   "remaining_security_groups": 0,
   "remaining_key_pairs": 0,
   "remaining_iam_roles": 0,
   "remaining_eventbridge_schedules": 0,
-  "ongoing_monthly_usd": 0.0
+  "ongoing_monthly_usd": 0.0,
+  "total_runs": 21
 }

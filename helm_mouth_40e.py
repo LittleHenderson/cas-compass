@@ -262,6 +262,14 @@ def _required_fact_tokens(receipt: Dict[str, Any], fallback_text: str = "") -> L
         if isinstance(mi, str):
             _push_req(reqs, mi)
 
+    if fallback_text:
+        m_unt = re.search(r"never been taught\s+([^.,!?]+)", fallback_text, re.I)
+        if m_unt:
+            for part in re.split(r"\s*(?:,|\band\b)\s*", m_unt.group(1)):
+                tok = part.strip().lower()
+                if tok and tok not in SMALL_WORDS and tok not in UNIT_WORDS:
+                    _push_req(reqs, tok)
+
     ein = rec.get("english_in") or {}
     if isinstance(ein, dict):
         top = ein.get("topic") or {}

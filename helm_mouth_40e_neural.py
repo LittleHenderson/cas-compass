@@ -140,6 +140,11 @@ def build_neural_cue(
             prod = str(top.get("name") or rr.get("product") or "").strip().lower()
             if abs_names and prod:
                 structured_cue = f"we are out of {' and '.join(abs_names)} so i held off on {prod} rather than guess"
+            else:
+                m_unt = re.search(r"never been taught\s+([^.,!?]+)", fallback_text or "", re.I)
+                if m_unt:
+                    unt_items = m_unt.group(1).strip().lower()
+                    structured_cue = f"i do not know how much {unt_items} to use yet so please teach me"
 
     base_str = (structured_cue or fallback_text or user_text or "").strip()
     # Expand common English contractions before word tokenization so fragments like "ve" or "re" never leak
@@ -348,29 +353,68 @@ class CTTNeuralMouthBackend:
             self._sep,
         ] + self.vm.english_ids(cue)
 
-        auto = _CachedMouthAutomaton(self.base_auto, self.vm, cue, self._mouth_lock)
-        seed_hex = hashlib.sha256(f"{cue}|{coord.element_code}|{coord.register}|{situation}".encode("utf-8")).hexdigest()[:8]
-        seed = int(seed_hex, 16)
+        from helm_mouth_40e import verify_mouth_40e_output  # noqa: WPS433
 
+        seed_hex = hashlib.sha256(f"{cue}|{coord.element_code}|{coord.register}|{situation}".encode("utf-8")).hexdigest()[:8]
+        base_seed = int(seed_hex, 16)
+        first_txt = ""
+        for attempt in range(4):
+            auto = _CachedMouthAutomaton(self.base_auto, self.vm, cue, self._mouth_lock)
+            with self._torch.no_grad():
+                res = self._mouth_sample.sample_locked(
+                    self.net,
+                    [src_ids],
+                    [auto],
+                    self.vm.tokens,
+                    self.vm.id,
+                    self.device,
+                    [base_seed + attempt],
+                    top_p=self.top_p if attempt < 3 else 0.0,
+                    max_len=64,
+                )
+            r0 = res[0]
+            if not r0.get("complete"):
+                continue
+            txt = self._vocab_m.detokenize(r0["tokens"], names_map or {}).strip()
+            txt = re.sub(r"(\d)\.\s+(\d)", r"\1.\2", txt)
+            txt = re.sub(r"(\d)\s*/\s*(\d)", r"\1/\2", txt)
+            if not first_txt:
+                first_txt = txt
+            if not fallback_text:
+                return txt
+            ok_g, _ = verify_mouth_40e_output(txt, fallback_text=fallback_text, receipt=receipt, user_text=user_text)
+            if ok_g:
+                return txt
+        return first_txt
+
+    def read_ear(self, text: str, max_len: int = 48) -> Dict[str, Any]:
+        """Run Direction [B] constrained CAS-token Ear inference cleanly inside the model worker."""
+        from cube_task import target as cube_target  # noqa: WPS433
+        from helm_cas_translator import model as ctt_model  # noqa: WPS433
+
+        src_ids = self.vm.base.encode_source(cube_target.DIRECTION, str(text or ""), [])[0]
+        auto = cube_target.automaton_for(str(text or ""))
         with self._torch.no_grad():
-            res = self._mouth_sample.sample_locked(
+            res = ctt_model.greedy_locked(
                 self.net,
                 [src_ids],
                 [auto],
                 self.vm.tokens,
                 self.vm.id,
                 self.device,
-                [seed],
-                top_p=self.top_p,
-                max_len=64,
+                max_len=max_len,
             )
         r0 = res[0]
-        if not r0.get("complete"):
-            return ""
-        txt = self._vocab_m.detokenize(r0["tokens"], names_map or {}).strip()
-        txt = re.sub(r"(\d)\.\s+(\d)", r"\1.\2", txt)
-        txt = re.sub(r"(\d)\s*/\s*(\d)", r"\1/\2", txt)
-        return txt
+        toks = list(r0.get("tokens") or [])
+        complete = bool(r0.get("complete"))
+        filled = cube_target.fill(toks, str(text or "")) if (complete and toks) else None
+        is_none = (filled == cube_target.NONE) or (toks == [cube_target.NONE])
+        return {
+            "complete": complete,
+            "tokens": toks,
+            "filled": filled,
+            "is_none": is_none,
+        }
 
     def __call__(
         self,

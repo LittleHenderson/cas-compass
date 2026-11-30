@@ -1,0 +1,16 @@
+{
+  "schema": "helm-m2-aws-closeout/1",
+  "run_id": "helm-m2-gpu-20261130T164948Z",
+  "region": "us-west-2",
+  "instance_id": "i-0608a31264ee6ad19",
+  "instance_type": "g6.xlarge",
+  "hourly_usd": 0.8048,
+  "wall_seconds": 1020.747,
+  "modeled_usd": 0.228194,
+  "exit_code": 0,
+  "remaining_instances": [],
+  "remaining_volumes": [],
+  "remaining_sgs": [],
+  "remaining_schedules": [],
+  "zero_residue_verified": true
+}

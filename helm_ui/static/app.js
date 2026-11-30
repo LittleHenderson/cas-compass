@@ -651,7 +651,7 @@
     t.addEventListener("click", function () {
       var v = t.getAttribute("data-view");
       document.querySelectorAll(".tab").forEach(function (o) { var on = o === t; o.classList.toggle("on", on); o.setAttribute("aria-selected", on ? "true" : "false"); });
-      $("viewChat").hidden = v !== "chat"; $("viewPlan").hidden = v !== "plan";
+      $("viewChat").hidden = v !== "chat"; $("viewPlan").hidden = v !== "plan"; var _vm = $("viewMilestones"); if (_vm) _vm.hidden = v !== "milestones";
       (v === "chat" ? $("input") : $("planInput")).focus();
     });
   });
@@ -824,6 +824,9 @@
   if (/[?&]records=1/.test(window.location.search) || storeGet("helm-records") === "1") $("recToggle").click();
   renderPlanChips();
   var qPlan = /[?&]plan=([^&]*)/.exec(window.location.search);
+  if (window.location.pathname === "/milestones" || /[?&]view=milestones/.test(window.location.search)) {
+    var _tm = document.querySelector('.tab[data-view="milestones"]'); if (_tm) _tm.click();
+  }
   if (/[?&]view=plan/.test(window.location.search)) {
     document.querySelector('.tab[data-view="plan"]').click();
     if (qPlan) { $("planInput").value = decodeURIComponent(qPlan[1].replace(/\+/g, " ")); doPlan(); }
