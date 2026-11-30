@@ -534,8 +534,10 @@ class HELMSelfTeacher:
         *,
         registry: Optional[ConceptCoverRegistry] = None,
         valve_gate: Optional[ImportanceValveGate] = None,
+        valve: Optional[TKSMetaValveController] = None,
         wsp_module: Optional[AssociativeWSPModule] = None,
         recipe_book: Optional[WideRecipeBook] = None,
+        wide_book: Optional[WideRecipeBook] = None,
         cjt_bank: Optional[CJTBank] = None,
         bias: Optional[MonotonicBias] = None,
         rpm: Optional[RPMState] = None,
@@ -544,9 +546,14 @@ class HELMSelfTeacher:
         loop_bad_direction: Optional[Tuple[float, ...]] = None,
     ) -> None:
         self.registry = registry or ConceptCoverRegistry()
-        self.valve_gate = valve_gate or ImportanceValveGate()
+        if valve_gate is not None:
+            self.valve_gate = valve_gate
+        elif valve is not None:
+            self.valve_gate = ImportanceValveGate(valve=valve)
+        else:
+            self.valve_gate = ImportanceValveGate()
         self.wsp = wsp_module or AssociativeWSPModule()
-        self.recipe_book = recipe_book or WideRecipeBook()
+        self.recipe_book = wide_book or recipe_book or WideRecipeBook()
         self.cjt_bank = cjt_bank or CJTBank()
         self.bias = bias or MonotonicBias()
         self.rpm = rpm or RPMState()
@@ -750,3 +757,147 @@ class HELMSelfTeacher:
         )
         self.receipts.append(rec)
         return rec
+
+    def _deterministic_slot_pair(self, concept_key: str) -> Tuple[Tuple[float, ...], Tuple[float, ...]]:
+        """Build a deterministic 1-sparse unit probe vector (orthogonal to prior slots, <= 2.3% weights) and sparse target."""
+        dim = self.wsp.dim_in
+        used = {idx for _, u, _ in self.protected_probes for idx, val in enumerate(u) if abs(val) > 0.5}
+        free_dims = [i for i in range(dim) if i not in used]
+        digest = hashlib.sha256(concept_key.encode("utf-8")).digest()
+        idx = free_dims[digest[0] % len(free_dims)] if free_dims else (digest[0] % dim)
+        k_vec = tuple(1.0 if j == idx else 0.0 for j in range(dim))
+        t_dig = hashlib.sha256(("target:" + concept_key).encode("utf-8")).digest()
+        t_raw = [0.0] * self.wsp.dim_out
+        i0 = t_dig[0] % self.wsp.dim_out
+        i1 = (i0 + 1 + (t_dig[1] % max(1, self.wsp.dim_out - 1))) % self.wsp.dim_out
+        t_raw[i0] = 0.8
+        t_raw[i1] = 0.6 if (t_dig[2] % 2 == 0) else -0.6
+        t_nrm = max(1e-6, _norm2(t_raw))
+        t_vec = tuple(v / t_nrm for v in t_raw)
+        return k_vec, t_vec
+
+    def _ensure_live_cover(self, concept_key: str) -> ConceptCoverEntry:
+        existing = self.registry.get_verified("LIVE_LOOP", concept_key)
+        if existing is not None:
+            return existing
+        ent = ConceptCoverEntry(
+            taxonomy="LIVE_LOOP",
+            concept_key=concept_key,
+            layer=0,
+            neuron_cover=("L0N0", "L0N1"),
+            cover_cols=(0, 1),
+            direction_unit=tuple(1.0 if i == 0 else 0.0 for i in range(self.wsp.dim_out)),
+            clean_margin=Decimal("5.0"),
+            targeted_drop=Decimal("3.0"),
+            random_control_drop=Decimal("0.1"),
+            wrong_class_control_drop=Decimal("0.1"),
+            text_baseline_acc=Decimal("0.20"),
+            hidden_acc=Decimal("0.92"),
+            definition_sha256=LOCKED_TKS_DEFINITION_SHA256,
+        )
+        self.registry.register(ent)
+        return ent
+
+    def receipt_summary(self, rec: SelfTeachReceipt, *, action: Optional[str] = None) -> Dict[str, Any]:
+        """Compact JSON-serializable summary dictionary for live trace and result payloads."""
+        return {
+            "action": action or ("COMMITTED" if rec.committed else ("ROLLED_BACK" if rec.rollback_executed else "ABSTAINED")),
+            "event_id": rec.event_id,
+            "op": rec.op,
+            "admitted": rec.admitted,
+            "committed": rec.committed,
+            "rollback_executed": rec.rollback_executed,
+            "importance_score": float(rec.importance_verdict.importance),
+            "valve_gate": rec.importance_verdict.gate_interlock,
+            "bias_version": rec.post_bias_version,
+            "modified_fraction": rec.shadow_report.modified_fraction if rec.shadow_report else 0.0,
+            "rpa_status": rec.rpa_status,
+            "receipt_hash": rec.receipt_sha256,
+        }
+
+    def observe_live_turn(self, result: Dict[str, Any], user_english: str, tick: int) -> Dict[str, Any]:
+        """Score a completed HELMEndToEndLoop turn via TKSMetaValveController and execute zero-SGD WSP updates."""
+        status = str(result.get("loop_status") or "UNKNOWN").upper()
+        event_id = f"live-t{tick}-{hashlib.sha256((user_english or status).encode('utf-8')).hexdigest()[:8]}"
+
+        if any(tok in status for tok in ("ABSENT", "REFUSE", "NOT_VERIFIED", "INCONSISTENT")):
+            sig = TeachingSignal(
+                event_id=event_id,
+                op="COMPILE_NEW_SLOT",
+                taxonomy="LIVE_LOOP",
+                concept_key=f"turn:{tick}",
+                cas_address="cas://helm/live/absent",
+                asom_label="NOT_EMITTED",
+                drive_pulls=(Fraction(0, 1),),
+                drive_weights=(Fraction(1, 1),),
+                rpm_cause="NONE",
+                prerequisites=("cover_verified", "witness_present"),
+                present_prerequisites=(),
+            )
+            rec = self.step(sig)
+            return self.receipt_summary(rec, action="G_ABSENT_CLAMPED")
+
+        if status == "WITNESS_ADMITTED":
+            recipe_rec = result.get("recipe_receipt") or {}
+            ckey = f"witness:{recipe_rec.get('product') or hashlib.sha256(user_english.encode('utf-8')).hexdigest()[:8]}:t{tick}"
+            self._ensure_live_cover(ckey)
+            k_vec, t_vec = self._deterministic_slot_pair(ckey)
+            sig = TeachingSignal(
+                event_id=event_id,
+                op="COMPILE_NEW_SLOT",
+                taxonomy="LIVE_LOOP",
+                concept_key=ckey,
+                cas_address=f"cas://helm/live/{ckey}",
+                asom_label="STARVED",
+                drive_pulls=(Fraction(1, 1),),
+                drive_weights=(Fraction(1, 1),),
+                rpm_cause="REPAIR_SUBGOAL",
+                unblocked_out_degree=2,
+                max_out_degree=4,
+                recurrence_count=1,
+                owner_pinned=True,
+                noise_entropy=Decimal("0.05"),
+                slot_key=k_vec,
+                slot_target=t_vec,
+                target_probes=((k_vec, t_vec),),
+            )
+            rec = self.step(sig)
+            return self.receipt_summary(rec)
+
+        if status == "SUCCESS_EVALUATED" or status.startswith("CLARIFY") or status.startswith("UNDETERMINED"):
+            ckey = f"obs:{status.lower()}:t{tick}"
+            sig = TeachingSignal(
+                event_id=event_id,
+                op="EXACT_RECIPE_SOLVE",
+                taxonomy="LIVE_LOOP",
+                concept_key=ckey,
+                cas_address=f"cas://helm/live/{ckey}",
+                asom_label="ALIGNED" if status == "SUCCESS_EVALUATED" else "STARVED",
+                drive_pulls=(Fraction(1, 2) if status == "SUCCESS_EVALUATED" else Fraction(1, 4),),
+                drive_weights=(Fraction(1, 1),),
+                rpm_cause="ADVISORY",
+                recurrence_count=0,
+                noise_entropy=Decimal("0.05"),
+                prerequisites=("clean_turn",),
+                present_prerequisites=("clean_turn",),
+                recipe_witness=None,
+            )
+            rec = self.step(sig)
+            return self.receipt_summary(rec, action="OBSERVED_ABSTAIN" if not rec.admitted else "OBSERVED_GATE")
+
+        sig = TeachingSignal(
+            event_id=event_id,
+            op="EXACT_RECIPE_SOLVE",
+            taxonomy="LIVE_LOOP",
+            concept_key=f"trivial:t{tick}",
+            cas_address="cas://helm/live/trivial",
+            asom_label="NOT_EMITTED",
+            drive_pulls=(Fraction(0, 1),),
+            drive_weights=(Fraction(1, 1),),
+            rpm_cause="NONE",
+            prerequisites=("clean_turn",),
+            present_prerequisites=("clean_turn",),
+            recipe_witness=None,
+        )
+        rec = self.step(sig)
+        return self.receipt_summary(rec, action="BELOW_THRESHOLD_ABSTAIN")

@@ -107,6 +107,86 @@ def compact_on(value: Optional[bool] = None) -> bool:
     return raw in {"1", "ON", "TRUE", "YES"}
 
 
+def role_scored_on(value: Optional[bool] = None) -> bool:
+    """MIRIX-2.0 switch HELM_MEMORY_ROLE_SCORED = 1 / ON / TRUE / YES; strictly OFF by default."""
+    if value is not None:
+        return bool(value)
+    raw = (os.environ.get("HELM_MEMORY_ROLE_SCORED") or "").strip().upper()
+    return raw in {"1", "ON", "TRUE", "YES"}
+
+
+class RoleLinkedScoredCapStore:
+    """MIRIX-2.0 composite-(target, kind, role, ts) store under an exact serialized byte budget."""
+
+    IMPORTANCE_WEIGHT = {"critical": 1.0, "witness": 0.95, "fact": 0.90, "clarify": 0.55, "chitchat": 0.10}
+
+    def __init__(self, max_bytes: int = 1400) -> None:
+        self.max_bytes = int(max_bytes)
+        self._records: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
+        self._seq = 0
+
+    def add(self, target: str, kind: str, role: str, ts: str, text: str,
+            importance: float = 0.5, turn_id: Optional[int] = None) -> Tuple[str, str, str, str]:
+        self._seq += 1
+        key = (str(target), str(kind), str(role), str(ts))
+        self._records[key] = {
+            "target": key[0],
+            "kind": key[1],
+            "role": key[2],
+            "ts": key[3],
+            "text": str(text),
+            "importance": float(importance),
+            "turn_id": turn_id,
+            "seq": self._seq,
+        }
+        self._enforce_cap()
+        return key
+
+    def total_bytes(self) -> int:
+        payload = json.dumps(list(self._records.values()), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return len(payload.encode("utf-8"))
+
+    def _enforce_cap(self) -> None:
+        while self._records and self.total_bytes() > self.max_bytes:
+            victim_key = min(
+                self._records.keys(),
+                key=lambda k: (float(self._records[k]["importance"]), int(self._records[k]["seq"])),
+            )
+            del self._records[victim_key]
+
+    def items(self) -> List[Dict[str, Any]]:
+        return sorted(self._records.values(), key=lambda r: int(r["seq"]))
+
+    def query(self, target: Optional[str] = None, role: Optional[str] = None) -> List[Dict[str, Any]]:
+        out = []
+        for rec in self.items():
+            if target is not None and rec["target"] != target:
+                continue
+            if role is not None and rec["role"] != role:
+                continue
+            out.append(rec)
+        return out
+
+    def retrieval_off_digest(self) -> str:
+        payload = json.dumps(self.items(), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+
+    def export_state(self) -> bytes:
+        obj = {"max_bytes": self.max_bytes, "seq": self._seq, "items": self.items()}
+        return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+    @classmethod
+    def import_state(cls, data: bytes) -> "RoleLinkedScoredCapStore":
+        obj = json.loads(data.decode("utf-8"))
+        st = cls(max_bytes=int(obj.get("max_bytes", 1400)))
+        for rec in obj.get("items", []):
+            key = (str(rec["target"]), str(rec["kind"]), str(rec["role"]), str(rec["ts"]))
+            st._records[key] = dict(rec)
+        st._seq = int(obj.get("seq", len(st._records)))
+        st._enforce_cap()
+        return st
+
+
 # ----------------------------------------------------------------------------------------------- tools (optional)
 _TOOLS: Dict[str, Any] = {}
 
@@ -212,10 +292,14 @@ def _receipt_of(capsule_id: str, cas: Dict[str, Any], clues: List[str], binds: D
 class Compactor:
     """Compaction, fetch-first recall, the refresh loop, fit check, strengthening, Atlas filing, Eye report."""
 
-    def __init__(self, memory: Any, cold_dir: Optional[str] = None, brain: Any = None) -> None:
+    def __init__(self, memory: Any, cold_dir: Optional[str] = None, brain: Any = None,
+                 role_scored: Optional[bool] = None, role_cap_bytes: int = 1400) -> None:
         self.memory = memory
         self.brain = brain
         self.cold_dir = cold_dir or os.path.join(memory.storage_dir, "cold", memory.session_id)
+        self.role_store: Optional[RoleLinkedScoredCapStore] = (
+            RoleLinkedScoredCapStore(max_bytes=role_cap_bytes) if role_scored_on(role_scored) else None
+        )
         self.capsules: List[Capsule] = []
         self.receipts: List[Dict[str, Any]] = []
         self.eye_writes = 0
@@ -372,6 +456,17 @@ class Compactor:
         return [c for c in order if c in wanted][:SEARCHLIGHT_CAP], SEARCHLIGHT_RADII[-1], True
 
     # ---------------------------------------------------------------- compaction
+    @staticmethod
+    def _turn_importance(turn: Any) -> float:
+        intent = str(getattr(turn, "intent", "")).upper()
+        if getattr(turn, "cubes_written", None):
+            return 0.95
+        if intent in {"USER_NARRATIVE", "INVENTORY_DECLARATION", "RECIPE_FOUNDATION_LOOP", "USER_PREFERENCE"}:
+            return 0.85
+        if intent in MEMORY_QUERY_INTENTS:
+            return 0.25
+        return 0.15
+
     def housekeep(self) -> List[Capsule]:
         """Bring working memory under its budget by compacting the oldest turns, never the active tail.
         The involuntary tier's job by design; in v1 a plain routine. Writes nothing to any cube or coefficient."""
@@ -383,13 +478,25 @@ class Compactor:
             candidates = mem.turns[: max(0, len(mem.turns) - ACTIVE_TAIL)]
             if not candidates:
                 break
-            window = candidates[:excess]
+            if self.role_store is not None:
+                ranked = sorted(candidates, key=lambda t: (self._turn_importance(t), int(getattr(t, "turn_id", 0))))
+                window = sorted(ranked[:excess], key=lambda t: int(getattr(t, "turn_id", 0)))
+            else:
+                window = candidates[:excess]
             try:
                 cap = self._compact(window)
             except CompactRefused as exc:
                 self._flag("NO_CAPSULE", f"{exc.code}: turns stay verbatim, budget exceeded")
                 break
             written.append(cap)
+            if self.role_store is not None:
+                for t in window:
+                    imp = self._turn_importance(t)
+                    role = str(getattr(t, "valence", "NEUTRAL") or "NEUTRAL")
+                    kind = str(getattr(t, "intent", "TURN") or "TURN")
+                    ts = str(getattr(t, "timestamp", f"tick-{getattr(t, 'turn_id', 0)}") or f"tick-{getattr(t, 'turn_id', 0)}")
+                    tid = f"turn_{getattr(t, 'turn_id', 0)}"
+                    self.role_store.add(tid, kind, role, ts, getattr(t, "user_raw_text", ""), importance=imp, turn_id=getattr(t, "turn_id", None))
             ids = set(cap.crumb["turn_ids"])
             mem.turns = [t for t in mem.turns if t.turn_id not in ids]
         self._check_brain("housekeep.end")

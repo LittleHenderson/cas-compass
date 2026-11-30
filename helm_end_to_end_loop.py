@@ -226,7 +226,7 @@ class HELMEndToEndLoop:
     def __init__(self, cube_store: Optional[Any] = None, brain: Optional[CanonicalRecipeBrain] = None,
                  default_aperture: Any = "0.75", trace_path: Optional[str] = None,
                  brain_dir: Optional[str] = None, wide_brain: Optional[bool] = None, wide_book: Optional[Any] = None,
-                 eye_act: Optional[str] = None, **_ignored: Any):
+                 eye_act: Optional[str] = None, self_teach: Optional[bool] = None, **_ignored: Any):
         # RB-W1 switch WIDE_BRAIN: ON by default since the owner's ruling of 2026-10-20 ("YES TO WIDE BRAIN", SPEC 7.56).
         # OFF (explicit wide_brain=False, or HELM_WIDE_BRAIN set to 0 / OFF / FALSE / NO): nothing below changes and the
         # wide modules are never imported, so the licensed reference brain is the only brain. ON: the licensed brain stays
@@ -272,6 +272,16 @@ class HELMEndToEndLoop:
         if self.wide_on and isinstance(_eye_word, str) and _eye_word.strip().upper() in ("HOLD", "ACT", "CONCERT"):
             import helm_eye_act
             self.eye_act = helm_eye_act.UnityEyeAct(helm_eye_act.mode_from(_eye_word))
+        # HELM-SELF-TEACH-V1 switch HELM_SELF_TEACH (default OFF). When OFF, helm_self_teach is never imported and
+        # every turn executes identically to pre-switch behaviour.
+        self.self_teach_on = False
+        self.self_teacher = None
+        _st_env = os.environ.get("HELM_SELF_TEACH", "").strip().upper()
+        if self_teach is True or (self_teach is None and _st_env in ("1", "ON", "TRUE", "YES")):
+            import helm_self_teach
+            self.self_teach_on = True
+            self.self_teacher = helm_self_teach.HELMSelfTeacher(wide_book=self.wide_book, valve=self.valve)
+            self.self_teacher.bias.version = self.bias_version
 
     # ------------------------------------------------------------------ trace
     def _emit(self, tick: int, station: str, **fields: Any) -> Dict[str, Any]:
@@ -471,7 +481,24 @@ class HELMEndToEndLoop:
             helm_cas_address.stamp_turn(result, status)
         self._emit(tick, "S6 next", loop_status=status, next=next_step,
                    cubes_written=result["cubes_written"], receipt_hash=result["receipt_hash"], said=message)
+        if self.self_teacher is not None:
+            st_rec = self.self_teacher.observe_live_turn(result, result.get("user_prompt", ""), tick)
+            result["self_teach_receipt"] = st_rec
+            self.bias_version = max(self.bias_version, int(st_rec.get("bias_version", self.bias_version)))
+            self._emit(tick, "S_self_teach", **st_rec)
         return result
+
+    def self_teach_direct(self, signal_or_kwargs: Any, tick: int = 1) -> Dict[str, Any]:
+        """Execute a direct TeachingSignal on self.self_teacher when HELM_SELF_TEACH is ON."""
+        if self.self_teacher is None:
+            raise RuntimeError("HELM_SELF_TEACH is OFF")
+        import helm_self_teach
+        sig = signal_or_kwargs if isinstance(signal_or_kwargs, helm_self_teach.TeachingSignal) else helm_self_teach.TeachingSignal(**signal_or_kwargs)
+        rec = self.self_teacher.step(sig)
+        summary = self.self_teacher.receipt_summary(rec)
+        self.bias_version = max(self.bias_version, int(summary.get("bias_version", self.bias_version)))
+        self._emit(tick, "S_self_teach", **summary)
+        return summary
 
     # ------------------------------------------------------------------ the turn
     def process_turn(self, user_english: str, tick: int = 1,

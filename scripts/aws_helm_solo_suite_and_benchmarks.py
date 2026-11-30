@@ -62,14 +62,14 @@ def run_workload_1_unified_tests() -> Dict[str, Any]:
             "tail": "\n".join((p.stdout + "\n" + p.stderr).strip().splitlines()[-8:]) if p.returncode != 0 else "",
         })
 
-    # Also run helm_hub/test_build_hub.py via unittest
-    rh = subprocess.run([sys.executable, "-m", "unittest", "helm_hub/test_build_hub.py"], cwd=REPO, capture_output=True, text=True)
-    m_hub = re.search(r"Ran\s+(\d+)\s+test", rh.stdout + "\n" + rh.stderr)
-    hub_n = int(m_hub.group(1)) if m_hub else 0
+    # Also run helm_hub/test_build_hub.py via pytest (portable across Python 3.9+)
+    rh = subprocess.run([sys.executable, "-m", "pytest", "helm_hub/test_build_hub.py", "-q"], cwd=REPO, capture_output=True, text=True)
+    hub_counts = _parse_pytest_counts(rh.stdout + "\n" + rh.stderr, rh.returncode)
+    hub_tail = "\n".join((rh.stdout + "\n" + rh.stderr).strip().splitlines()[-12:]) if rh.returncode != 0 else ""
     return {
         "wall_seconds": round(time.time() - t0, 3),
         "totals": totals,
-        "hub_tests": {"rc": rh.returncode, "ran": hub_n},
+        "hub_tests": {**hub_counts, "ran": hub_counts["passed"] + hub_counts["failed"] + hub_counts["skipped"], "tail": hub_tail},
         "per_file": results,
     }
 
@@ -518,10 +518,17 @@ def run_workload_4_wave7_v73() -> Dict[str, Any]:
         "docs/working/r1_wave7/v73_a11/test_t3_v73.py",
         "docs/working/r1_wave7/v73_a11/scorer_path/test_scorer_path_v73.py",
     ]
+    env = dict(os.environ)
+    w7_root = os.path.join(REPO, "docs", "working", "r1_wave7")
+    env["PYTHONPATH"] = w7_root + os.pathsep + env.get("PYTHONPATH", "")
+    env["V73_T3_SCRATCH"] = "/tmp/v73_t3"
+    env["V73_SCORER_PATH_SCRATCH"] = "/tmp/v73_scorer_path"
     suites = []
     for f in files:
-        p = subprocess.run([sys.executable, "-m", "pytest", f, "-q"], cwd=REPO, capture_output=True, text=True)
-        suites.append({"file": f, **_parse_pytest_counts(p.stdout + "\n" + p.stderr, p.returncode)})
+        p = subprocess.run([sys.executable, "-m", "pytest", f, "-q"], cwd=REPO, env=env, capture_output=True, text=True)
+        out = p.stdout + "\n" + p.stderr
+        tail = "\n".join(out.strip().splitlines()[-10:]) if p.returncode != 0 else ""
+        suites.append({"file": f, **_parse_pytest_counts(out, p.returncode), "tail": tail})
     return {"wall_seconds": round(time.time() - t0, 3), "suites": suites}
 
 
