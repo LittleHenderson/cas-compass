@@ -4,6 +4,14 @@ Monorepo-level log. Subprojects keep their own changelogs
 (`cas-forex/CHANGELOG.md`, `noetic-compass-scaffold/noetic-compass/CHANGELOG.md`,
 `book/CAS_PCBA_Engineer/CHANGELOG.md`). This file records cross-cutting campaign milestones.
 
+## 2026-11-29 PST - HELM solo unification, live switches, 40-element mouth, and zero-training GPU trials (engineered, not scored)
+
+- Repository unified onto solo branch `gemini/helm-solo-main`, integrating `HELM-R1` updates and PR fixes with `32` of `32` main test suites (`547` passing, `0` failed, `2` git-history skips) and `51` of `51` hub checks passing on AWS Linux.
+- Wired three default-OFF runtime toggles: `HELM_SELF_TEACH` (importance-gated shadow updates and atomic rollback in `helm_end_to_end_loop.py`), `HELM_MEMORY_ROLE_SCORED` (`RoleLinkedScoredCapStore` composite keys and importance-ranked compaction in `helm_memory_compact.py`, holding `6` of `6` critical facts and `3` of `3` same-timestamp opposite pairs in `1,119` of `1,400` bytes), and `HELM_MOUTH_40E` (40-element tone shaping with strict number, fact, and repeat guards in `helm_mouth_40e.py`).
+- Completed two GPU neural weight-editing pilots (`0` training steps) on `A4-s1` (`9,585,823` weights): verified a stutter switch cluster (`0.5125` text baseline below `0.60`, `12.6861x` targeted vs random control drop, `20.1876x` vs ear margin, `0.0` patch-back error), promoted whole-word target `rhythm` from rank `35` to `26`, and ran all `40` cognitive states across `160` locked outputs (`159` of `160` passing safety checks, `151` of `160` read-back exact, `0` invented facts).
+- Negatives kept on the record: `SITUATION_ASK_VS_ANSWER` probe rejected (`1.0` prompt text leak); first-pilot directional and gate edits rolled back automatically; `orchard` and `wisdom` rolled back under strict safety lock; combined second-pilot edits touched `589,821` of `9,585,823` weights (`6.1531%`, over the `5%` limit); held-out stutter count (`80` of `264`) only slightly beat random control (`82` of `264`); and Wave 7 `v7.3` scratch suites failed on AWS Linux without external archive bundles.
+- Status: engineered and unit-tested only; nothing here is scored by an external exam or licensed for wider claims.
+
 ## 2026-10-22 PDT - HELM TEACH-2 exam package SEALED with the CUBE TRAIN weights (spec sheet 7.125 follow-up 18); 0 USD; not drawn, not run
 
 - Owner's words: "Yes: pin the CUBE TRAIN weights into the TEACH-2 package and seal it (0 USD), ready for the CUBE EXAM at 1 USD."

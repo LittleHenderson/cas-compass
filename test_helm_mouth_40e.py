@@ -1,0 +1,111 @@
+"""test_helm_mouth_40e.py -- Verification tests for the 40-Element Mouth (HELM_MOUTH_40E)."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import helm_chat  # noqa: E402
+import helm_mouth_40e as m40  # noqa: E402
+
+
+class TestMouth40E(unittest.TestCase):
+    def test_switch_default_off_and_chat_parity(self):
+        old = os.environ.pop("HELM_MOUTH_40E", None)
+        try:
+            self.assertFalse(m40.mouth_40e_on())
+            sess = helm_chat.HELMConversationalSession()
+            self.assertIsNone(sess.mouth_40e)
+        finally:
+            if old is not None:
+                os.environ["HELM_MOUTH_40E"] = old
+
+    def test_all_40_elements_and_4_registers_ctt_vocab_encoding(self):
+        self.assertEqual(len(m40.ELEMENTS_40), 40)
+        vpath = os.path.join(HERE, "docs", "working", "helm_talk_design_v1", "mouth_v2", "package_source", "data", "vocab.json")
+        vd = json.loads(open(vpath, encoding="utf-8").read())
+        tokens = list(vd["specials"]) + list(vd["cas_tokens"]) + ["en:" + p for p in vd["english_pieces"]] + ["[M]"]
+        id_map = {t: i for i, t in enumerate(tokens)}
+
+        encoded_count = 0
+        for d in m40.DOMAINS_ORDER:
+            for n in m40.NOETICS_ORDER:
+                for r in m40.REGISTERS_ORDER:
+                    coord = m40.Element40Coord(noetic=n, domain=d, register=r)
+                    ids = m40.encode_40e_ctt_tokens(coord, "answer stonewick colonies eight", id_map)
+                    self.assertEqual(ids[0], id_map["[M]"])
+                    self.assertEqual(ids[1], id_map[f"^{n}"])
+                    self.assertEqual(ids[2], id_map[f"^{d}"])
+                    self.assertEqual(ids[3], id_map[f"|{r}"])
+                    self.assertEqual(ids[4], id_map["[SEP]"])
+                    encoded_count += 1
+        self.assertEqual(encoded_count, 160)
+
+    def test_40e_tone_variation_preserves_exact_facts(self):
+        mouth = m40.Mouth40E()
+        rec = {
+            "loop_status": "SUCCESS_EVALUATED",
+            "recipe_receipt": {"product": "bread", "yield": "5/2", "limiting_reagent": "flour"},
+            "cas_address": {"domain": "C", "register": "f", "element": "^8C"},
+        }
+        fb = "We can make 5/2 units of bread, and flour will run out first."
+        out1 = mouth.speak(rec, fb, user_text="How much bread?", turn_index=1)
+        self.assertTrue(out1.guard_ok)
+        self.assertFalse(out1.fallback_used)
+        self.assertEqual(out1.element, "^8C")
+        self.assertEqual(out1.register, "f")
+        self.assertIn("5/2", out1.text)
+        self.assertIn("flour", out1.text.lower())
+
+        out_diff_turn = mouth.speak(
+            {**rec, "cas_address": {"domain": "O", "register": "E", "element": "^2O"}},
+            fb,
+            user_text="How much bread?",
+            turn_index=2,
+        )
+        self.assertTrue(out_diff_turn.guard_ok)
+        self.assertEqual(out_diff_turn.element, "^2O")
+        self.assertNotEqual(out1.text, out_diff_turn.text)
+
+    def test_adversarial_guard_rejects_and_falls_back(self):
+        mouth = m40.Mouth40E()
+        rec = {
+            "loop_status": "SUCCESS_EVALUATED",
+            "recipe_receipt": {"product": "bread", "yield": "2", "limiting_reagent": "flour"},
+        }
+        fb = "We can make 2 units of bread, and flour will run out first."
+        attacks = [
+            ("invented number", lambda c, u, r: "We can make 99 loaves of bread using flour."),
+            ("dropped limiting", lambda c, u, r: "We can make 2 units of bread easily."),
+            ("cas jargon leak", lambda c, u, r: "Through ^8C RPM gate, bread yields 2 with flour."),
+            ("stutter echo", lambda c, u, r: "Bread bread yields 2 units, and flour runs out first."),
+        ]
+        for label, bad_fn in attacks:
+            res = mouth.speak(rec, fb, user_text="How much bread?", neural_fn=bad_fn)
+            self.assertFalse(res.guard_ok, label)
+            self.assertTrue(res.fallback_used, label)
+            self.assertEqual(res.text, fb, label)
+
+    def test_helm_chat_live_turn_when_40e_on(self):
+        old = os.environ.get("HELM_MOUTH_40E")
+        os.environ["HELM_MOUTH_40E"] = "1"
+        try:
+            sess = helm_chat.HELMConversationalSession()
+            self.assertIsNotNone(sess.mouth_40e)
+            sess.handle_turn("We have 6 cups flour and 4 cups water.")
+            self.assertGreaterEqual(len(sess.mouth_40e.history), 1)
+            self.assertTrue(sess.mouth_40e.history[-1]["guard_ok"])
+        finally:
+            if old is None:
+                os.environ.pop("HELM_MOUTH_40E", None)
+            else:
+                os.environ["HELM_MOUTH_40E"] = old
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

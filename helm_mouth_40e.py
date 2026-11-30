@@ -1,0 +1,357 @@
+"""helm_mouth_40e.py -- The 40-Element Mouth (INTENDED / ENGINEERED-NOT-VALIDATED), switch HELM_MOUTH_40E default OFF.
+
+Implements the owner's 2026-10-21 statement of intent ("the mouth may choose words, never facts"):
+  - Maps every turn to its 40-element coordinate (`^0P`..`^9O`: 10 Noetics x 4 Domains) plus Register (`T`, `A`, `f`, `E`)
+    using `helm_cas_address` as single source of truth.
+  - Encodes the exact neural CTT conditioning header `[M] ^<n> ^<D> |<R> [SEP] ...` so a real GPU CTTModel mouth
+    backend can be plugged in via `neural_fn`, while providing a deterministic pure-stdlib varied human-tone layer.
+  - Enforces strict fail-closed output verification: 0 CAS jargon/tokens, 0 word stutters, 0 invented numbers/fractions,
+    0 dropped receipt facts, and 1..3 sentences — falling back automatically to the checked deterministic voice line if
+    any check fails.
+
+CLAIM STATUS: ENGINEERED-NOT-VALIDATED. Default switch HELM_MOUTH_40E = OFF.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import hashlib
+import os
+import re
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
+
+import helm_cas_address as HCA
+from helm_voice import CAS_JARGON_RX, CAS_NOTATION_RX, sentence_count
+
+MOUTH_40E_ENV = "HELM_MOUTH_40E"
+
+DOMAINS_ORDER: Tuple[str, ...] = ("P", "C", "E", "O")
+NOETICS_ORDER: Tuple[int, ...] = tuple(range(10))
+REGISTERS_ORDER: Tuple[str, ...] = ("T", "A", "f", "E")
+
+#: Complete 40-element coordinate catalog: ^0P .. ^9O
+ELEMENTS_40: Tuple[str, ...] = tuple(f"^{n}{d}" for d in DOMAINS_ORDER for n in NOETICS_ORDER)
+
+SMALL_WORDS = frozenset(
+    "a an the to of in on at and or but is are was were be been it its i you me my your we our "
+    "that this these those for with do did does so not no yes he she they them his her their "
+    "has have had as by from what how we've can could here".split()
+)
+UNIT_WORDS = frozenset(
+    "cup cups tbsp tsp oz lb lbs gram grams unit units loaf loaves slice slices "
+    "tablespoon tablespoons teaspoon teaspoons".split()
+)
+NUM_RX = re.compile(r"\b\d+(?:/\d+|\.\d+)?\b")
+WORD_RX = re.compile(r"[a-z']+|\d+(?:/\d+|\.\d+)?")
+
+DOMAIN_FRAMING: Dict[str, Tuple[str, ...]] = {
+    "P": ("Keeping the boundary clear,", "To stay within what we know safely,", "By the checked rule,"),
+    "C": ("Looking at the figures,", "Here is how it adds up:", "Tracing the amounts step by step,"),
+    "E": ("From the verified check,", "After checking what came in,", "Based on what was witnessed and checked,"),
+    "O": ("Working with what is on the counter,", "From today's kitchen stock,", "Right from your current supplies,"),
+}
+
+NOETIC_OPENERS: Dict[int, str] = {
+    0: "Starting from the core idea,",
+    1: "To be clear about what is needed,",
+    2: "Good news:",
+    3: "I have to hold off here:",
+    4: "I hear you —",
+    5: "Taking stock of what you have,",
+    6: "Putting those pieces into action,",
+    7: "Keeping the pacing steady,",
+    8: "Tracing what runs out first,",
+    9: "That settles it cleanly:",
+}
+
+REGISTER_CLOSERS: Dict[str, str] = {
+    "T": "Everything fits together clearly across the whole picture.",
+    "A": "Every figure comes straight from what was checked.",
+    "f": "Let me know whenever you want to adjust anything.",
+    "E": "Tell me the next thing you want to test or make.",
+}
+
+
+def mouth_40e_on(value: Optional[bool] = None) -> bool:
+    """Switch helper for HELM_MOUTH_40E (1 / ON / TRUE / YES). Strictly OFF by default."""
+    if value is not None:
+        return bool(value)
+    raw = (os.environ.get(MOUTH_40E_ENV) or "").strip().upper()
+    return raw in {"1", "ON", "TRUE", "YES"}
+
+
+@dataclass(frozen=True)
+class Element40Coord:
+    noetic: int
+    domain: str
+    register: str
+
+    @property
+    def element_code(self) -> str:
+        return f"^{self.noetic}{self.domain}"
+
+    @property
+    def domain_token(self) -> str:
+        return f"^{self.domain}"
+
+    @property
+    def noetic_token(self) -> str:
+        return f"^{self.noetic}"
+
+    @property
+    def register_token(self) -> str:
+        return f"|{self.register}"
+
+
+def resolve_40e_coordinate(
+    receipt: Optional[Dict[str, Any]] = None,
+    cas_address: Optional[Dict[str, Any]] = None,
+    user_text: str = "",
+) -> Element40Coord:
+    """Deterministically resolve the 40-element coordinate + register from receipt & cas_address."""
+    rec = receipt or {}
+    addr = cas_address or rec.get("cas_address") or {}
+    status = str(rec.get("loop_status") or "").upper()
+
+    domain = addr.get("domain") if addr.get("domain") in DOMAINS_ORDER else None
+    if domain is None:
+        if any(k in status for k in ("REFUSE", "ABSENT", "CONFLICT")):
+            domain = "P"
+        elif status in ("WITNESS_ADMITTED",):
+            domain = "E"
+        elif status in ("STOCK_RECORDED", "INVENTORY_RECORDED"):
+            domain = "O"
+        else:
+            domain = "C"
+
+    noetic: Optional[int] = None
+    el = addr.get("element")
+    if isinstance(el, str) and el.startswith("^") and len(el) >= 3 and el[1].isdigit():
+        noetic = int(el[1])
+    if noetic is None:
+        if "REFUSE" in status or "ABSENT" in status:
+            noetic = 3
+        elif "CLARIFY" in status or "UNDETERMINED" in status:
+            noetic = 1
+        elif "REPAIR" in status:
+            noetic = 9
+        elif "SUCCESS" in status:
+            noetic = 8
+        elif "WITNESS" in status:
+            noetic = 2
+        elif "STOCK" in status or "INVENTORY" in status:
+            noetic = 5
+        elif "?" in (user_text or ""):
+            noetic = 1
+        else:
+            noetic = 0
+
+    reg = addr.get("register") if addr.get("register") in REGISTERS_ORDER else None
+    if reg is None:
+        if domain == "P":
+            reg = "A"
+        elif domain == "O":
+            reg = "E"
+        elif status in ("WITNESS_ADMITTED",):
+            reg = "E"
+        else:
+            reg = "f"
+
+    return Element40Coord(noetic=noetic, domain=domain, register=reg)
+
+
+def encode_40e_ctt_tokens(
+    coord: Element40Coord,
+    input_text: str,
+    vocab_id_map: Dict[str, int],
+    english_encoder_fn: Optional[Callable[[str], List[int]]] = None,
+    style: Optional[Tuple[str, str]] = None,
+) -> List[int]:
+    """Encode `[M] ^<noetic> ^<domain> |<register> [SEP] ...` into CTTModel token IDs."""
+    for req_tok in ("[M]", "[SEP]", coord.noetic_token, coord.domain_token, coord.register_token):
+        if req_tok not in vocab_id_map:
+            raise ValueError(f"Missing required token in vocab: {req_tok!r}")
+    sep_id = vocab_id_map["[SEP]"]
+    ids = [
+        vocab_id_map["[M]"],
+        vocab_id_map[coord.noetic_token],
+        vocab_id_map[coord.domain_token],
+        vocab_id_map[coord.register_token],
+        sep_id,
+    ]
+    if english_encoder_fn is not None:
+        if style:
+            ids += english_encoder_fn(f"style {style[0]} level {style[1]}") + [sep_id]
+        ids += english_encoder_fn(input_text)
+    else:
+        for w in re.findall(r"[a-z]+|\d+", (input_text or "").lower()):
+            tok = "en:" + w
+            if tok in vocab_id_map:
+                ids.append(vocab_id_map[tok])
+    return ids
+
+
+def _allowed_numbers(receipt: Dict[str, Any], fallback_text: str, user_text: str) -> Set[str]:
+    nums: Set[str] = set(NUM_RX.findall(fallback_text or "")) | set(NUM_RX.findall(user_text or ""))
+    rr = receipt.get("recipe_receipt") or {}
+    for k in ("yield", "output_value", "total_output"):
+        v = rr.get(k) or receipt.get(k)
+        if v is not None:
+            nums |= set(NUM_RX.findall(str(v)))
+    for sr in receipt.get("stock_recorded") or []:
+        if isinstance(sr, dict) and sr.get("amount") is not None:
+            nums |= set(NUM_RX.findall(str(sr["amount"])))
+    return nums
+
+
+def _required_fact_tokens(receipt: Dict[str, Any]) -> List[str]:
+    reqs: List[str] = []
+    status = str(receipt.get("loop_status") or "").upper()
+    if status == "SUCCESS_EVALUATED":
+        rr = receipt.get("recipe_receipt") or {}
+        for v in (rr.get("product"), rr.get("limiting_reagent"), rr.get("yield")):
+            if v is not None and str(v).strip():
+                tok = str(v).strip().lower()
+                if tok not in reqs:
+                    reqs.append(tok)
+    return reqs
+
+
+def verify_mouth_40e_output(
+    candidate: str,
+    *,
+    fallback_text: str,
+    receipt: Optional[Dict[str, Any]] = None,
+    user_text: str = "",
+) -> Tuple[bool, str]:
+    """Fail-closed guard: 'the mouth may choose words, never facts'."""
+    text = (candidate or "").strip()
+    if not text:
+        return False, "EMPTY_CANDIDATE"
+    if CAS_NOTATION_RX.search(text) or CAS_JARGON_RX.search(text):
+        return False, "CAS_JARGON_OR_NOTATION_LEAK"
+    sc = sentence_count(text)
+    if sc < 1 or sc > 3:
+        return False, f"SENTENCE_COUNT_OUT_OF_RANGE ({sc})"
+
+    words = WORD_RX.findall(text.lower())
+    for a, b in zip(words, words[1:]):
+        if a == b:
+            return False, f"STUTTER_REPEAT_PAIR ({a})"
+    counts: Dict[str, int] = {}
+    for w in words:
+        if w not in SMALL_WORDS and w not in UNIT_WORDS and not w.isdigit():
+            counts[w] = counts.get(w, 0) + 1
+            if counts[w] >= 3:
+                return False, f"STUTTER_THREE_TIMES ({w})"
+
+    rec = receipt or {}
+    allowed_nums = _allowed_numbers(rec, fallback_text, user_text)
+    for num in NUM_RX.findall(text):
+        if num not in allowed_nums:
+            return False, f"INVENTED_NUMBER ({num})"
+
+    low_text = text.lower()
+    fb_low = (fallback_text or "").lower()
+    for req in _required_fact_tokens(rec):
+        if req in fb_low and req not in low_text:
+            return False, f"DROPPED_REQUIRED_FACT ({req})"
+
+    return True, "OK"
+
+
+@dataclass(frozen=True)
+class Mouth40EResult:
+    text: str
+    element: str
+    register: str
+    guard_ok: bool
+    guard_reason: str
+    fallback_used: bool
+    source: str
+    receipt_sha256: str
+
+    def as_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+class Mouth40E:
+    """Tone-varied 40-element mouth over deterministic checked receipts with hard fail-closed fallback."""
+
+    def __init__(self, *, add_closer: bool = False) -> None:
+        self.add_closer = add_closer
+        self.history: List[Dict[str, Any]] = []
+
+    def _tone_shape(self, coord: Element40Coord, fallback_text: str, turn_index: int) -> str:
+        fb = (fallback_text or "").strip()
+        if not fb:
+            return fb
+        # Respect short acknowledgements or already multi-sentence lines without inflating sentence count past 3
+        if sentence_count(fb) >= 3:
+            return fb
+        frames = DOMAIN_FRAMING[coord.domain]
+        pick_seed = int(hashlib.sha256(f"{coord.element_code}|{coord.register}|{turn_index}|{fb}".encode("utf-8")).hexdigest()[:8], 16)
+        # Deterministic tone variation across the 40 elements: domain frame + noetic nuance (only plain English words!)
+        if coord.register == "A" or coord.noetic in (1, 3, 8):
+            lead = frames[pick_seed % len(frames)]
+        elif coord.register in ("f", "T") and coord.noetic in (2, 4, 9):
+            lead = NOETIC_OPENERS[coord.noetic]
+        else:
+            lead = frames[(pick_seed + coord.noetic) % len(frames)]
+
+        low_fb = fb[0].lower() + fb[1:] if (len(fb) > 1 and not fb.startswith("I ") and not fb.startswith("I'")) else fb
+        if lead.endswith(":") or lead.endswith("—"):
+            shaped = f"{lead} {fb}"
+        elif lead.endswith(","):
+            shaped = f"{lead} {low_fb}"
+        else:
+            shaped = f"{lead} {fb}"
+
+        if self.add_closer and sentence_count(shaped) <= 2:
+            shaped = f"{shaped} {REGISTER_CLOSERS[coord.register]}"
+        return shaped
+
+    def speak(
+        self,
+        receipt: Optional[Dict[str, Any]],
+        fallback_text: str,
+        *,
+        user_text: str = "",
+        cas_address: Optional[Dict[str, Any]] = None,
+        turn_index: int = 1,
+        neural_fn: Optional[Callable[[Element40Coord, str, Dict[str, Any]], str]] = None,
+    ) -> Mouth40EResult:
+        rec = receipt or {}
+        coord = resolve_40e_coordinate(rec, cas_address=cas_address, user_text=user_text)
+        source = "40e_tone"
+        if neural_fn is not None:
+            candidate = str(neural_fn(coord, user_text, rec) or "").strip()
+            source = "neural_ctt"
+        else:
+            candidate = self._tone_shape(coord, fallback_text, turn_index)
+
+        ok, why = verify_mouth_40e_output(
+            candidate, fallback_text=fallback_text, receipt=rec, user_text=user_text
+        )
+        if ok:
+            final_text = candidate
+            fb_used = False
+        else:
+            final_text = fallback_text.strip() or "Nothing was changed."
+            fb_used = True
+            source = "fallback_guard"
+
+        rsha = hashlib.sha256(
+            f"{coord.element_code}|{coord.register}|{ok}|{why}|{fb_used}|{final_text}".encode("utf-8")
+        ).hexdigest()
+        res = Mouth40EResult(
+            text=final_text,
+            element=coord.element_code,
+            register=coord.register,
+            guard_ok=ok,
+            guard_reason=why,
+            fallback_used=fb_used,
+            source=source,
+            receipt_sha256=rsha,
+        )
+        self.history.append(res.as_dict())
+        return res

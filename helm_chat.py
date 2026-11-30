@@ -63,6 +63,11 @@ class HELMConversationalSession:
         # HELM holds. OFF: None, and every branch below behaves exactly as before.
         import helm_talk
         self.talk = helm_talk.TalkLayer(self) if helm_talk.talk_on() else None
+        # 40-element mouth switch HELM_MOUTH_40E (default OFF). OFF = never imported, every line unchanged.
+        self.mouth_40e = None
+        if os.environ.get("HELM_MOUTH_40E", "").strip().upper() in ("1", "ON", "TRUE", "YES"):
+            import helm_mouth_40e
+            self.mouth_40e = helm_mouth_40e.Mouth40E()
 
     def print_banner(self):
         print("\n" + "=" * 76)
@@ -603,6 +608,12 @@ class HELMConversationalSession:
             speech = self.voice._say_plain("loop_line", [line], prompt, [line], status).text
             if not res.get("cubes_written") and "nothing was saved" not in speech.lower():
                 speech = speech + " Nothing was saved."
+            if self.mouth_40e is not None:
+                mres = self.mouth_40e.speak(
+                    res, speech, user_text=prompt, cas_address=res.get("cas_address"), turn_index=self.turn_count
+                )
+                res["mouth_40e"] = mres.as_dict()
+                return mres.text
             return speech
         parts = []
         said_order = [s["name"] for s in (res.get("english_in") or {}).get("stocks") or []]
@@ -625,6 +636,12 @@ class HELMConversationalSession:
         speech = " ".join(p for p in parts if p).strip()
         if not res.get("cubes_written") and "nothing was saved" not in speech.lower():
             speech = speech + " Nothing was saved."   # the honesty promise, in plain words, when nothing was written
+        if self.mouth_40e is not None:
+            mres = self.mouth_40e.speak(
+                res, speech, user_text=prompt, cas_address=res.get("cas_address"), turn_index=self.turn_count
+            )
+            res["mouth_40e"] = mres.as_dict()
+            return mres.text
         return speech
 
     def _recipe_turn(self, prompt, resolved_prompt, entities, t0):

@@ -1725,6 +1725,16 @@ marks a color itself, the hub uses that one. The "Plain meaning" column is the h
 <div class="tablewrap"><table><thead><tr><th>Record</th><th>Date</th><th>Kind</th><th>Color</th><th>Words from the record</th><th>Cost</th><th>Plain meaning</th><th>What it allows us to say</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
 
+<h2 id="solo-20261129">Recent engineering trials (2026-11-29, not scored by an exam)</h2>
+<div class="card">
+<p><strong>Status: {T('ENGINEERED-NOT-VALIDATED')}</strong> (built on solo branch <code>gemini/helm-solo-main</code>; no external score moved).</p>
+<ul>
+<li><strong>Default-OFF runtime toggles wired and verified on AWS Linux:</strong> <code>HELM_SELF_TEACH</code>, <code>HELM_MEMORY_ROLE_SCORED</code>, and <code>HELM_MOUTH_40E</code> (<code>helm_mouth_40e.py</code>) default to off so baseline behavior stays byte-identical. Live tests pass all <code>32</code> main suites (<code>547</code> checks, <code>0</code> failures) and all <code>51</code> hub build checks, and smart compaction retains <code>6</code> of <code>6</code> key outcomes and <code>3</code> of <code>3</code> same-time opposite pairs in <code>1,119</code> of <code>1,400</code> bytes.</li>
+<li><strong>Neural {T('CTT')} GPU direct weight-edit trials (0 training steps on A4-s1, 9,585,823 weights):</strong> Forward hooks isolated a causal stutter cluster (<code>0.5125</code> surface baseline below <code>0.60</code>, <code>12.6861x</code> targeted drop vs matched random controls, <code>20.1876x</code> vs ear read-back, <code>0.0</code> restore error), promoted whole-word token <code>rhythm</code> from rank <code>35</code> to <code>26</code> under strict practice parity, and decoded all <code>40</code> element coordinates across <code>160</code> outputs (<code>159</code> of <code>160</code> clean, <code>151</code> of <code>160</code> read back exact, <code>0</code> invented facts).</li>
+<li><strong>Negatives kept on purpose:</strong> Question-vs-answer switch probing was rejected for a <code>1.0</code> prompt-word leak; candidate edits that failed practice checks (including <code>orchard</code> and <code>wisdom</code>) rolled back atomically; combined edits in the second GPU pilot touched <code>589,821</code> weights (<code>6.1531%</code>, above the <code>5%</code> limit); held-out stutter count (<code>80</code> of <code>264</code>) was nearly tied with an equal-norm random edit (<code>82</code> of <code>264</code>); and archival Wave 7 <code>v7.3</code> scratch checks fail outside a full archive tree.</li>
+</ul>
+</div>
+
 <h2>The claim-status legend</h2>
 <p>These are the only words allowed for what may be said. One word, one meaning, everywhere. Copied from the spec sheet's §3.</p>
 <div class="tablewrap verbatim"><table><thead><tr><th>Word</th><th>Means</th><th>Does NOT mean</th></tr></thead><tbody>{leg}</tbody></table></div>
@@ -2102,6 +2112,16 @@ everyday sentences ("we have 50 flour and 30 sugar", "how much bread can we make
 <li><strong>Knowing.</strong> Its brain knows recipes and nothing else. The licensed brain's shapes fit 1 of 13,686 real recipes; the wide candidate learns real recipes, one witnessed batch per ingredient ({slink('7.83')}, {slink('7.89')}).</li>
 <li><strong>Hearing more.</strong> The transformer ear that might widen what it can read gave no gain on real sentences and failed a safety gate on a second exam ({slink('7.90')}). The Eye and the idle {T('drive loop')} are not wired to the live chat window (<code>helm_ui/README.md</code>).</li>
 </ol></div>
+
+<h2 id="solo-progress">Engineering additions since 2026-10-22 (built, default OFF)</h2>
+<div class="card">
+<p><strong>Status: {T('ENGINEERED-NOT-VALIDATED')}</strong>. Three opt-in modules are wired behind OFF-by-default flags:</p>
+<ul>
+<li><strong>Importance-gated direct self-teaching (<code>HELM_SELF_TEACH</code>):</strong> Filters turn updates through the Valve before testing bounded orthogonal weight changes in a shadow copy and rolling back atomically on any regression.</li>
+<li><strong>Role-linked scored compaction (<code>HELM_MEMORY_ROLE_SCORED</code>):</strong> Tracks opposite pass/fail outcomes at identical timestamps under composite keys and keeps high-importance entries under a fixed byte cap.</li>
+<li><strong>The 40-element mouth (<code>HELM_MOUTH_40E</code>, <code>helm_mouth_40e.py</code>):</strong> Connects all <code>40</code> cognitive element coordinates (<code>^0P</code> to <code>^9O</code>) and <code>4</code> tone axes to plain-English wording with a hard guard that falls back to deterministic phrasing if a single number, fact, or word repeats or invents.</li>
+</ul>
+</div>
 
 <h2>The roadmap's milestone table, with an honest status column</h2>
 <p>The project's roadmap lists version milestones with its own status words. Those words are not spec-sheet words and carry no evidential weight.
