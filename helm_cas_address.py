@@ -406,6 +406,9 @@ def stamp_turn(result: Dict[str, Any], loop_status: str) -> Dict[str, Any]:
 
 def without_address(obj: Any) -> Any:
     """A deep copy with every `address` field removed (what a hash or a comparison must see: tags touch no value)."""
+    t = type(obj)
+    if obj is None or t is str or t is int or t is float or t is bool:
+        return obj
     if isinstance(obj, dict):
         return {k: without_address(v) for k, v in obj.items() if k != "address"}
     if isinstance(obj, list):

@@ -1,0 +1,48 @@
+{
+  "schema": "helm_choice1_aws_closeout_ledger/1",
+  "runs": [
+    {
+      "run_id": "helm-ch1-cpu-20261130T141655Z",
+      "region": "us-west-2",
+      "az": "us-west-2b",
+      "instance_id": "i-0b7df76a97977b732",
+      "instance_type": "c6i.xlarge",
+      "volume_id": "vol-07e5b89176ff35a6e",
+      "tar_bytes": 41481160,
+      "remote_rc": 1,
+      "wall_seconds": 343.973,
+      "modeled_cost_usd": 0.016243,
+      "hard_cap_usd": 0.25,
+      "within_cap": true,
+      "remaining_run_instances": [],
+      "remaining_run_volumes": [],
+      "ongoing_monthly_usd": 0.0,
+      "zero_residue_verified": true,
+      "cleanup_errors": []
+    },
+    {
+      "run_id": "helm-ch1-cpu-20261130T142807Z",
+      "region": "us-west-2",
+      "az": "us-west-2b",
+      "instance_id": "i-0a4ee09abf521a8bd",
+      "instance_type": "c6i.xlarge",
+      "volume_id": "vol-04f2280d925d02d37",
+      "tar_bytes": 41485222,
+      "remote_rc": 0,
+      "wall_seconds": 354.404,
+      "modeled_cost_usd": 0.016736,
+      "hard_cap_usd": 0.25,
+      "within_cap": true,
+      "remaining_run_instances": [],
+      "remaining_run_volumes": [],
+      "ongoing_monthly_usd": 0.0,
+      "zero_residue_verified": true,
+      "cleanup_errors": []
+    }
+  ],
+  "combined_choice1_cpu_usd": "0.032979",
+  "cap_usd": "0.25",
+  "within_cap": true,
+  "zero_residue_verified": true,
+  "ongoing_monthly_usd": "0.00"
+}

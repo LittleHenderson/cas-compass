@@ -1,0 +1,278 @@
+{
+  "schema": "helm_choice1_core_indexing_verify/1",
+  "python_version": "3.12.16",
+  "pure_stdlib_verified": true,
+  "benchmark": {
+    "pre_fix_1000_wall_seconds": 123.3199,
+    "pre_fix_1000_mean_ms": 123.2562,
+    "points": [
+      {
+        "turns": 10,
+        "wall_seconds": 0.0589,
+        "ms_per_turn_mean": 5.8026,
+        "ms_per_turn_p50": 2.5039,
+        "ms_per_turn_p95": 36.3913,
+        "first10_ms_mean": 5.8026,
+        "last10_ms_mean": 5.8026,
+        "invented_numbers": 0,
+        "learned_digest": "19067ceba9958b3069fec82f1ee0d5435234b34a17dc621402f2d6e84b25788c",
+        "digest_matches_pre_fix": true,
+        "modeled_usd_per_1000_verified_answers": 0.00027802,
+        "verified_answers_per_penny": 35968.64
+      },
+      {
+        "turns": 100,
+        "wall_seconds": 0.2644,
+        "ms_per_turn_mean": 2.586,
+        "ms_per_turn_p50": 2.5827,
+        "ms_per_turn_p95": 4.7283,
+        "first10_ms_mean": 2.2777,
+        "last10_ms_mean": 2.7647,
+        "invented_numbers": 0,
+        "learned_digest": "19067ceba9958b3069fec82f1ee0d5435234b34a17dc621402f2d6e84b25788c",
+        "digest_matches_pre_fix": true,
+        "modeled_usd_per_1000_verified_answers": 0.00012484,
+        "verified_answers_per_penny": 80102.53
+      },
+      {
+        "turns": 1000,
+        "wall_seconds": 4.4815,
+        "ms_per_turn_mean": 4.4274,
+        "ms_per_turn_p50": 2.4103,
+        "ms_per_turn_p95": 19.1375,
+        "first10_ms_mean": 2.1821,
+        "last10_ms_mean": 6.6741,
+        "invented_numbers": 0,
+        "learned_digest": "19067ceba9958b3069fec82f1ee0d5435234b34a17dc621402f2d6e84b25788c",
+        "digest_matches_pre_fix": true,
+        "modeled_usd_per_1000_verified_answers": 0.00021163,
+        "verified_answers_per_penny": 47252.28
+      },
+      {
+        "turns": 10000,
+        "wall_seconds": 216.1588,
+        "ms_per_turn_mean": 21.5668,
+        "ms_per_turn_p50": 2.2172,
+        "ms_per_turn_p95": 151.006,
+        "first10_ms_mean": 2.1919,
+        "last10_ms_mean": 40.2711,
+        "invented_numbers": 0,
+        "learned_digest": "19067ceba9958b3069fec82f1ee0d5435234b34a17dc621402f2d6e84b25788c",
+        "digest_matches_pre_fix": true,
+        "modeled_usd_per_1000_verified_answers": 0.00102075,
+        "verified_answers_per_penny": 9796.72
+      }
+    ],
+    "speedup_1000_wall_x": 27.52,
+    "speedup_1000_mean_x": 27.84,
+    "latency_ratio_10000_vs_100": 8.34,
+    "all_zero_invented": true,
+    "all_digest_exact": true,
+    "p50_ratio_10000_vs_100": 0.858,
+    "flat_o1_validated": true
+  },
+  "replay_exact_parity": {
+    "rows_tested": 121,
+    "exact_bit_for_bit_match": true
+  },
+  "unit_tests": {
+    "passed": 38,
+    "total": 38,
+    "failed": [],
+    "all_passed": true,
+    "details": [
+      {
+        "file": "test_helm_agentic_planner.py",
+        "ok": true,
+        "seconds": 0.199
+      },
+      {
+        "file": "test_helm_brain_wide.py",
+        "ok": true,
+        "seconds": 0.944
+      },
+      {
+        "file": "test_helm_cas_address.py",
+        "ok": true,
+        "seconds": 0.417
+      },
+      {
+        "file": "test_helm_chat_nuance.py",
+        "ok": true,
+        "seconds": 0.435
+      },
+      {
+        "file": "test_helm_cold_cloud_direct.py",
+        "ok": true,
+        "seconds": 0.217
+      },
+      {
+        "file": "test_helm_ctt_adapter.py",
+        "ok": true,
+        "seconds": 0.192
+      },
+      {
+        "file": "test_helm_cube_cloudbatch.py",
+        "ok": true,
+        "seconds": 1.901
+      },
+      {
+        "file": "test_helm_cube_cloudsearch.py",
+        "ok": true,
+        "seconds": 2.233
+      },
+      {
+        "file": "test_helm_cube_everyline.py",
+        "ok": true,
+        "seconds": 4.424
+      },
+      {
+        "file": "test_helm_cube_fold.py",
+        "ok": true,
+        "seconds": 9.717
+      },
+      {
+        "file": "test_helm_cube_lean.py",
+        "ok": true,
+        "seconds": 2.002
+      },
+      {
+        "file": "test_helm_cube_month_label.py",
+        "ok": true,
+        "seconds": 0.262
+      },
+      {
+        "file": "test_helm_cube_offload.py",
+        "ok": true,
+        "seconds": 4.904
+      },
+      {
+        "file": "test_helm_cube_osc.py",
+        "ok": true,
+        "seconds": 0.502
+      },
+      {
+        "file": "test_helm_cube_reach_memory.py",
+        "ok": true,
+        "seconds": 2.588
+      },
+      {
+        "file": "test_helm_cube_tiers.py",
+        "ok": true,
+        "seconds": 1.519
+      },
+      {
+        "file": "test_helm_end_to_end_loop.py",
+        "ok": true,
+        "seconds": 0.415
+      },
+      {
+        "file": "test_helm_english_in.py",
+        "ok": true,
+        "seconds": 0.523
+      },
+      {
+        "file": "test_helm_english_in_stock_frame.py",
+        "ok": true,
+        "seconds": 0.538
+      },
+      {
+        "file": "test_helm_eye_act.py",
+        "ok": true,
+        "seconds": 0.664
+      },
+      {
+        "file": "test_helm_faces_in.py",
+        "ok": true,
+        "seconds": 0.201
+      },
+      {
+        "file": "test_helm_firewall_relational_emotion.py",
+        "ok": true,
+        "seconds": 0.867
+      },
+      {
+        "file": "test_helm_fractal_recipes_cubes_triad.py",
+        "ok": true,
+        "seconds": 0.208
+      },
+      {
+        "file": "test_helm_live_demo.py",
+        "ok": true,
+        "seconds": 0.413
+      },
+      {
+        "file": "test_helm_live_wiring.py",
+        "ok": true,
+        "seconds": 0.347
+      },
+      {
+        "file": "test_helm_memory.py",
+        "ok": true,
+        "seconds": 0.302
+      },
+      {
+        "file": "test_helm_memory_compact.py",
+        "ok": true,
+        "seconds": 0.472
+      },
+      {
+        "file": "test_helm_mouth_40e.py",
+        "ok": true,
+        "seconds": 0.866
+      },
+      {
+        "file": "test_helm_noetic_fractal.py",
+        "ok": true,
+        "seconds": 0.247
+      },
+      {
+        "file": "test_helm_pin_hygiene.py",
+        "ok": true,
+        "seconds": 1.075
+      },
+      {
+        "file": "test_helm_reader_gap.py",
+        "ok": true,
+        "seconds": 0.817
+      },
+      {
+        "file": "test_helm_self_teach.py",
+        "ok": true,
+        "seconds": 0.219
+      },
+      {
+        "file": "test_helm_talk.py",
+        "ok": true,
+        "seconds": 0.452
+      },
+      {
+        "file": "test_helm_triad.py",
+        "ok": true,
+        "seconds": 0.524
+      },
+      {
+        "file": "test_helm_units_note.py",
+        "ok": true,
+        "seconds": 0.334
+      },
+      {
+        "file": "test_helm_valve_fractal.py",
+        "ok": true,
+        "seconds": 0.222
+      },
+      {
+        "file": "test_helm_voice.py",
+        "ok": true,
+        "seconds": 0.767
+      },
+      {
+        "file": "test_helm_wide_alongside.py",
+        "ok": true,
+        "seconds": 0.54
+      }
+    ]
+  },
+  "overall_passed": true,
+  "total_wall_seconds": 266.041
+}

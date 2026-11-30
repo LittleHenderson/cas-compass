@@ -48,6 +48,8 @@ Station names S0..S6 follow the LM-T6 circuit names given in the owner's fix-C o
 """
 from __future__ import annotations
 
+import copy
+
 import datetime
 import hashlib
 import json
@@ -56,7 +58,7 @@ import re
 import sys
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COUNCIL = os.path.join(HERE, "docs", "working", "noetic_council")
@@ -256,6 +258,14 @@ class HELMEndToEndLoop:
         self.stock: Dict[str, Fraction] = {}       # S2 Bias ^5: this session's verified stock
         self.bias_version = 1
         self.trace: List[Dict[str, Any]] = []
+        self._trace_by_tick: Dict[int, List[Dict[str, Any]]] = {}
+        self._trace_indexed_len: int = 0
+        self._latest_stock_branch_by_node: Dict[str, Any] = {}
+        self._branches_indexed_len: int = 0
+        self._witness_log_by_product: Dict[str, List[Dict[str, Any]]] = {}
+        self._witness_indexed_len: int = 0
+        self._replay_prefix_cache: Dict[str, Tuple[Tuple[Any, ...], Any, Dict[int, Any], List[Dict[str, Any]]]] = {}
+        self._last_tick: int = 0
         self.trace_path = trace_path
         self.ignored_constructor_args = sorted(_ignored)   # e.g. old valve_weights_path: never loaded
         # fix H: what the English reader needs from the conversation, all of it the user's own words
@@ -284,17 +294,75 @@ class HELMEndToEndLoop:
             self.self_teacher.bias.version = self.bias_version
 
     # ------------------------------------------------------------------ trace
+    def _witness_rows_for(self, product: str) -> List[Dict[str, Any]]:
+        """O(1) indexed lookup of canonical witness_log rows for `product` without altering frozen helm_brain_canonical.py."""
+        wlog = self.brain.witness_log
+        n_w = len(wlog)
+        if n_w < self._witness_indexed_len:
+            self._witness_log_by_product.clear()
+            self._witness_indexed_len = 0
+        if self._witness_indexed_len < n_w:
+            for r in wlog[self._witness_indexed_len:]:
+                self._witness_log_by_product.setdefault(r["product"], []).append(r)
+            self._witness_indexed_len = n_w
+        return list(self._witness_log_by_product.get(product, ()))
+
+    def _replay_canonical(self, rows: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Exact incremental prefix-cached replay through frozen self.brain._teach (bit-for-bit identical to self.brain.replay)."""
+        if not rows:
+            return []
+        keys = tuple(
+            (r["product"], tuple(sorted((str(k), str(v)) for k, v in r["stock_before"].items())),
+             str(r["made"]), r["ran_out"], int(r["seed"]))
+            for r in rows
+        )
+        bucket = str(rows[0]["product"]) if all(r["product"] == rows[0]["product"] for r in rows) else "__mixed__"
+        cached = self._replay_prefix_cache.get(bucket)
+        start_idx = 0
+        if cached is not None:
+            c_keys, c_brain, c_group, c_out = cached
+            if len(c_keys) <= len(keys) and keys[:len(c_keys)] == c_keys:
+                brain = copy.deepcopy(c_brain)
+                group = copy.deepcopy(c_group)
+                out = list(c_out)
+                start_idx = len(c_keys)
+            else:
+                brain, group, out = self.brain._B.RecipeBookBrain(), {}, []
+        else:
+            brain, group, out = self.brain._B.RecipeBookBrain(), {}, []
+        for row in rows[start_idx:]:
+            stock = {k: Fraction(v) for k, v in row["stock_before"].items()}
+            brain, record = self.brain._teach(
+                brain, group, row["product"], stock, Fraction(row["made"]), row["ran_out"], row["seed"]
+            )
+            out.append({"seed": row["seed"], "admitted": record["admitted"], "reason": record["reason"],
+                        "detail": record.get("detail")})
+        self._replay_prefix_cache[bucket] = (keys, copy.deepcopy(brain), copy.deepcopy(group), list(out))
+        return out
+
+    def _resolve_tick(self, tick: Optional[int]) -> int:
+        if tick is None:
+            self._last_tick += 1
+            return self._last_tick
+        if tick > self._last_tick:
+            self._last_tick = tick
+        return tick
+
     def _emit(self, tick: int, station: str, **fields: Any) -> Dict[str, Any]:
         rec = {"tick": tick, "station": station}
         rec.update(fields)
         if helm_cas_address.cas_address_on():      # fix G: the row's CAS address, by named rule or UNTAGGED
             rec["address"] = helm_cas_address.address_for_trace_row(rec)
-        rec = json.loads(_canon(rec))
+        rec_json = _canon(rec)
+        rec = json.loads(rec_json)
         self.trace.append(rec)
+        if self._trace_indexed_len == len(self.trace) - 1:
+            self._trace_by_tick.setdefault(tick, []).append(rec)
+            self._trace_indexed_len = len(self.trace)
         if self.trace_path:
             os.makedirs(os.path.dirname(os.path.abspath(self.trace_path)), exist_ok=True)
             with open(self.trace_path, "a", encoding="utf-8", newline="\n") as fh:
-                fh.write(_canon(rec) + "\n")
+                fh.write(rec_json + "\n")
         return rec
 
     def _store_writes(self) -> int:
@@ -434,11 +502,17 @@ class HELMEndToEndLoop:
         node = self.cube_store.nodes.get(f"item_{name.lower()}")
         if node is None or node.provenance.source not in ("USER_SAID", "CHECKED"):
             return None
-        latest = None
-        for b in self.cube_store.branches:
-            if (b.source_node_id == INVENTORY_NODE_ID and b.target_node_id == node.node_id
-                    and b.predicate == "contains" and b.commonality):
-                latest = b.commonality
+        branches = self.cube_store.branches
+        n_branches = len(branches)
+        if n_branches < self._branches_indexed_len:
+            self._latest_stock_branch_by_node.clear()
+            self._branches_indexed_len = 0
+        if self._branches_indexed_len < n_branches:
+            for b in branches[self._branches_indexed_len:]:
+                if b.source_node_id == INVENTORY_NODE_ID and b.predicate == "contains" and b.commonality:
+                    self._latest_stock_branch_by_node[b.target_node_id] = b.commonality
+            self._branches_indexed_len = n_branches
+        latest = self._latest_stock_branch_by_node.get(node.node_id)
         if latest is None or latest.get("absent"):      # the latest word on it is "none on hand"
             return None
         return latest.get("amount")
@@ -473,7 +547,10 @@ class HELMEndToEndLoop:
             result[k] = message
         if self.cube_store is not None:
             result["cubes_written"] = list(self.cube_store.write_history[writes_before:])
-        turn_records = [r for r in self.trace if r.get("tick") == tick]
+        if self._trace_indexed_len == len(self.trace):
+            turn_records = list(self._trace_by_tick.get(tick, ()))
+        else:
+            turn_records = [r for r in self.trace if r.get("tick") == tick]
         if helm_cas_address.cas_address_on():      # fix G: tags never enter a value; the hash sees no address
             turn_records = helm_cas_address.without_address(turn_records)
         result["receipt_hash"] = _h16({"status": status, "records": turn_records, "message": message})
@@ -501,10 +578,11 @@ class HELMEndToEndLoop:
         return summary
 
     # ------------------------------------------------------------------ the turn
-    def process_turn(self, user_english: str, tick: int = 1,
+    def process_turn(self, user_english: str, tick: Optional[int] = None,
                      current_inventory: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """One user turn through the circuit. `current_inventory`, if given, is rendered as checked-form stock
         sentences and goes through the same parse and round trip as the text; it is never trusted on its own."""
+        tick = self._resolve_tick(tick)
         if self.wide_on:                       # RB-W1 switch ON: licensed first, the wide path where it cannot bind
             import helm_wide_turn
             if self.eye_act is not None:       # EYE-ACT-1 switch ON only; OFF never reaches this line's body
@@ -850,8 +928,8 @@ class HELMEndToEndLoop:
             m = re.fullmatch(r"the requirement of Ω_(\w+) for Ω_(\w+)", gap or "")
             if m:
                 name = m.group(1)
-                rows = [r for r in self.brain.witness_log if r["product"] == product]
-                replay = self.brain.replay(rows)
+                rows = self._witness_rows_for(product)
+                replay = self._replay_canonical(rows)
                 learned_on_replay = any(r["admitted"] and row["ran_out"] == name for r, row in zip(replay, rows))
                 return {"ok": False, "detail": f"replayed {len(rows)} witnessed batch(es) of {product}; "
                         f"{name} was {'learned' if learned_on_replay else 'never witnessed as running out first'}"
@@ -946,9 +1024,10 @@ class HELMEndToEndLoop:
 
     # ------------------------------------------------------------------ teaching channel
     def witness_batch(self, product: str, stock_before: Dict[str, Any], made: Any, ran_out: str,
-                      tick: int = 1) -> Dict[str, Any]:
+                      tick: Optional[int] = None) -> Dict[str, Any]:
         """One batch the user actually made. Through: CCE form receipt -> gate -> the brain's own writer ->
         (admitted) store write with read-back, or (refused) a DETECTED failure -> gate REPAIR -> repair child."""
+        tick = self._resolve_tick(tick)
         if self.wide_on:                       # RB-W1 switch ON: licensed first, the wide brain where it cannot bind
             import helm_wide_turn
             return helm_wide_turn.extended_witness(self, product, stock_before, made, ran_out, tick)
@@ -1027,10 +1106,10 @@ class HELMEndToEndLoop:
         ing = record["ran_out"]
         gap = f"a requirement of Ω_{ing} for Ω_{prod} that agrees with every witnessed batch"
         request = self._gate_request(tick, f"teach Ω_{prod} from a witnessed batch", support, [gap], f"Ω_{prod}")
-        rows = [r for r in self.brain.witness_log if r["product"] == prod]
+        rows = self._witness_rows_for(prod)
 
         def replay_child(sub_goal, gap, kind, depth):
-            replay = self.brain.replay(rows)
+            replay = self._replay_canonical(rows)
             ok = all(r["admitted"] for r in replay)
             return {"ok": ok, "detail": json.dumps(replay, default=str)}
 

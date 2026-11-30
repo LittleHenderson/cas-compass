@@ -719,11 +719,22 @@ class WideRecipeBook:
         amounts = {n: v for n, v in stock.items() if v[0] is not None}
         if any(q < 0 for q, _ in amounts.values()):
             return refuse("REFUSED_NEGATIVE_AMOUNT")
-        book = copy.deepcopy(self.recipes)
+        book = dict(self.recipes)
         is_new = p not in book
         if is_new:
             book[p] = {"support": list(amounts), "kinds": {n: unit_kind(u) for n, (_, u) in amounts.items()},
                        "taught_unit": {}, "a": {n: None for n in amounts}, "introduced_by": seed, "lessons": []}
+        else:
+            orig_r = book[p]
+            book[p] = {
+                "support": list(orig_r["support"]),
+                "kinds": dict(orig_r["kinds"]),
+                "taught_unit": dict(orig_r["taught_unit"]),
+                "a": dict(orig_r["a"]),
+                "introduced_by": orig_r["introduced_by"],
+                "lessons": list(orig_r["lessons"]),
+                **({"notes": list(orig_r["notes"])} if "notes" in orig_r else {}),
+            }
         r = book[p]
         missing = [n for n in r["support"] if n not in amounts]
         extra = [n for n in amounts if n not in r["support"]]
@@ -755,10 +766,16 @@ class WideRecipeBook:
                           "detail": {"tied_with": [w for w in winners if w != cell]}}
         # memory check (strict): every earlier admitted batch of this recipe still reads back the same way
         faded = []
+        seen_lesson_ok: Dict[Tuple[Any, ...], bool] = {}
         for lesson in r["lessons"]:
-            b2 = {n: Fraction(v) for n, v in lesson["stock_base"].items()}
-            y2, w2 = self._read(r, b2, only_learned=True)
-            if not (y2 == Fraction(lesson["made"]) and w2 == [lesson["ran_out"]]):
+            sig = (lesson["made"], lesson["ran_out"], tuple(sorted(lesson["stock_base"].items())))
+            ok_lesson = seen_lesson_ok.get(sig)
+            if ok_lesson is None:
+                b2 = {n: Fraction(v) for n, v in lesson["stock_base"].items()}
+                y2, w2 = self._read(r, b2, only_learned=True)
+                ok_lesson = (y2 == Fraction(lesson["made"]) and w2 == [lesson["ran_out"]])
+                seen_lesson_ok[sig] = ok_lesson
+            if not ok_lesson:
                 faded.append(lesson["seed"])
         if faded:
             return None, {"reason": "MEMORY_CHECK_REFUSED", "eta_eps": receipt, "faded_seeds": faded,
