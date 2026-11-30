@@ -48,6 +48,23 @@ DEFAULT_LIVE_GPU_WEIGHTS_PATH = r"D:\helm-models\A4-s1-40E-v3\final.pt"
 DEFAULT_LIVE_GPU_WEIGHTS_SHA256 = "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d"
 PREVIOUS_LIVE_GPU_CHECKPOINT_TAG = "A4-s1-40E-v1"
 PREVIOUS_LIVE_GPU_WEIGHTS_SHA256 = "01480cd072d8cc5652ab55313a9b0d73bb0811b371635399e952c47cefd46552"
+MODEL_PRESETS = {
+    "v3": (
+        DEFAULT_LIVE_GPU_CHECKPOINT_TAG,
+        DEFAULT_LIVE_GPU_WEIGHTS_PATH,
+        DEFAULT_LIVE_GPU_WEIGHTS_SHA256,
+    ),
+    "s3-large": (
+        "S3_Large_6000_40e",
+        r"D:\helm-models\S3_Large_6000_40e\final.pt",
+        "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+    ),
+    "m2": (
+        "A4-s1-M2-v1",
+        r"D:\helm-models\A4-s1-M2-v1\final.pt",
+        "d70e680866a227319b0c724628d402627b6401ee1c820df8b0518d76ef89d586",
+    ),
+}
 SERVER_BUNDLE_FILES = (
     "helm_mouth_40e.py",
     "helm_mouth_40e_neural.py",
@@ -70,24 +87,29 @@ def _sha256_file(path: Path) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Start interactive HELM chat connected to live AWS GPU 40E server.")
-    ap.add_argument("--weights", default=DEFAULT_LIVE_GPU_WEIGHTS_PATH, help="Local trained 40E weights file")
+    ap.add_argument("--model", choices=sorted(MODEL_PRESETS.keys()), default="v3", help="Model preset (v3, s3-large, m2)")
+    ap.add_argument("--weights", default=None, help="Override local trained 40E/CTT weights file")
     ap.add_argument("--checkpoint-tag", default=None, help="Checkpoint label reported by /health")
     ap.add_argument("--expected-sha256", default=None, help="Optional expected SHA-256 hex digest for weights")
     ap.add_argument("--minutes", type=int, default=90, help="Auto-termination failsafe minutes (max 180)")
     ap.add_argument("--port", type=int, default=8740, help="Server port")
     ap.add_argument("--ui", action="store_true", help="Launch local M1 web UI (helm_ui/server.py --m1-live) instead of terminal REPL")
     ap.add_argument("--ui-port", type=int, default=8765, help="Local M1 web UI port when --ui is passed")
+    ap.add_argument("--allow-templates", action="store_true", help="Allow legacy template fallbacks instead of strict neural-only CTT mode")
     return ap
 
 
 def resolve_launch_weights_spec(args: argparse.Namespace) -> tuple[Path, str, str | None]:
-    norm_arg = str(args.weights).replace("\\", "/").lower().rstrip("/")
-    norm_default = DEFAULT_LIVE_GPU_WEIGHTS_PATH.replace("\\", "/").lower().rstrip("/")
-    wpath = Path(args.weights)
-    if norm_arg == norm_default:
-        tag = args.checkpoint_tag or DEFAULT_LIVE_GPU_CHECKPOINT_TAG
+    preset_key = getattr(args, "model", None) or "v3"
+    preset_tag, preset_path, preset_sha = MODEL_PRESETS[preset_key]
+    raw_weights = args.weights if args.weights is not None else preset_path
+    norm_arg = str(raw_weights).replace("\\", "/").lower().rstrip("/")
+    norm_preset = preset_path.replace("\\", "/").lower().rstrip("/")
+    wpath = Path(raw_weights)
+    if norm_arg == norm_preset:
+        tag = args.checkpoint_tag or preset_tag
         expected_sha = (
-            DEFAULT_LIVE_GPU_WEIGHTS_SHA256
+            preset_sha
             if args.expected_sha256 is None
             else (args.expected_sha256.strip().lower() or None)
         )
@@ -296,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
         env["HELM_MEMORY_ROLE_SCORED"] = "1"
         env["HELM_CAS_ADDRESS"] = "1"
         env["HELM_MOUTH_40E"] = "1"
+        env["HELM_CTT_EAR"] = "1"
+        env["HELM_STRICT_NEURAL"] = "0" if args.allow_templates else "1"
         env["HELM_MOUTH_40E_SERVER_URL"] = srv_url
         env["HELM_MOUTH_40E_SERVER_TOKEN"] = token
         if args.ui:

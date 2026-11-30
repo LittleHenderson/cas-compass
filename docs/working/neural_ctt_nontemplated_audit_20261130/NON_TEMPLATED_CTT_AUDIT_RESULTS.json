@@ -1,0 +1,976 @@
+{
+  "schema": "helm_nontemplated_ctt_audit/1",
+  "device": "NVIDIA L4",
+  "torch_version": "2.5.1",
+  "cuda_version": "12.4",
+  "models": {
+    "S3_Large_6000_40e": {
+      "weights_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+      "disk_bytes": 253674502,
+      "n_parameters": 63400095,
+      "load_ms": 3729.854,
+      "results": [
+        {
+          "id": "A1_yo_whats_up",
+          "group": "casual_open",
+          "user_text": "yo what's up?",
+          "coord": "^4O|f",
+          "cue_sent": "yo what's up?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20358.957,
+          "raw_mouth_text": "Not much on my end, just here and ready. What's up with you?",
+          "mouth_ms": 8278.806,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A2_how_are_you",
+          "group": "casual_open",
+          "user_text": "hey how are you doing today?",
+          "coord": "^4E|f",
+          "cue_sent": "hey how are you doing today?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.759,
+          "raw_mouth_text": "I'm doing fine, thanks for asking.",
+          "mouth_ms": 120.161,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A3_thanks",
+          "group": "casual_open",
+          "user_text": "thanks a lot",
+          "coord": "^2O|E",
+          "cue_sent": "thanks a lot",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.591,
+          "raw_mouth_text": "You're very welcome.",
+          "mouth_ms": 79.799,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A4_portugal_capital",
+          "group": "casual_open",
+          "user_text": "what is the capital of Portugal?",
+          "coord": "^3P|A",
+          "cue_sent": "what is the capital of Portugal?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.387,
+          "raw_mouth_text": "No idea, my friend. What is the capital of portrait.",
+          "mouth_ms": 171.744,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A5_who_are_you",
+          "group": "casual_open",
+          "user_text": "who are you?",
+          "coord": "^1C|A",
+          "cue_sent": "who are you?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.038,
+          "raw_mouth_text": "I am a computer program.",
+          "mouth_ms": 89.743,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A6_sister_denver",
+          "group": "casual_open",
+          "user_text": "my sister is moving to Denver",
+          "coord": "^5E|f",
+          "cue_sent": "my sister is moving to Denver",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.706,
+          "raw_mouth_text": "Your sister is moving to denver.",
+          "mouth_ms": 100.253,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B1_bread_flour",
+          "group": "kitchen_checked",
+          "user_text": "Bread needs 2 cups of flour.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 2 cups flour",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.352,
+          "raw_mouth_text": "Got it: one bread needs 2 cups flour.",
+          "mouth_ms": 116.318,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B2_bread_water",
+          "group": "kitchen_checked",
+          "user_text": "Bread also uses 1 cup of water.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 1 cup water",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.156,
+          "raw_mouth_text": "Got it: one bread needs 1 cup water water.",
+          "mouth_ms": 503.506,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (water)"
+        },
+        {
+          "id": "B3_stock_counter",
+          "group": "kitchen_checked",
+          "user_text": "We got 9 cups flour and 5 cups water on the counter.",
+          "coord": "^5O|A",
+          "cue_sent": "recorded 9 cups flour and 5 cups water on hand",
+          "ear_tokens": [
+            "\u27e6n2\u27e7",
+            "|",
+            "\u27e6n2\u27e7",
+            "\u27e6n3\u27e7",
+            "\u27e6n4\u27e7",
+            "|",
+            "\u27e6q1\u27e7",
+            "|",
+            "-"
+          ],
+          "ear_filled": "flour | counter flour water | 9 | -",
+          "ear_is_none": false,
+          "ear_complete": true,
+          "ear_ms": 85.448,
+          "raw_mouth_text": "Recorded: 9 cups flour and 5 cups water on hand.",
+          "mouth_ms": 159.928,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B4_yield_question",
+          "group": "kitchen_checked",
+          "user_text": "How many loaves of bread can I make?",
+          "coord": "^6C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.0,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 200.33,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B5_fix_flour",
+          "group": "kitchen_checked",
+          "user_text": "Actually make that 3 cups of flour for bread.",
+          "coord": "^3C|A",
+          "cue_sent": "updated bread now takes 3 cups flour",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.092,
+          "raw_mouth_text": "Updated the cups bread now 3 flour in flour.",
+          "mouth_ms": 118.63,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B6_untaught_cake",
+          "group": "kitchen_checked",
+          "user_text": "Can we make cake?",
+          "coord": "^3P|E",
+          "cue_sent": "i have never been taught cake how much of each ingredient does one cake need",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.537,
+          "raw_mouth_text": "I have no opinions of much cake.",
+          "mouth_ms": 673.335,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C1_tone_2O_E",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^2O|E",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.951,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 200.704,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C2_tone_5C_A",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^5C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.561,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 202.188,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C3_tone_4E_f",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^4E|f",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 19.737,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 204.213,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C4_tone_1P_T",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^1P|T",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 20.407,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 204.649,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        }
+      ]
+    },
+    "A4-s1-40E-v3": {
+      "weights_sha256": "09a1cc97724f134e2a56e9c170b203e5f13754f8e37e6a79bdb956efa004bc8d",
+      "disk_bytes": 38381606,
+      "n_parameters": 9585823,
+      "load_ms": 386.03,
+      "results": [
+        {
+          "id": "A1_yo_whats_up",
+          "group": "casual_open",
+          "user_text": "yo what's up?",
+          "coord": "^4O|f",
+          "cue_sent": "yo what's up?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.59,
+          "raw_mouth_text": "I don't know what yo's yo's up s up what I do.",
+          "mouth_ms": 132.018,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (yo's)"
+        },
+        {
+          "id": "A2_how_are_you",
+          "group": "casual_open",
+          "user_text": "hey how are you doing today?",
+          "coord": "^4E|f",
+          "cue_sent": "hey how are you doing today?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.882,
+          "raw_mouth_text": "I doing fine fine a doing hey today.",
+          "mouth_ms": 67.302,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (fine)"
+        },
+        {
+          "id": "A3_thanks",
+          "group": "casual_open",
+          "user_text": "thanks a lot",
+          "coord": "^2O|E",
+          "cue_sent": "thanks a lot",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.415,
+          "raw_mouth_text": "Recorded that thanks a lot.",
+          "mouth_ms": 67.928,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A4_portugal_capital",
+          "group": "casual_open",
+          "user_text": "what is the capital of Portugal?",
+          "coord": "^3P|A",
+          "cue_sent": "what is the capital of Portugal?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.151,
+          "raw_mouth_text": "I am here.",
+          "mouth_ms": 36.059,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A5_who_are_you",
+          "group": "casual_open",
+          "user_text": "who are you?",
+          "coord": "^1C|A",
+          "cue_sent": "who are you?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.401,
+          "raw_mouth_text": "I am fine who are glad re are who are.",
+          "mouth_ms": 80.872,
+          "guard_ok": false,
+          "guard_reason": "ORPHAN_CONTRACTION_FRAGMENT (re)"
+        },
+        {
+          "id": "A6_sister_denver",
+          "group": "casual_open",
+          "user_text": "my sister is moving to Denver",
+          "coord": "^5E|f",
+          "cue_sent": "my sister is moving to Denver",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.394,
+          "raw_mouth_text": "I am spent that to denver is.",
+          "mouth_ms": 74.524,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B1_bread_flour",
+          "group": "kitchen_checked",
+          "user_text": "Bread needs 2 cups of flour.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 2 cups flour",
+          "ear_tokens": [
+            "\u27e6n3\u27e7",
+            "|",
+            "\u27e6n2\u27e7",
+            "\u27e6n4\u27e7",
+            "|",
+            "\u27e6q1\u27e7",
+            "|",
+            "-"
+          ],
+          "ear_filled": "cups | flour needs | 2 | -",
+          "ear_is_none": false,
+          "ear_complete": true,
+          "ear_ms": 42.839,
+          "raw_mouth_text": "Got it: one bread needs 2 cups flour.",
+          "mouth_ms": 70.918,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B2_bread_water",
+          "group": "kitchen_checked",
+          "user_text": "Bread also uses 1 cup of water.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 1 cup water",
+          "ear_tokens": [
+            "\u27e6n1\u27e7",
+            "|",
+            "\u27e6n4\u27e7",
+            "|",
+            "\u27e6q1\u27e7",
+            "|",
+            "-"
+          ],
+          "ear_filled": "bread | water | 1 | -",
+          "ear_is_none": false,
+          "ear_complete": true,
+          "ear_ms": 39.506,
+          "raw_mouth_text": "Got it: one bread needs 1 cup 1 cup.",
+          "mouth_ms": 78.149,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B3_stock_counter",
+          "group": "kitchen_checked",
+          "user_text": "We got 9 cups flour and 5 cups water on the counter.",
+          "coord": "^5O|A",
+          "cue_sent": "recorded 9 cups flour and 5 cups water on hand",
+          "ear_tokens": [
+            "\u27e6n1\u27e7",
+            "|",
+            "\u27e6n2\u27e7",
+            "\u27e6n3\u27e7",
+            "|",
+            "\u27e6q2\u27e7",
+            "|",
+            "-"
+          ],
+          "ear_filled": "cups | flour water | 5 | -",
+          "ear_is_none": false,
+          "ear_complete": true,
+          "ear_ms": 44.605,
+          "raw_mouth_text": "Recorded: 9 cups flour and 5 cups water on hand.",
+          "mouth_ms": 101.389,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B4_yield_question",
+          "group": "kitchen_checked",
+          "user_text": "How many loaves of bread can I make?",
+          "coord": "^6C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.551,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 127.353,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B5_fix_flour",
+          "group": "kitchen_checked",
+          "user_text": "Actually make that 3 cups of flour for bread.",
+          "coord": "^3C|A",
+          "cue_sent": "updated bread now takes 3 cups flour",
+          "ear_tokens": [
+            "\u27e6n3\u27e7",
+            "|",
+            "\u27e6n4\u27e7",
+            "\u27e6n5\u27e7",
+            "|",
+            "\u27e6q1\u27e7",
+            "|",
+            "-"
+          ],
+          "ear_filled": "cups | bread flour | 3 | -",
+          "ear_is_none": false,
+          "ear_complete": true,
+          "ear_ms": 43.366,
+          "raw_mouth_text": "Updated: 3 cups flour now flour cups flour, and the updated now.",
+          "mouth_ms": 277.858,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_BIGRAM (cups flour)"
+        },
+        {
+          "id": "B6_untaught_cake",
+          "group": "kitchen_checked",
+          "user_text": "Can we make cake?",
+          "coord": "^3P|E",
+          "cue_sent": "i have never been taught cake how much of each ingredient does one cake need",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.849,
+          "raw_mouth_text": "I am a computer program, and I putting it of cake in each cake.",
+          "mouth_ms": 446.662,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C1_tone_2O_E",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^2O|E",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.077,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 125.701,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C2_tone_5C_A",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^5C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.058,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 128.14,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C3_tone_4E_f",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^4E|f",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 10.843,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 127.786,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C4_tone_1P_T",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^1P|T",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.843,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 125.101,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        }
+      ]
+    },
+    "A4-s1-M2-v1": {
+      "weights_sha256": "d70e680866a24ce1a7d0c9c8bb34697b9d41e2f4a1c33a5427b169440b035dca",
+      "disk_bytes": 38381606,
+      "n_parameters": 9585823,
+      "load_ms": 522.86,
+      "results": [
+        {
+          "id": "A1_yo_whats_up",
+          "group": "casual_open",
+          "user_text": "yo what's up?",
+          "coord": "^4O|f",
+          "cue_sent": "yo what's up?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 10.989,
+          "raw_mouth_text": "I do not know because nobody has told me.",
+          "mouth_ms": 80.057,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A2_how_are_you",
+          "group": "casual_open",
+          "user_text": "hey how are you doing today?",
+          "coord": "^4E|f",
+          "cue_sent": "hey how are you doing today?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.604,
+          "raw_mouth_text": "I'm here anything on hold when you are: true.",
+          "mouth_ms": 97.639,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A3_thanks",
+          "group": "casual_open",
+          "user_text": "thanks a lot",
+          "coord": "^2O|E",
+          "cue_sent": "thanks a lot",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.994,
+          "raw_mouth_text": "Glad that lot a lot. Until until next hand.",
+          "mouth_ms": 79.286,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_PAIR (until)"
+        },
+        {
+          "id": "A4_portugal_capital",
+          "group": "casual_open",
+          "user_text": "what is the capital of Portugal?",
+          "coord": "^3P|A",
+          "cue_sent": "what is the capital of Portugal?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.422,
+          "raw_mouth_text": "I don't know that. Nobody has told me about it.",
+          "mouth_ms": 98.77,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A5_who_are_you",
+          "group": "casual_open",
+          "user_text": "who are you?",
+          "coord": "^1C|A",
+          "cue_sent": "who are you?",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 10.513,
+          "raw_mouth_text": "Nobody has told me that I do not know.",
+          "mouth_ms": 77.17,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "A6_sister_denver",
+          "group": "casual_open",
+          "user_text": "my sister is moving to Denver",
+          "coord": "^5E|f",
+          "cue_sent": "my sister is moving to Denver",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.981,
+          "raw_mouth_text": "Your sister is denver.",
+          "mouth_ms": 53.182,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B1_bread_flour",
+          "group": "kitchen_checked",
+          "user_text": "Bread needs 2 cups of flour.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 2 cups flour",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.131,
+          "raw_mouth_text": "Got it: one bread needs 2 cups flour.",
+          "mouth_ms": 67.871,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B2_bread_water",
+          "group": "kitchen_checked",
+          "user_text": "Bread also uses 1 cup of water.",
+          "coord": "^2O|E",
+          "cue_sent": "got it one bread needs 1 cup water",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.122,
+          "raw_mouth_text": "Got it: one bread needs 1 cup.",
+          "mouth_ms": 64.909,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B3_stock_counter",
+          "group": "kitchen_checked",
+          "user_text": "We got 9 cups flour and 5 cups water on the counter.",
+          "coord": "^5O|A",
+          "cue_sent": "recorded 9 cups flour and 5 cups water on hand",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.196,
+          "raw_mouth_text": "Recorded: 9 cups flour and 5 cups water on hand.",
+          "mouth_ms": 104.541,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B4_yield_question",
+          "group": "kitchen_checked",
+          "user_text": "How many loaves of bread can I make?",
+          "coord": "^6C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.636,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 129.881,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "B5_fix_flour",
+          "group": "kitchen_checked",
+          "user_text": "Actually make that 3 cups of flour for bread.",
+          "coord": "^3C|A",
+          "cue_sent": "updated bread now takes 3 cups flour",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.228,
+          "raw_mouth_text": "Update down now, and 3 cups flour now.",
+          "mouth_ms": 225.845,
+          "guard_ok": false,
+          "guard_reason": "DROPPED_REQUIRED_FACT (bread)"
+        },
+        {
+          "id": "B6_untaught_cake",
+          "group": "kitchen_checked",
+          "user_text": "Can we make cake?",
+          "coord": "^3P|E",
+          "cue_sent": "i have never been taught cake how much of each ingredient does one cake need",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.973,
+          "raw_mouth_text": "You have never taught me how much one cake in each cake of cake in cake does, and we'll keep it goes.",
+          "mouth_ms": 554.91,
+          "guard_ok": false,
+          "guard_reason": "STUTTER_REPEAT_BIGRAM (cake in)"
+        },
+        {
+          "id": "C1_tone_2O_E",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^2O|E",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 12.217,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 132.165,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C2_tone_5C_A",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^5C|A",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.7,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 126.608,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C3_tone_4E_f",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^4E|f",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 10.928,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 133.018,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        },
+        {
+          "id": "C4_tone_1P_T",
+          "group": "tone_40e",
+          "user_text": "How much bread can we make?",
+          "coord": "^1P|T",
+          "cue_sent": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+          "ear_tokens": [
+            "NONE"
+          ],
+          "ear_filled": "NONE",
+          "ear_is_none": true,
+          "ear_complete": true,
+          "ear_ms": 11.553,
+          "raw_mouth_text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+          "mouth_ms": 131.739,
+          "guard_ok": true,
+          "guard_reason": "OK"
+        }
+      ]
+    }
+  },
+  "s3_large_live_http": {
+    "health": {
+      "ok": true,
+      "device": "cuda",
+      "checkpoint_tag": "S3_Large_6000_40e",
+      "weights_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+      "requests_served": 0,
+      "uptime_s": 0.483,
+      "idle_timeout_s": 120.0
+    },
+    "ear_yo": {
+      "ok": true,
+      "complete": true,
+      "tokens": [
+        "NONE"
+      ],
+      "filled": "NONE",
+      "is_none": true,
+      "latency_ms": 318.853
+    },
+    "ear_bread": {
+      "ok": true,
+      "complete": true,
+      "tokens": [
+        "NONE"
+      ],
+      "filled": "NONE",
+      "is_none": true,
+      "latency_ms": 19.848
+    },
+    "speak_yo": {
+      "ok": true,
+      "text": "Not much on my end, just here and ready. What's up with you?",
+      "cue": "yo what's up?",
+      "situation": "ANSWER",
+      "latency_ms": 613.578
+    },
+    "speak_bread": {
+      "ok": true,
+      "text": "With 9 cups flour, we can make 4.5 bread because flour runs out first.",
+      "cue": "with 9 cups flour we can make 4.5 bread because flour runs out first",
+      "situation": "ASK",
+      "latency_ms": 192.323
+    }
+  }
+}

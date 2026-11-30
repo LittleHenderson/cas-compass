@@ -239,7 +239,7 @@ def test_m1_switchboard_defaults_off_and_toggles_cleanly(rig):
     bridge, c, _ = rig
     sw0 = c.get("/switches").json()
     assert sw0["ok"] is True and sw0["live_m1"] is False
-    assert len(sw0["items"]) == 9
+    assert len(sw0["items"]) == 11
     assert all(item["enabled"] is False for item in sw0["items"])
     assert c.post("/switches", json={"switches": {"NO_SUCH_SWITCH": True}}).status_code == 422
 

@@ -97,6 +97,7 @@ INTENT_PLAIN = {
     "REQUEST_EXPLANATION": "Explained its last step",
     "GENERAL_CONVERSATION": "Said hello",
     "GENERAL_KNOWLEDGE_INQUIRY": "Declined to guess without data",
+    "STRICT_NEURAL_CTT": "Strict neural CTT reply (0 templates)",
     "CREATIVE_HUMOR": "Told a joke",
     "STUDY_HYPOTHESIS": "Wrote down a study idea (not checked)",
     "STUDY_REFUSAL": "Refused: nothing physical to study",
@@ -137,6 +138,8 @@ M1_SWITCH_SPECS = (
     ("HELM_VALVE_FRACTAL", "Hard identity/idea Valve + 3-turn graduation + hysteresis", "VALIDATED"),
     ("HELM_CONTENT_FIREWALL", "Manipulation/injection input screen (not authorization)", "VALIDATED"),
     ("HELM_FRACTAL_EMOTION_CLARIFY", "Layered emotion tone + clarifying questions", "VALIDATED"),
+    ("HELM_CTT_EAR", "Neural CTT Ear reading via POST /ear", "ENGINEERED-NOT-VALIDATED"),
+    ("HELM_STRICT_NEURAL", "Strict neural CTT only (block hardcoded templates)", "ENGINEERED-NOT-VALIDATED"),
 )
 M1_SWITCH_KEYS = {row[0] for row in M1_SWITCH_SPECS}
 
@@ -306,7 +309,8 @@ class HelmBridge:
         with self._scoped_env():
             import helm_talk
             self.session.talk = helm_talk.TalkLayer(self.session) if self.switch_overrides.get("HELM_TALK") else None
-            if self.switch_overrides.get("HELM_MOUTH_40E"):
+            strict_on = bool(self.switch_overrides.get("HELM_STRICT_NEURAL", False))
+            if self.switch_overrides.get("HELM_MOUTH_40E") or strict_on:
                 import helm_mouth_40e
                 self.session.mouth_40e = helm_mouth_40e.Mouth40E(
                     server_url=self.mouth_server_url or None,
@@ -314,6 +318,13 @@ class HelmBridge:
                 )
             else:
                 self.session.mouth_40e = None
+            if self.mouth_server_url and (self.switch_overrides.get("HELM_CTT_EAR") or strict_on):
+                import helm_ctt_ear
+                self.session.ctt_ear = helm_ctt_ear.HTTPCTTEarClient(
+                    self.mouth_server_url, token=self.mouth_server_token or None
+                )
+            else:
+                self.session.ctt_ear = None
             loop = getattr(self.session, "loop", None)
             if loop is not None:
                 if self.switch_overrides.get("HELM_SELF_TEACH"):
@@ -375,6 +386,8 @@ class HelmBridge:
             m40_obj = getattr(s, "mouth_40e", None)
             if m40_obj is not None and len(m40_obj.history) > m40_hist_n0:
                 rec["mouth_40e"] = _jsonable(dict(m40_obj.history[-1]))
+            if getattr(s, "last_ctt_ear", None) is not None:
+                rec["ctt_ear"] = _jsonable(s.last_ctt_ear)
             self.records[last.turn_id] = rec
             live_eye_summary = None
             if self.live_m1:
@@ -615,10 +628,14 @@ class HelmBridge:
             }
 
     def _mouth_status_locked(self, probe: bool = False) -> Dict[str, Any]:
-        enabled = bool(self.switch_overrides.get("HELM_MOUTH_40E", False))
+        strict_on = bool(self.switch_overrides.get("HELM_STRICT_NEURAL", False))
+        enabled = bool(self.switch_overrides.get("HELM_MOUTH_40E", False)) or strict_on
         mode = "off"
         if enabled:
-            mode = "live_gpu_http" if self.mouth_server_url else "deterministic_40e"
+            if self.mouth_server_url:
+                mode = "live_gpu_http"
+            else:
+                mode = "strict_neural_disconnected" if strict_on else "deterministic_40e"
         probe_res = self._probe_mouth_health(self.mouth_server_url) if (probe and self.mouth_server_url) else self._last_mouth_probe
         if probe and self.mouth_server_url:
             self._last_mouth_probe = probe_res
@@ -626,6 +643,8 @@ class HelmBridge:
             "ok": True,
             "enabled": enabled,
             "mode": mode,
+            "strict_neural": strict_on,
+            "ctt_ear_enabled": bool(self.switch_overrides.get("HELM_CTT_EAR", False)) or strict_on,
             "promoted_checkpoint_tag": PROMOTED_GPU_TAG,
             "promoted_sha256": PROMOTED_GPU_SHA256,
             "server_url": self.mouth_server_url,

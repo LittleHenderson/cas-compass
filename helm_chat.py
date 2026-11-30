@@ -63,11 +63,22 @@ class HELMConversationalSession:
         # HELM holds. OFF: None, and every branch below behaves exactly as before.
         import helm_talk
         self.talk = helm_talk.TalkLayer(self) if helm_talk.talk_on() else None
-        # 40-element mouth switch HELM_MOUTH_40E (default OFF). OFF = never imported, every line unchanged.
+        # 40-element mouth + strict non-templated CTT switches (both default OFF).
         self.mouth_40e = None
-        if os.environ.get("HELM_MOUTH_40E", "").strip().upper() in ("1", "ON", "TRUE", "YES"):
+        self.ctt_ear = None
+        self.last_ctt_ear = None
+        _m40_env = os.environ.get("HELM_MOUTH_40E", "").strip().upper() in ("1", "ON", "TRUE", "YES")
+        _strict_env = os.environ.get("HELM_STRICT_NEURAL", "").strip().upper() in ("1", "ON", "TRUE", "YES")
+        _ear_env = os.environ.get("HELM_CTT_EAR", "").strip().upper() in ("1", "ON", "TRUE", "YES")
+        if _m40_env or _strict_env:
             import helm_mouth_40e
             self.mouth_40e = helm_mouth_40e.Mouth40E()
+        _srv_url = (os.environ.get("HELM_MOUTH_40E_SERVER_URL") or "").strip()
+        if _srv_url and (_ear_env or _strict_env):
+            import helm_ctt_ear
+            self.ctt_ear = helm_ctt_ear.HTTPCTTEarClient(
+                _srv_url, token=(os.environ.get("HELM_MOUTH_40E_SERVER_TOKEN") or "").strip() or None
+            )
 
     def print_banner(self):
         print("\n" + "=" * 76)
@@ -189,6 +200,7 @@ class HELMConversationalSession:
             return
 
         # Step 1: Resolve conversational references & pronouns against working memory
+        self.last_ctt_ear = None
         resolved_prompt, entities = AnaphoraResolver.resolve(prompt, self.memory.context)
         if resolved_prompt != prompt and self.mode == "cas_diagnostic":
             print(f"[Anaphora Resolver] '{prompt}' -> '{resolved_prompt}' (Entities: {entities})")
@@ -392,9 +404,9 @@ class HELMConversationalSession:
             )
             return
 
-        # Step 5c: Creative Humor (e.g. "Tell me a joke")
+        # Step 5c: Creative Humor (e.g. "Tell me a joke") -- skipped in strict neural mode (no canned jokes)
         is_humor = bool(re.search(r"\b(tell me a joke|make me laugh|say something funny)\b", lower_prompt))
-        if is_humor:
+        if is_humor and not self._strict_neural_active():
             cube_rec = self.memory.process_turn_with_cube_store(prompt)
             is_concise = self.memory.context.user_preferences.get("concise", False)
             if is_concise:
@@ -559,6 +571,9 @@ class HELMConversationalSession:
             return
 
         # Step 10: General Chitchat / Greetings or Ungrounded Refusal
+        if self._strict_neural_active():
+            self._strict_neural_casual_turn(prompt, resolved_prompt, entities, t0)
+            return
         if self.talk is not None and self.talk.take(prompt, resolved_prompt, entities, t0):
             return          # talk layer ON (A-TALK-2): small talk, about HELM, off-topic, or an honest "I don't know"
         elapsed = time.time() - t0
@@ -598,6 +613,42 @@ class HELMConversationalSession:
                 cubes_written=[]
             )
         return
+
+    def _strict_neural_active(self) -> bool:
+        return os.environ.get("HELM_STRICT_NEURAL", "").strip().upper() in ("1", "ON", "TRUE", "YES")
+
+    def _strict_neural_casual_turn(self, prompt, resolved_prompt, entities, t0):
+        """Strict zero-template turn: runs neural CTT Ear (POST /ear) + neural CTT Mouth (POST /speak)."""
+        if self.mouth_40e is None:
+            import helm_mouth_40e
+            self.mouth_40e = helm_mouth_40e.Mouth40E()
+        ear_info = None
+        if self.ctt_ear is not None:
+            try:
+                ear_info = self.ctt_ear.read_ear(prompt)
+            except Exception as exc:
+                ear_info = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        self.last_ctt_ear = ear_info
+        mres = self.mouth_40e.speak(
+            {},
+            "",
+            user_text=prompt,
+            turn_index=self.turn_count,
+            strict_neural_only=True,
+            cue_override=prompt,
+        )
+        speech = mres.text
+        elapsed = time.time() - t0
+        print(f"\nHELM: {speech}\n")
+        self.memory.record_turn(
+            prompt, resolved_prompt, "STRICT_NEURAL_CTT", entities, speech,
+            receipt_hash=mres.receipt_sha256,
+            gate_code="GATE_PASS" if mres.guard_ok else "GATE_BLOCKED",
+            duration=elapsed,
+            kind="instance",
+            operation="NONE",
+            cubes_written=[],
+        )
 
     # ------------------------------------------------------------------ fix H: the recipe turn
     def _sync_inventory(self):

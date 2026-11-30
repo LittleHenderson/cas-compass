@@ -172,9 +172,17 @@
       "wall_seconds": 163.543,
       "modeled_cost_usd": 0.007723,
       "zero_residue_verified": true
+    },
+    {
+      "phase": "Non-Templated 3-Model CTT Audit (helm-nontmpl-gpu-20261130T175818Z: S3_Large 63.4M + A4-s1-40E-v3 + A4-s1-M2-v1, 16 prompts + S3_Large HTTP)",
+      "instance_id": "i-068f82a54eb130dd9",
+      "instance_type": "g6.xlarge",
+      "wall_seconds": 694.69,
+      "modeled_cost_usd": 0.155302,
+      "zero_residue_verified": true
     }
   ],
-  "total_modeled_cost_usd": 1.984844,
+  "total_modeled_cost_usd": 2.140146,
   "remaining_instances_all_regions": 0,
   "remaining_volumes_all_regions": 0,
   "remaining_security_groups": 0,
@@ -182,5 +190,5 @@
   "remaining_iam_roles": 0,
   "remaining_eventbridge_schedules": 0,
   "ongoing_monthly_usd": 0.0,
-  "total_runs": 21
+  "total_runs": 22
 }

@@ -27,6 +27,7 @@ MOUTH_40E_ENV = "HELM_MOUTH_40E"
 MOUTH_40E_WEIGHTS_ENV = "HELM_MOUTH_40E_WEIGHTS"
 MOUTH_40E_SERVER_URL_ENV = "HELM_MOUTH_40E_SERVER_URL"
 MOUTH_40E_SERVER_TOKEN_ENV = "HELM_MOUTH_40E_SERVER_TOKEN"
+STRICT_NEURAL_ENV = "HELM_STRICT_NEURAL"
 
 DOMAINS_ORDER: Tuple[str, ...] = ("P", "C", "E", "O")
 NOETICS_ORDER: Tuple[int, ...] = tuple(range(10))
@@ -80,6 +81,14 @@ def mouth_40e_on(value: Optional[bool] = None) -> bool:
     if value is not None:
         return bool(value)
     raw = (os.environ.get(MOUTH_40E_ENV) or "").strip().upper()
+    return raw in {"1", "ON", "TRUE", "YES"}
+
+
+def strict_neural_on(value: Optional[bool] = None) -> bool:
+    """Switch helper for HELM_STRICT_NEURAL (blocks hardcoded template fallbacks). Strictly OFF by default."""
+    if value is not None:
+        return bool(value)
+    raw = (os.environ.get(STRICT_NEURAL_ENV) or "").strip().upper()
     return raw in {"1", "ON", "TRUE", "YES"}
 
 
@@ -467,17 +476,28 @@ class Mouth40E:
         cas_address: Optional[Dict[str, Any]] = None,
         turn_index: int = 1,
         neural_fn: Optional[Callable[[Element40Coord, str, Dict[str, Any]], str]] = None,
+        strict_neural_only: Optional[bool] = None,
+        cue_override: Optional[str] = None,
     ) -> Mouth40EResult:
         rec = receipt or {}
+        strict_mode = strict_neural_on(strict_neural_only)
         coord = resolve_40e_coordinate(rec, cas_address=cas_address, user_text=user_text)
         source = "40e_tone"
         active_fn = neural_fn if neural_fn is not None else self._get_neural_backend()
         raw_neural_text: Optional[str] = None
         neural_latency_ms: Optional[float] = None
+        neural_failed = False
         if active_fn is not None:
             t_n0 = time.perf_counter()
             try:
-                if getattr(active_fn, "accepts_fallback", False):
+                if cue_override is not None and hasattr(active_fn, "generate"):
+                    candidate = str(
+                        active_fn.generate(
+                            coord, user_text, rec, fallback_text=fallback_text, cue_override=cue_override
+                        )
+                        or ""
+                    ).strip()
+                elif getattr(active_fn, "accepts_fallback", False):
                     candidate = str(active_fn(coord, user_text, rec, fallback_text=fallback_text) or "").strip()
                 else:
                     candidate = str(active_fn(coord, user_text, rec) or "").strip()
@@ -486,20 +506,48 @@ class Mouth40E:
                 source = "neural_ctt"
             except Exception as exc:  # fail-closed on server timeout / HTTP auth / worker error
                 self.neural_load_error = f"{type(exc).__name__}: {exc}"
-                candidate = self._tone_shape(coord, fallback_text, turn_index)
+                neural_failed = True
+                candidate = ""
         else:
-            candidate = self._tone_shape(coord, fallback_text, turn_index)
+            neural_failed = strict_mode
+            candidate = "" if strict_mode else self._tone_shape(coord, fallback_text, turn_index)
 
-        ok, why = verify_mouth_40e_output(
-            candidate, fallback_text=fallback_text, receipt=rec, user_text=user_text
-        )
-        if ok:
-            final_text = candidate
-            fb_used = False
+        if strict_mode:
+            if active_fn is None or neural_failed or not candidate:
+                ok = False
+                why = self.neural_load_error or "NEURAL_CTT_DISCONNECTED"
+                final_text = (
+                    "No live neural CTT model is connected (strict non-templated mode is ON — "
+                    "refusing to substitute a hardcoded template)."
+                )
+                if self.neural_load_error:
+                    final_text += f" Detail: {self.neural_load_error}"
+                fb_used = False
+                source = "neural_required_disconnected"
+            else:
+                ok, why = verify_mouth_40e_output(
+                    candidate, fallback_text=fallback_text, receipt=rec, user_text=user_text
+                )
+                fb_used = False
+                if ok:
+                    final_text = candidate
+                    source = "neural_ctt"
+                else:
+                    final_text = f"[Neural CTT guard notice: {why}] Raw neural output: {candidate}"
+                    source = "neural_ctt_guard_blocked"
         else:
-            final_text = fallback_text.strip() or "Nothing was changed."
-            fb_used = True
-            source = "fallback_guard"
+            if active_fn is not None and not candidate:
+                candidate = self._tone_shape(coord, fallback_text, turn_index)
+            ok, why = verify_mouth_40e_output(
+                candidate, fallback_text=fallback_text, receipt=rec, user_text=user_text
+            )
+            if ok:
+                final_text = candidate
+                fb_used = False
+            else:
+                final_text = fallback_text.strip() or "Nothing was changed."
+                fb_used = True
+                source = "fallback_guard"
 
         rsha = hashlib.sha256(
             f"{coord.element_code}|{coord.register}|{ok}|{why}|{fb_used}|{final_text}".encode("utf-8")
