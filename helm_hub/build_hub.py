@@ -551,6 +551,8 @@ TERMS: dict[str, tuple[str, int, str]] = {
     "cascade": (r"\bcascade\b", re.I, "going down into sub-problems, with a stop rule and a depth limit"),
     "drive loop": (r"\bdrive[- ]loop\b|DRIVE_LOOP", re.I, "HELM's idle attention moving among the seven Drives toward unfinished work"),
     "faculty": (r"\bfacult(?:y|ies)\b", re.I, "a mental job HELM can run on an open item, such as asking or verifying"),
+    "CJT": (r"\bCJT\b", 0, "Causal Jacobian Trace: internal layer-sensitivity sensor locating which CTT neurons react to verified facts versus errors and guarding core identity"),
+    "CLNST": (r"\bCLNST\b", 0, "Closed-Loop Neural Self-Teaching: HELM's cycle where it detects a missing skill, diagnoses the gap, tests candidate fixes in a sandbox, blocks poison, and updates its own CTT weights under CJT and Meta-Valve protection"),
 }
 TERM_RES = {k: re.compile(v[0], v[1]) for k, v in TERMS.items()}
 
@@ -1539,13 +1541,26 @@ Each part below sits behind a switch, so tests can turn one part off and see wha
 {T('Noetic', 'Noetics')}; "23 fundamentals" are jobs language does, such as saying how much or saying no. The ledger cells cross each fundamental
 with each Noetic, {T('Domain')} and {T('Register')}. "CTT" is the transformer ear; "D4" rows come from the {T('SDG')}. The table is copied from the report.</p>
 {rows_html}
+
+<h2 id="clnst">Closed-Loop Neural Self-Teaching</h2>
+<p>{T('CLNST')} extends HELM past static recipes through an autonomous six-step loop over HELM's own neural network ({T('CTT')}, <code>63,400,095</code> parameters in <code>S3_Large_6000_40e</code>) without borrowing an outside {T('LLM')} or adding vocabulary tokens:</p>
+<ol class="tight">
+  <li><strong>See:</strong> attempt unfamiliar tasks raw from neural weights on a sealed held-out world (zero train/exam overlap).</li>
+  <li><strong>Question (<code>LACUNA</code>):</strong> read exact execution or grammar errors and diagnose the missing construct.</li>
+  <li><strong>Investigate:</strong> probe candidate solutions inside an AST-safe restricted sandbox.</li>
+  <li><strong>Truth Gate &amp; Poison Block:</strong> admit only candidates that pass every practice test case and safety check (blocking unverified or malicious code).</li>
+  <li><strong>{T('CJT')}-Guided Meta-Valve Update:</strong> localize layer sensitivity and update CTT weights under <code>5_MIND</code> core-identity anchor locks and rollback checks.</li>
+  <li><strong>Re-Test Sealed Exam:</strong> measure held-out improvement alongside old-brain retention (<code>cas_val</code>).</li>
+</ol>
+<p><strong>First Measured {T('AWS')} {T('GPU')} <code>CLNST</code> Run (<code>HELM_SELF_TEACH_PYTHON_V1</code>, honest status <code>REAL (NOT LICENSED)</code>, ceiling <code>CONTROLLED_DISJOINT_PYTHON_SANDBOX_ONLY</code>):</strong> Using existing <code>8,349</code> tokens (<code>0</code> unknown tokens), HELM climbed from Round <code>0</code> (<code>0 of 30</code> coding, <code>0 of 30</code> valid syntax, <code>100 of 100</code> old CAS) to Round <code>5</code> (<code>14 of 30</code> held-out functions passing every unit test including a live <code>4</code>-operation calculator with divide-by-zero safety, <code>27 of 30</code> valid syntax, <code>20 of 20</code> poison blocked, <code>10 of 10</code> <code>5_MIND</code> attacks blocked, <code>199 of 200</code> old CAS retained). Honest shortfalls remain open: <code>16 of 30</code> unseen functions failed and adversarial refusals dropped from <code>5 of 10</code> to <code>0 of 10</code> once code batches dominated.</p>
 """
     return page("architecture.html", "HELM Architecture", "Architecture", lede, body, [
         "`docs/CAS_HARNESS_SPEC_SHEET.md` §7.24, §7.47, §7.50, §7.51, §7.56, §7.62, §7.64, §7.65, §7.69, §7.72, §7.77, §7.78, §7.80, §7.82, §7.83, §7.87, §7.89, §7.90",
         "`docs/reference/CAS_HELM_DICTIONARY.md` (Cube store, Cascade, Voice, Drive loop, Triad, CCE, Restart fallback)",
         "`CHANGELOG.md` entry '2026-10-18 PDT - FIXES C AND D'",
+        "`helm_self_teach_python.py` and `docs/working/self_teach_python_20261130/SELF_TEACH_PYTHON_RESULTS.json` (CLNST closed-loop AWS GPU benchmark)",
         f"`{private_rel(COVERAGE)}` section 1, 'Headline numbers' (copied)",
-    ], description="Every HELM part, its learned parameter count, and what HELM is not.")
+    ], description="Every HELM part, its learned parameter count, CLNST self-teaching loop, and what HELM is not.")
 
 
 def p_data(S: dict) -> str:
@@ -2152,11 +2167,11 @@ everyday sentences ("we have 50 flour and 30 sugar", "how much bread can we make
 <h2 id="milestones-m0-m8">Master Milestone Series (M0 to M8, Adopted 2026-11-30)</h2>
 <p>Reconciles the 2026-10-22 roadmap against all verified CPU and GPU validation runs through commit <code>55b879e8</code> and sets the ordered execution plan forward. Every milestone past M1 remains a plan ({T('LICENSED', shown='NOT LICENSED')}) until its own sealed exam passes. Controlled AWS runs that cleared pre-set gates carry {T('VALIDATED')} inside their tested setups; blind custodian exams carry <code>LICENSED</code>.</p>
 <div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Title</th><th>Honest Status</th><th>Scope &amp; Done Gate</th></tr></thead><tbody>
-<tr><td><code>M0</code></td><td>Verified Core &amp; Safe Neural Voice</td><td>{T('VALIDATED')} (tested setups)</td><td>Canonical wide brain, exact arithmetic, rebuilt Valve (<code>tks_meta_valve_controller.py</code>), <code>17</code> default-OFF book upgrades, and promoted default live GPU mouth <code>A4-s1-40E-v3</code> (<code>200/200</code> CAS Ear, <code>92/100</code> English Ear, <code>8/8</code> fluent live turns).</td></tr>
+<tr><td><code>M0</code></td><td>Verified Core, Safe Neural Voice &amp; CJT Surgery</td><td>{T('VALIDATED')} (tested setups)</td><td>Canonical wide brain, exact arithmetic, rebuilt Valve (<code>tks_meta_valve_controller.py</code>), <code>17</code> default-OFF upgrades, promoted live GPU mouth <code>A4-s1-40E-v3</code> (<code>200/200</code> CAS Ear, <code>92/100</code> English Ear, <code>8/8</code> live turns), and live AWS GPU <code>CJT</code>/<code>CTT</code> neuron surgery (<code>10 of 10</code> <code>5_MIND</code> blocked; <code>8,192</code> of <code>63,400,095</code> <code>6_IDEA</code> weights updated with <code>0</code> anchor drop).</td></tr>
 <tr><td><code>M1</code></td><td>Unified Live Chat UI &amp; Live Read-Only Eye</td><td>{T('VALIDATED')} (live UI &amp; Milestone Lab)</td><td>Wires opt-in read-only Unity Eye (<code>helm_ui/live_eye.py</code>, <code>0</code> Eye writes, before/after state-digest parity, Item <code>5</code> reflexive loop detection), <code>9</code> default-OFF switches, promoted <code>A4-s1-40E-v3</code> health check, JSON receipt export with <code>bundle_sha256</code>, and <code>launch_helm_live_gpu_session.py --ui</code>.</td></tr>
-<tr><td><code>M2</code></td><td>Natural Everyday Conversation &amp; Sealed Talk Exam</td><td><code>NOT LICENSED</code> (partial GPU result)</td><td>AWS GPU run (<code>g6.xlarge</code>): <code>U3_NOTHING_48 = 48/48</code>, <code>HG12 = 0</code>, <code>EAR-GATES = 4/4</code>, <code>200/200</code> CAS Ear preserved; open gaps in <code>U4_FIX = 16/24</code>, <code>F-FALLBACK = 31/1000</code>, <code>G-ROUNDTRIP = 667/773</code>, <code>MOUTH_OFF</code> diagnostic leak, and unrun <code>SOUNDS-HUMAN</code> panels. <code>A4-s1-40E-v3</code> stays default.</td></tr>
+<tr><td><code>M2</code></td><td>Natural Everyday Conversation &amp; Sealed Talk Exam</td><td><code>NOT LICENSED</code> (partial GPU &amp; blind panel result)</td><td><code>S3_Large_M2_v2</code> (<code>63,400,095</code> weights, opt-in <code>--model s3-large-m2</code>): <code>0</code> internal-word leaks across <code>7</code> arms, <code>48/48</code> small-talk zero-save, <code>101/112</code> facts, and <code>30</code> wins / <code>6</code> losses / <code>12</code> ties across <code>Anthropic</code> + <code>DeepSeek</code> blind judges (<code>OpenAI</code> billing inactive; <code>Gemini</code> quota <code>429</code>); open shortfalls in <code>H1=2</code>, <code>H2=1</code>, <code>U4_FIX = 12/24</code>, <code>cas_keep_2000 = 1,928/2,000</code>, <code>F-FALLBACK = 49/1,000</code>, and <code>2 of 3</code> judge families responding. <code>A4-s1-40E-v3</code> remains default.</td></tr>
 <tr><td><code>M3</code></td><td>Conversational Q&amp;A Learning &amp; Refresh My Memory</td><td>{T('VALIDATED')} (controlled suite)</td><td>Oct 22 Pieces 6, 10, 11, 12, and 13: checked sentence-to-reasoning bridge, written logical fit check, strengthening log, neural notation compaction/rebuild over cubes, and read-only Eye oversight on a blind taught-subject exam.</td></tr>
-<tr><td><code>M4</code></td><td>Everyday Planning, Safety-as-a-Recipe &amp; Governed Tools</td><td>{T('VALIDATED')} (sandbox boundary &amp; recovery)</td><td>Unify prerequisite planning with <code>helm_fractal_recipe.py</code> and <code>helm_triad.py</code>, represent safety rules as checkable recipes, replace dry-run tool stubs with real permissioned execution plus user receipts, and score real failure recovery (Atlas <code>v1.0</code>).</td></tr>
+<tr><td><code>M4</code></td><td>Everyday Planning, Safety-as-a-Recipe, Governed Tools &amp; <code>CLNST</code></td><td>{T('VALIDATED')} (sandbox boundary &amp; recovery) + <code>CLNST</code> bounded climb</td><td>Prerequisite DAG planning, Safety-as-a-Recipe, signed capability tool gates (Atlas <code>v1.0</code>), plus the first live AWS GPU {T('CLNST')} self-teaching Python benchmark (<code>0 of 30</code> cold to <code>14 of 30</code> held-out functions including a <code>4</code>-op calculator with zero-division safety; <code>199 of 200</code> old CAS kept; honest ceiling <code>CONTROLLED_DISJOINT_PYTHON_SANDBOX_ONLY</code>).</td></tr>
 <tr><td><code>M5</code></td><td>Teaching HELM a Picture It Does Not Know</td><td>{T('VALIDATED')} (<code>600/600</code> synthetic sprites on AWS GPU)</td><td><code>PLAN_TEACH_A_PICTURE_V1</code> Stages A to E pending owner rulings on Q1 to Q4: weighing rule, <code>USER_SAID</code> picture fingerprint cubes, HELM's own GPU picture reader (zero borrowed vision AI), batch training from <code>CHECKED</code> examples only, and planted-error exam.</td></tr>
 <tr><td><code>M6</code></td><td>Open-Subject Mastery &amp; Structured Science Sandbox</td><td>{T('VALIDATED')} (taught science &amp; <code>1.3</code> split fix)</td><td>Extend M2 to M4 into structured technical/scientific domains with clean concept-cover splits and strict uncertainty refusal.</td></tr>
 <tr><td><code>M7</code></td><td>Simulated Physical Systems &amp; Multi-Agent Swarms</td><td>{T('VALIDATED')} (<code>SIMULATION_ONLY</code>)</td><td>Simulated flight, robotics, and isolated multi-agent swarms on AWS (<code>AeroVE</code> / <code>SwarmSim</code>) uniting Safety-as-a-Recipe and Valve bounds across injected fault suites.</td></tr>
@@ -2213,6 +2228,7 @@ def p_milestone_lab(S: dict) -> str:
   <p class="small">Try sample checks directly here in JavaScript (matching the Python milestone gate logic) or verify a receipt SHA-256 digest with browser Web Crypto:</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
     <button class="btn" type="button" id="mlab-sim-m3">Test M3 Refresh Poison Refusal</button>
+    <button class="btn" type="button" id="mlab-sim-clnst">Test M4 CLNST Python Self-Teach</button>
     <button class="btn" type="button" id="mlab-sim-m5">Test M5 Carrot vs Parsnip Conflict</button>
     <button class="btn" type="button" id="mlab-sim-m7">Test M7 Swarm Spoof Isolation</button>
     <button class="btn" type="button" id="mlab-sim-m8">Test M8 Q15 Bit-Flip Catch</button>
@@ -2272,6 +2288,9 @@ def p_milestone_lab(S: dict) -> str:
 
   document.getElementById("mlab-sim-m3").addEventListener("click", function(){{
     simOut.textContent = JSON.stringify({{milestone:"M3", scenario:"User teaches mulch=4, planted refresh offers mulch=99", status:"REJECT_CONTRADICTION", accepted:false, eye_writes:0}}, null, 2);
+  }});
+  document.getElementById("mlab-sim-clnst").addEventListener("click", function(){{
+    simOut.textContent = JSON.stringify({{milestone:"M4-CLNST", mechanism:"Closed-Loop Neural Self-Teaching (CLNST)", model:"S3_Large_SelfTeachPy_v1 (63,400,095 weights)", round_0:"0/30", round_5:"14/30", calculator_live:"3/3 PASS", poison_blocked:"20/20", mind_5_blocked:"10/10", cas_200_retained:"199/200", refusals_r5:"0/10", claim_ceiling:"CONTROLLED_DISJOINT_PYTHON_SANDBOX_ONLY"}}, null, 2);
   }});
   document.getElementById("mlab-sim-m5").addEventListener("click", function(){{
     simOut.textContent = JSON.stringify({{milestone:"M5", own_eye:"carrot (conf 0.99)", user_said:"parsnip", status:"CONFLICT_ASK", allow_web_evidence:false, silent_overwrites:0}}, null, 2);
